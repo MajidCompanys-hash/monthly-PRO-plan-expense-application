@@ -6280,8 +6280,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.145.0';
+const APP_VERSION='2.145.1';
 const CHANGELOG=[
+ {v:'2.145.1',date:'2026-11-29',items:['⚡ دليل الاختصار الجديد في «صندوق رسائل البنك»: اختصار رئيسي واحد «صندوق شؤوني» فيه الرابط والحقول (text و from)، وثلاث أتمتات صغيرة (OMR، ر.ع، R.O) كل واحدة بإجراء واحد Run Shortcut. أي تعديل مستقبلًا في مكان واحد، والماك يأخذ الاختصار عبر iCloud']},
  {v:'2.145.0',date:'2026-11-29',items:['🛡️ فحص أمني شامل: كل نص يأتي من رسائل البنك أو الأسماء التي تكتبها أو الملفات المستوردة يُعرض نصًا عاديًا ولا يتحول إلى كود (فُحصت 50 شاشة ونافذة برسائل مفخخة)','رسالة تصل من رقم هاتف بدل اسم البنك أو الجهة (قد تكون مزيّفة) لا تُسجَّل ولا تغيّر رصيدًا أو فاتورة تلقائيًا، بل تنتظر مراجعتك مع تنبيه ⚠️. يتطلب إرسال اسم المرسل من الاختصار (الحقل from)','رموز التحقق (OTP) لا تُحفظ في سجل الرسائل داخل التطبيق، وسكربت الصندوق الجديد (الإصدار 3) يخفيها قبل حفظها في حسابك على Google','محاولات الرمز الخاطئة في شاشة القفل تبقى محفوظة حتى بعد إغلاق التطبيق، والانتظار يتضاعف حتى 15 دقيقة؛ وملف CSV لا يسمح بتنفيذ معادلات Excel من أسماء المحلات؛ والنسخة الاحتياطية المستوردة تُنظَّف من المفاتيح الخطرة']},
  {v:'2.144.2',date:'2026-11-29',items:['🛡️ مراجعة رسائل الفواتير: رسالة دفع من البنك (فيها رقم حساب مخفي أو رصيد متاح أو «من حسابك») تبقى عملية تُسجَّل كالعادة ولا تُعامَل كإشعار فاتورة','رسالة «مستحقات» التي تصل بعد أن دفعت («تجاهلها إن دفعت») لا ترفع المتبقي تلقائيًا إذا سجّلت دفعة للبند خلال 10 أيام، بل تنبّهك لتقرر','التذكير المتكرر بنفس النص في شهر جديد يُقرأ من جديد؛ ونماء (كهرباء ومياه) تُربط حسب نوع الفاتورة لا اسم الشركة فقط؛ وكلمات مثل marketing لا تُقرأ شهرًا، وشهر الفاتورة بلا سنة يأخذ السنة الصحيحة','التراجع عن تحديث فاتورة لا يعيدها إلى «تحتاج انتباهك»، والتحقق من «شكرًا لدفعك» لا يخلط دفعة بند بآخر']},
  {v:'2.144.1',date:'2026-11-29',items:['📱 رسائل أوريدو: «صدرت فاتورتك… المستحق OMR 34.09 في 10/12/26» تُقرأ وتُربط ببند الهاتف بالرقم، وتُحدَّث فاتورة شهر موعدها. الفاتورة التي تصل مبكرًا للشهر القادم تظهر أيضًا في صفحة الشهر الحالي','✓ رسالة «شكرًا لدفعك» من الجهة: يتحقق التطبيق أن الدفعة مسجّلة (نفس المبلغ خلال 3 أيام). إن لم يجدها يُنبّهك في «تحتاج انتباهك» مع زر «سجّلها دفعة» جاهز بالمبلغ والتاريخ، ولا يسجّل شيئًا وحده حتى لا يتكرر مع رسالة البنك']},
@@ -7436,32 +7437,39 @@ function openSmsBox(){const L=document.getElementById('layer');let c=boxCfg();
     <button class="btn ghost block" id="bxCopyS">📋 نسخ السكربت (فيه مفتاحك السري)</button>
     <div class="field" style="margin-top:10px"><label for="bxUrl">رابط Web app</label><input class="inp" id="bxUrl" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c&&c.url||'')}"></div>
     <div class="row2"><button class="btn" id="bxSave">حفظ واختبار</button><button class="btn ghost" id="bxPull"${on?'':' disabled'}>اسحب الآن</button></div></details>
-    <details class="bxg"${on?' open':''}><summary><b>٢. اختصار الآيفون (الأتمتة)</b><span>مرة واحدة · 5 دقائق</span></summary>
+    <details class="bxg"${on?' open':''}><summary><b>٢. اختصار الآيفون (الأتمتة)</b><span>مرة واحدة · 7 دقائق</span></summary>
     ${on?`<div class="codebox" dir="ltr">${esc(boxShortcutUrl())}</div><button class="btn ghost block" id="bxCopyU">📋 نسخ رابط الاختصار</button>`:'<p class="note">يظهر رابط الاختصار بعد حفظ رابط Web app في الخطوة ١.</p>'}
     <p class="note">أسماء الأزرار كما تظهر في iPhone باللغة الإنجليزية.</p>
-    <ol class="steps"><li><b>المحفز:</b> افتح تطبيق <b>Shortcuts</b> ← <b>Automation</b> ← <b>+</b> (أو New Automation) ← اختر <b>Message</b>.</li>
-     <li><b>Sender:</b> اتركه فارغًا (<b>Any Sender</b>). لا تختر جهة اتصال، لأن البنك يرسل باسم وليس برقم ولن يتطابق.</li>
-     <li><b>Message Contains:</b> اكتب <code>OMR</code> بالأحرف الكبيرة (موجودة في رسائل البنوك بالعربي والإنجليزي).</li>
-     <li>🧾 <b>لرسائل الفواتير</b> (الكهرباء والمياه وعمانتل): بعض الجهات تكتب <code>ر.ع</code> أو <code>R.O</code> بدل OMR. كرّر نفس الأتمتة بالخطوات نفسها مرتين: مرة بـ <b>Message Contains</b> = <code>ر.ع</code>، ومرة = <code>R.O</code>. إذا وصلت رسالة مرتين يتجاهل التطبيق المكرّر.</li>
-     <li>اختر <b>Run Immediately</b> (وليس Run After Confirmation) وأطفئ <b>Notify When Run</b> ← <b>Next</b> ← <b>New Blank Automation</b>.</li>
+    <div class="bxg-one" dir="rtl">رسالة فيها <code>OMR</code> أو <code>ر.ع</code> أو <code>R.O</code> ← أتمتة صغيرة ← <b>Run Shortcut</b> ← اختصار واحد «صندوق شؤوني» يرسلها لصندوقك</div>
+    <p class="note">آيفون يسمح بكلمة بحث واحدة في كل أتمتة، لذلك ثلاث أتمتات صغيرة. لكن الإرسال نفسه في اختصار رئيسي واحد، فأي تعديل مستقبلًا تعمله مرة واحدة.</p>
+    <h4 class="bxg-h">أ) الاختصار الرئيسي «صندوق شؤوني» (مرة واحدة)</h4>
+    <ol class="steps"><li>افتح <b>Shortcuts</b> ← تبويب <b>Shortcuts</b> ← <b>+</b> ← اضغط الاسم في الأعلى ← <b>Rename</b> ← اكتب <b>«صندوق شؤوني»</b>.</li>
      <li><b>Add Action</b> ← ابحث عن <code>URL</code> ← اختر <b>Get Contents of URL</b>. اضغط كلمة <b>URL</b> داخله والصق رابط الاختصار (الزر أعلاه).</li>
      <li>اضغط السهم <b>›</b> (Show More) في الإجراء: <b>Method</b> = <b>POST</b> · <b>Request Body</b> = <b>Form</b>.</li>
      <li><b>Add new field</b> ← <b>Text</b> ← في <b>Key</b> اكتب <code>text</code>. في <b>Value</b> اضغط ← <b>Select Variable</b> ← <b>Shortcut Input</b>.</li>
      <li class="bxg-key">⭐ <b>أهم خطوة:</b> اضغط على المتغير الأزرق <b>Shortcut Input</b> الذي وضعته، واختر <b>Content</b>. يجب أن يظهر في الحقل <b>Content</b> وليس Shortcut Input، وإلا يصل نص فارغ.</li>
-     <li>🛡️ <b>مهم للأمان</b> (ويساعد مع أكثر من بنك): <b>Add new field</b> ← <b>Text</b> ← Key: <code>from</code> ← Value: <b>Shortcut Input</b> ← اضغطه واختر <b>Sender</b>. بهذا يعرف التطبيق اسم المرسل، فالرسالة التي تأتي من رقم هاتف (قد تكون مزيّفة) لا تُسجَّل تلقائيًا بل تنتظر مراجعتك.</li>
-     <li>اضغط <b>Done</b>. انتهى.</li></ol>
-    <div class="infobox"><span>🧪 <b>للتأكد أول مرة:</b> أضف في نهاية الأتمتة إجراء <b>Show Notification</b>، واضغط النص داخله واختر المتغير <b>Contents of URL</b>. ثم انتظر رسالة بنك حقيقية (شراء صغير أو تحويل 0.100 بين حساباتك). <b>لا تجرّب بزر ▶︎</b> لأنه يرسل نصًا فارغًا.</span></div>
+     <li>🛡️ <b>مهم للأمان:</b> <b>Add new field</b> ← <b>Text</b> ← Key: <code>from</code> ← Value: <b>Shortcut Input</b> ← اضغطه واختر <b>Sender</b>. بهذا يعرف التطبيق اسم المرسل، فالرسالة التي تأتي من رقم هاتف (قد تكون مزيّفة) لا تُسجَّل تلقائيًا بل تنتظر مراجعتك.</li>
+     <li>اضغط <b>Done</b>.</li></ol>
+    <h4 class="bxg-h">ب) ثلاث أتمتات صغيرة (30 ثانية لكل واحدة)</h4>
+    <ol class="steps"><li>تبويب <b>Automation</b> ← <b>+</b> (أو New Automation) ← اختر <b>Message</b>.</li>
+     <li><b>Sender:</b> اتركه فارغًا (<b>Any Sender</b>). لا تختر جهة اتصال، لأن البنك يرسل باسم وليس برقم ولن يتطابق.</li>
+     <li><b>Message Contains:</b> اكتب <code>OMR</code> بالأحرف الكبيرة.</li>
+     <li>اختر <b>Run Immediately</b> (وليس Run After Confirmation) وأطفئ <b>Notify When Run</b> ← <b>Next</b> ← <b>New Blank Automation</b>.</li>
+     <li><b>Add Action</b> ← ابحث عن <code>Run Shortcut</code> ← اضغط كلمة <b>Shortcut</b> واختر <b>صندوق شؤوني</b> ← اضغط <b>›</b> وتأكد أن <b>Input</b> = <b>Shortcut Input</b> ← <b>Done</b>.</li>
+     <li>🧾 كرّرها مرتين بنفس الخطوات، ولا يتغيّر إلا <b>Message Contains</b>: مرة <code>ر.ع</code> ومرة <code>R.O</code> (رسائل نماء وعمانتل وأوريدو لا تكتب OMR دائمًا).</li>
+     <li>إن كانت عندك أتمتات قديمة فيها <b>Get Contents of URL</b> مباشرة، احذفها بعد التأكد أن الجديدة تعمل: افتحها ← مرّر للأسفل ← <b>Delete Automation</b>. لو بقيت مع الجديدة يتجاهل التطبيق المكرّر.</li></ol>
+    <div class="infobox"><span>🧪 <b>للتأكد أول مرة:</b> أضف في نهاية <b>صندوق شؤوني</b> إجراء <b>Show Notification</b>، واضغط النص داخله واختر المتغير <b>Contents of URL</b>. ثم انتظر رسالة بنك حقيقية (شراء صغير أو تحويل 0.100 بين حساباتك). <b>لا تجرّب بزر ▶︎</b> لأنه يرسل نصًا فارغًا.</span></div>
     <table class="bxg-t"><tr><th>ما يظهر في الإشعار</th><th>المعنى والحل</th></tr>
      <tr><td dir="ltr">{"ok":true,"id":…}</td><td>✅ يعمل. احذف Show Notification.</td></tr>
-     <tr><td dir="ltr">"err":"empty"</td><td>النص فارغ: ارجع للخطوة ⭐ واختر <b>Content</b>.</td></tr>
+     <tr><td dir="ltr">"err":"empty"</td><td>النص فارغ: ارجع للخطوة ⭐ واختر <b>Content</b>، وتأكد في الأتمتة أن <b>Input</b> = <b>Shortcut Input</b>. إن استمر، ضع <b>Get Contents of URL</b> (الخطوات أ) داخل كل أتمتة مباشرة بدل Run Shortcut.</td></tr>
      <tr><td dir="ltr">"err":"key"</td><td>الرابط في الاختصار قديم: انسخه من جديد بالزر أعلاه والصقه.</td></tr>
-     <tr><td>لا يظهر شيء</td><td>الأتمتة لا تبدأ: راجع Any Sender و OMR و Run Immediately.</td></tr></table></details>
+     <tr><td>لا يظهر شيء</td><td>الأتمتة لا تبدأ: راجع Any Sender وكلمة البحث و Run Immediately، وأن Run Shortcut يختار «صندوق شؤوني».</td></tr></table></details>
     <details class="bxg"><summary><b>٣. على الماك (اختياري)</b><span>macOS 26 أو أحدث</span></summary>
     <ol class="steps"><li>يحتاج <b>macOS Tahoe 26</b> أو أحدث (مثل Golden Gate 27). الأقدم ليس فيه Automation. تحقق من  ← <b>About This Mac</b>.</li>
      <li>إذا كان جهازك مسجلًا في نسخ المطورين ولم تظهر الترقية: <b>System Settings ← General ← Software Update</b> ← ⓘ بجانب <b>Beta Updates</b> ← <b>Off</b>، ثم اختر الإصدار الرسمي.</li>
      <li>في الآيفون: <b>Settings ← Apps ← Messages ← Text Message Forwarding</b> ← فعّل اسم الماك. تأكد أن رسائل البنك تظهر في <b>Messages</b> على الماك.</li>
-     <li>في الماك: <b>Shortcuts</b> ← <b>Automation</b> (الشريط الجانبي) ← <b>+</b> ← <b>Message</b>، ونفس إعدادات الآيفون (Any Sender · OMR · Run Immediately).</li>
-     <li>اسحب <b>Get Contents of URL</b> من المكتبة، ونفس الحقول. المتغير تختاره بالزر الأيمن ← <b>Insert Variable</b> ← <b>Shortcut Input</b> ← ثم اضغطه واختر <b>Content</b>.</li></ol>
+     <li>الاختصار <b>صندوق شؤوني</b> يظهر في الماك وحده عبر iCloud (إن لم يظهر: في الآيفون <b>Settings</b> ← اسمك ← <b>iCloud</b> ← فعّل <b>Shortcuts</b>).</li>
+     <li>في الماك: <b>Shortcuts</b> ← <b>Automation</b> (الشريط الجانبي) ← <b>+</b> ← <b>Message</b>، ونفس إعدادات الآيفون (Any Sender · OMR · Run Immediately)، والإجراء <b>Run Shortcut</b> ← <b>صندوق شؤوني</b>. ثم كرّرها لـ <code>ر.ع</code> و <code>R.O</code>.</li></ol>
     <p class="note">الماك يرسل فقط وهو مفتوح ومستيقظ. إذا أرسل الآيفون والماك نفس الرسالة يسجلها التطبيق مرة واحدة.</p></details>
     <details class="bxg"><summary><b>٤. أول رسالة: اربط كل حساب</b><span>مرة لكل حساب</span></summary>
     <ol class="steps"><li>أول رسالة من كل حساب تظهر في الرئيسية مع سؤال: «لاحظت عمليات من <b>••0016</b>… هل هو أحد حساباتك؟».</li>
