@@ -3213,3 +3213,11 @@ html.km-on,html.km-on body{overflow:hidden}
 .bl-hr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#eee)}.bl-hr:last-child{border-bottom:0}
 .bl-hs{font-size:18px;width:26px;text-align:center}.bl-hn{flex:1;min-width:0;display:grid}.bl-hn small{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bl-hbtn{display:block;padding:2px 0}
+/* 2.147: الرسم السنوي للبند */
+.blc{display:grid;gap:6px}.blc-svg{width:100%;height:auto;display:block}
+.blc-su{fill:#E08A3C}.blc-wi{fill:var(--accent,#2f7d6d)}.blc-hi{stroke:#222;stroke-width:1}
+.blc-x{font-size:9px;text-anchor:middle;fill:currentColor;opacity:.7}.blc-v{font-size:9px;text-anchor:middle;fill:currentColor;font-weight:700}
+.blc-avg{stroke:#888;stroke-dasharray:4 3;stroke-width:1}.blc-al{font-size:9px;fill:currentColor;opacity:.75}
+.blc-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85em}.blc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.blc-lg i.blc-su{background:#E08A3C}.blc-lg i.blc-wi{background:var(--accent,#2f7d6d)}
+.bl-pr{margin:4px 0}.bl-rc{margin-top:-2px}

@@ -2832,7 +2832,9 @@ function personColor(id){const i=people().findIndex(x=>x.id===id);return AV_COLO
 /* التاريخ بنظام يوم/شهر/سنة، مثل 5/11/2026 */
 function dmy(iso){if(!iso)return '—';const [y,m,d]=iso.split('-');return (+d)+'/'+(+m)+'/'+y}
 /* تاريخ استحقاق البند في الشهر m */
-function dueOf(i,m){return dayIn(m,i.day)}
+/* 2.147: إن وصلت رسالة فاتورة فيها تاريخ استحقاق لهذا البند وهذا الشهر (مثل أوريدو «on 10/12/26») فهو الموعد الحقيقي:
+ * يُستعمل في التذكير قبل الموعد، والتأخر، والترتيب — بدل يوم الدفع الثابت. */
+function dueOf(i,m){if(i&&i.kind==='rec'){try{const d=billDueFor(i.id,m);if(d)return d}catch(e){}}return dayIn(m,i.day)}
 /* الدفع يُفتح من تاريخ الاستحقاق؛ قبله يحتاج وضع المدير */
 /* إعداد قفل الدفع (من ⚙️ الضبط): مفعّل؟ على أي أشهر؟ ويُفتح قبل الموعد بكم يوم؟ */
 function payLockCfg(){const c=Object.assign({on:true,scope:'all',before:'cycle'},S.settings.payLock||{});if(!S.settings.payLockMig&&c.before===0){c.before='cycle'}return c}
@@ -6295,8 +6297,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.146.2';
+const APP_VERSION='2.147.0';
 const CHANGELOG=[
+ {v:'2.147.0',date:'2026-11-29',items:['📊 رسم سنوي لكل بند في «كل دفعات البند»: عمود لكل شهر من آخر 12 شهرًا، أشهر الصيف (مايو–سبتمبر) بلون مختلف، خط المتوسط، أعلى شهر بقيمته، ومقارنة «الصيف أعلى بـ…%» لتخطيط ميزانية الصيف','🖨️ كشف دفعات لكل بند: طباعة أو PDF أو حفظ كملف بنفس تصميم تقارير التطبيق — التاريخ، عن أي شهر، المصدر (رسالة/كشف/يدوي)، البيان، المبلغ، المجموع، أعلى شهر، ورقم حسابك لدى الجهة','⏰ موعد الدفع من رسالة الفاتورة نفسها (مثل أوريدو «on 10/12/26»): يصير هو موعد البند في ذلك الشهر للتذكير قبل الموعد والتأخر والترتيب، بدل اليوم الثابت؛ وبعد «تجاهل» الرسالة يرجع اليوم المعتاد','📎 إيصال لكل دفعة من سجل البند أو تفاصيل الرسالة: «أرفق» يحفظه مشفّرًا في خزنة المستندات مربوطًا بالدفعة، و«الإيصال» يعرضه']},
  {v:'2.146.2',date:'2026-11-29',items:['🔗 محرّك ربط واحد: الربط التلقائي من رسائل البنك والربط من كل المصادر (يدوي، كشف، رسالة) صارا يعملان معًا بنفس الترتيب ونفس القواعد، بإشعار واحد و«تراجع» واحد يلغي الاثنين، بدل إشعارين منفصلين','الربط التلقائي يحسب الدفعة للشهر الصحيح (فاتورة الشهر السابق تُسجَّل عنه) ويصحّح الفئة «أخرى» إلى فئة البند، بنفس قاعدة الربط اليدوي','بطاقة العملية: زر «＋ بند التزام جديد» يفتح إنشاء البند فقط، بلا قائمة ربط ثانية مكرّرة (قائمة الربط تبقى في البطاقة نفسها)']},
  {v:'2.146.1',date:'2026-11-29',items:['🛡️ مراجعة ربط الفواتير: الدفعة التي كانت مربوطة ببند حُذف صارت تُعامل كغير مربوطة، فتُربط ببند جديد (ولا يمنع اسم جهتها الربط)','الشهر الصحيح للدفعة: دفع فاتورة الشهر السابق في بداية الشهر يُحسب عن الشهر السابق (ويظهر «تُحسب عن أكتوبر» قبل الربط)، والبند الذي يتابع المتأخرات يُحسب لشهر التاريخ','«فك الربط» و«ليست منه» و«تراجع» تُحفظ في ذاكرة واحدة مشتركة، فلا يعيد أي ربط تلقائي ربطها ولا تُقترح من جديد؛ والفئة «أخرى» تصير فئة البند بنفس القاعدة في كل أنواع الربط، والتراجع يعيدها','📜 «كل الدفعات ومصادرها» أيضًا من نافذة دفع الالتزام نفسها']},
  {v:'2.146.0',date:'2026-11-29',items:['🔗 ربط دفع الفواتير ببنودها: افتح أي رسالة خصم في «سجل رسائل البنك» فتجد «هل هذه دفعة فاتورة أو التزام؟» مع البنود مرتبة بالأقرب (الاسم المعروف، الشركة، النوع، نفس المبلغ) وربط بضغطة، أو فك الربط','＋ بند جديد من الرسالة نفسها: الاسم والنوع (كهرباء، مياه، إنترنت، هاتف) والمبلغ ويوم الدفع تُعبّأ من الرسالة، فيُنشأ بند الالتزام وتُربط الدفعة في خطوة واحدة؛ ومن صفوف «فواتير الرسائل» ومن بطاقة أي عملية أيضًا','بعد أول ربط، دفعات الفاتورة المتغيّرة القادمة من نفس الجهة تُربط وحدها حتى لو اختلف المبلغ (إن كان الاسم لبند واحد فقط)؛ والسجل يعرض 🔗 اسم البند على كل دفعة مربوطة','إدارة البيانات: قسم «🔗 ربط الفواتير ببنودها» يعرض لكل بند دفعاته المربوطة وأسماء الجهات التي يعرفها وأرقام حسابات رسائل الفواتير، مع «فك» لكل رقم','➕ بنود جديدة من أي نوع: كهرباء، مياه، إنترنت، هاتف، إيجار، عاملة منزلية، الأهل، قسط، أو «أخرى» باسم تختاره (رسوم المدرسة، تأمين، اشتراك…). من الرسالة، أو بزر «＋ بند التزام جديد» في «إدارة البيانات: البنود والربط»','⚙️ «كل التفاصيل»: من نفس النموذج تفتح نموذج الالتزام الكامل معبّأً (الاسم، المبلغ، اليوم، وفاتورة هذا الشهر) لتكمل أول شهر والمدة والمتأخرات والتذكير والقسم والفئة ولمن، ثم يُربط ويرجعك لنفس المكان','📜 الدفعات السابقة: عند ربط أول دفعة ببند، يبحث التطبيق في آخر سنتين عن دفعات نفس الجهة من رسائل البنك وكشوف الحساب والإدخال اليدوي، فيربط المؤكَّد منها تلقائيًا (مع «تراجع») ويقترح المحتمل. وسجل «كل دفعات البند» يعرض كل دفعة بمصدرها (📩 رسالة، 🧾 كشف، ✍️ يدوي) مع مجموع آخر 12 شهرًا ومتوسط الشهر']},
@@ -7728,11 +7731,46 @@ function blHistory(r,back){const L=document.getElementById('layer');r=recs().fin
   L.innerHTML=`${sheetTop('دفعات '+r.name)}<h2 style="margin-top:0" data-nofold data-blback="1">${blIc(r.kind)} دفعات «${esc(r.name)}»</h2>
    <div class="sck"><div><span>آخر 12 شهرًا</span><b class="num">${money(sum12)}</b></div><div><span>متوسط الشهر</span><b class="num">${ms?money(r3(sum12/ms)):'—'}</b></div><div><span>عدد الدفعات</span><b class="num">${T.length}</b></div></div>
    ${Object.keys(src).length?`<p class="note">المصادر: ${Object.entries(src).map(([k,v])=>esc(k)+' '+v).join(' · ')}</p>`:''}
+   ${safe('الرسم السنوي',()=>blChartSvg(r))}
+   ${T.length?`<div class="chips bl-pr"><button class="chip" data-bl="print|${esc(r.id)}">🖨️ كشف PDF / طباعة</button><button class="chip" data-bl="psave|${esc(r.id)}">💾 حفظ الكشف كملف</button></div>`:''}
    ${BL.past&&BL.past.rid===r.id&&BL.past.n?`<div class="infobox"><span>🔗 رُبطت الآن ${countWord(BL.past.n,'دفعة سابقة','دفعتان سابقتان','دفعات سابقة','دفعة سابقة')} لنفس الجهة تلقائيًا.</span><button class="chip" data-bl="pastundo|${esc(r.id)}">تراجع</button></div>`:''}
-   ${T.length?Object.keys(by).sort().reverse().map(m=>`<h3 class="bxday">${esc(monthName(m))}</h3><div class="panel bl-hl">${by[m].map(t=>row(t,`<button class="linkbtn" data-bl="hunlink|${esc(t.id)}">فك</button>`)).join('')}</div>`).join(''):'<p class="note">لا دفعات مربوطة بعد.</p>'}
+   ${T.length?Object.keys(by).sort().reverse().map(m=>`<h3 class="bxday">${esc(monthName(m))}</h3><div class="panel bl-hl">${by[m].map(t=>row(t,blRcptBtn(t,r)+`<button class="linkbtn" data-bl="hunlink|${esc(t.id)}">فك</button>`)).join('')}</div>`).join(''):'<p class="note">لا دفعات مربوطة بعد.</p>'}
    ${P.sure.length||P.maybe.length?`<h3 class="dc-h" data-nofold>🔍 قد تكون من دفعات هذا البند</h3><div class="panel bl-hl">${P.sure.concat(P.maybe).map(t=>row(t,`<button class="chip pay" data-bl="plink|${esc(r.id)}|${esc(t.id)}">اربط</button><button class="linkbtn" data-bl="pno|${esc(r.id)}|${esc(t.id)}">ليست منه</button>`)).join('')}</div>${P.sure.concat(P.maybe).length>1?`<button class="btn ghost block" data-bl="plinkall|${esc(r.id)}">اربطها كلها (${P.sure.concat(P.maybe).length})</button>`:''}`:''}
    <div class="actions"><button class="btn ghost block" data-blclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
   L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('[data-blclose],[data-close]');if(!b)return;BL.back=null;if(back)back();else{L.innerHTML='';render()}}}
+/* ===== 2.147 ===== */
+/* موعد الدفع من رسالة الفاتورة (أحدث رسالة لنفس البند والشهر) */
+function billDueFor(rid,m){let best='',at='';const L=S.settings.billNotes||[];for(let k=0;k<L.length;k++){const n=L[k];if(n.rec===rid&&n.m===m&&n.due&&!n.paid&&n.st!=='no'&&String(n.at||'')>=at){best=n.due;at=String(n.at||'')}}return best}
+/* مبالغ البند لآخر 12 شهرًا (حسب الشهر الذي تُحسب له الدفعة) */
+function blMonthly(r){const cm=curM();const ms=[];for(let k=11;k>=0;k--)ms.push(shiftMonth(cm,-k));const v={};ms.forEach(m=>v[m]=0);
+  list().filter(t=>t.rec===r.id).forEach(t=>{const m=t.forM||mOf(t.date);if(m in v)v[m]=r3(v[m]+(+t.amount||0))});return ms.map(m=>({m,v:v[m]}))}
+const BL_MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+/* رسم سنوي: عمود لكل شهر، خط المتوسط، وأشهر الصيف (مايو–سبتمبر) بلون مختلف */
+function blChartSvg(r){const D=blMonthly(r);const P=D.filter(d=>d.v>0);if(P.length<2)return '';const mx=Math.max(...D.map(d=>d.v));const avg=r3(P.reduce((s,d)=>s+d.v,0)/P.length);
+  const W=336,H=150,top=16,bot=26,bw=W/12;const y=v=>top+(H-top-bot)*(1-v/mx);const hi=D.reduce((a,b)=>b.v>a.v?b:a,D[0]);
+  const bars=D.map((d,k)=>{const mo=+d.m.slice(5,7);const su=mo>=5&&mo<=9;const h=(H-top-bot)*(d.v/mx);const x=W-(k+1)*bw+bw*0.18;
+    return `<g><rect x="${x.toFixed(1)}" y="${(H-bot-h).toFixed(1)}" width="${(bw*0.64).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="3" class="${su?'blc-su':'blc-wi'}${d===hi?' blc-hi':''}"><title>${esc(monthName(d.m))}: ${money(d.v)}</title></rect><text x="${(x+bw*0.32).toFixed(1)}" y="${H-10}" class="blc-x">${BL_MN[mo-1].slice(0,3)}</text>${d===hi&&d.v>0?`<text x="${(x+bw*0.32).toFixed(1)}" y="${(H-bot-h-4).toFixed(1)}" class="blc-v">${money(d.v)}</text>`:''}</g>`}).join('');
+  const su=P.filter(d=>{const mo=+d.m.slice(5,7);return mo>=5&&mo<=9}),wi=P.filter(d=>{const mo=+d.m.slice(5,7);return mo<5||mo>9});const av=a=>a.length?r3(a.reduce((s,d)=>s+d.v,0)/a.length):0;
+  return `<div class="panel blc"><b>📊 آخر 12 شهرًا</b><svg viewBox="0 0 ${W} ${H}" class="blc-svg" role="img" aria-label="مبالغ ${esc(r.name)} لآخر 12 شهرًا">${bars}<line x1="0" x2="${W}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}" class="blc-avg"/><text x="${W-4}" y="${(y(avg)-4).toFixed(1)}" class="blc-al" direction="rtl" text-anchor="start">المتوسط ${money(avg)}</text></svg>
+   <div class="blc-lg"><span><i class="blc-su"></i>الصيف (مايو–سبتمبر)${su.length?' · متوسط '+money(av(su)):''}</span><span><i class="blc-wi"></i>بقية السنة${wi.length?' · متوسط '+money(av(wi)):''}</span></div>
+   ${su.length&&wi.length&&av(wi)>0?`<small class="note">${av(su)>av(wi)?'الصيف أعلى بـ '+Math.round((av(su)/av(wi)-1)*100)+'%: خطّط ميزانية الصيف مسبقًا ('+money(av(su))+' شهريًا تقريبًا).':'لا فرق كبير بين الصيف وبقية السنة.'}</small>`:''}</div>`}
+/* كشف دفعات البند: طباعة أو PDF أو حفظ كملف — بنفس تصميم تقارير التطبيق */
+function blReport(r){const T=list().filter(t=>t.rec===r.id).sort((a,b)=>txKey(a).localeCompare(txKey(b)));const D=blMonthly(r);const P=D.filter(d=>d.v>0);const sum12=r3(P.reduce((s,d)=>s+d.v,0));
+  const hi=P.length?P.reduce((a,b)=>b.v>a.v?b:a):null;const now=new Date();const N=v=>`<span class="n">${money(v)}</span>`;
+  const MP=Object.entries(S.settings.billMap||{}).filter(([k,v])=>v===r.id).map(([k])=>k.split(':')[1]).filter(Boolean);
+  const body=`<header class="rh"><div><div class="rapp">${typeof REP_LOGO!=='undefined'?REP_LOGO:''}إدارة شؤوني</div><h1>كشف دفعات: ${esc(r.name)}</h1><div class="rper">${T.length?'من '+fmtD(T[0].date)+' إلى '+fmtD(T[T.length-1].date):'لا دفعات'}</div></div>
+    <div class="rmeta">${repOwner()}أُعدّ في ${fmtD(today())} الساعة ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}<br>المبلغ الشهري المعتاد: ${money(r.amount)} ر.ع · يوم ${+r.day||1}${MP.length?'<br>رقم الحساب لدى الجهة: '+MP.map(esc).join('، '):''}</div></header>
+   <div class="kpis"><div><span>آخر 12 شهرًا</span><b>${N(sum12)}</b></div><div><span>متوسط الشهر</span><b>${P.length?N(r3(sum12/P.length)):'—'}</b></div><div><span>أعلى شهر</span><b>${hi?N(hi.v)+' <small>'+esc(monthName(hi.m))+'</small>':'—'}</b></div><div><span>عدد الدفعات</span><b>${T.length}</b></div></div>
+   <table><thead><tr><th>#</th><th>التاريخ</th><th>عن شهر</th><th>المصدر</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${T.map((t,k)=>`<tr><td>${k+1}</td><td class="nw">${fmtD(t.date)}</td><td class="nw">${esc(monthName(t.forM||mOf(t.date)))}</td><td class="nw">${blSrc(t)[1]}</td><td>${esc(t.note||'')}</td><td>${N(t.amount)}</td></tr>`).join('')||'<tr><td colspan="6">لا دفعات مربوطة</td></tr>'}</tbody></table>`;
+  return {title:'كشف دفعات '+r.name,cls:'rep',orient:'portrait',body:repTotalsHtml(body)}}
+function blPrintStmt(r){const d=blReport(r);prStyle('portrait');let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
+  el.className=d.cls;el.innerHTML=d.body;const old=document.title;document.title=d.title+' - إدارة شؤوني';const done=()=>{document.title=old};window.addEventListener('afterprint',done,{once:true});
+  try{window.print()}catch(e){toast('تعذّرت الطباعة هنا. استخدم «حفظ كملف»')}setTimeout(done,3000)}
+function blSaveFile(r){const d=blReport(r);const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title)}</title><style>${PRINT_CSS} body{margin:0;background:#fff}.rep{max-width:900px;margin:0 auto;padding:20px}@page{size:A4 portrait;margin:14mm 12mm}@media print{.rep{padding:0;max-width:none}}</style></head><body><div class="${d.cls}">${d.body}</div></body></html>`;
+  saveFile('payments-'+String(r.name).replace(/[^\w\u0600-\u06FF]+/g,'-').slice(0,30)+'-'+today()+'.html',html,'text/html');toast('حُفظ الكشف. افتحه واطبعه أو احفظه PDF')}
+/* الإيصال: صورة أو PDF مشفّرة في خزنة المستندات ومربوطة بالدفعة (نفس إيصالات «إضافة عملية») */
+function blRcptOf(t){try{return (Vault.docs||[]).find(d=>d.tx===t.id)||null}catch(e){return null}}
+function blRcptBtn(t,r){const d=blRcptOf(t);return d?`<button class="linkbtn" data-bl="rview|${esc(d.id)}" title="عرض الإيصال">📎 الإيصال</button>`:`<button class="linkbtn" data-bl="radd|${esc(t.id)}|${esc(r.id)}" title="إرفاق إيصال">📎 أرفق</button>`}
 /* حالة نموذج «بند جديد» المشترك */
 let BL={ctx:'',name:'',kind:'custom',amt:'',day:1};
 function blFormOpen(ctx,seed){BL={ctx,name:seed.name,kind:seed.kind,amt:seed.amt!=null?String(seed.amt):'',day:seed.day||1}}
@@ -7747,7 +7785,7 @@ function blFormGrab(){const n=document.getElementById('blName'),a=document.getEl
 /* لوحة الربط لعملية دفع (مصروف) — في تفاصيل الرسالة وبطاقة العملية */
 /* opt.noList: من بطاقة العملية — قائمة الربط موجودة في البطاقة نفسها، فهنا إنشاء البند فقط (بلا قائمة ثانية مكرّرة) */
 function blPanelHtml(t,opt){if(!t||t.type!=='exp'||t.own||t.debt||t.kid)return '';const noList=!!(opt&&opt.noList);
-  if(t.rec&&blLinked(t)){const r=recs().find(x=>x.id===t.rec);const m=t.forM||mOf(t.date);return `<div class="panel bl-box"><div class="bl-on"><span>${blIc(r&&r.kind)}</span><div><b>🔗 دفعة «${esc(r?r.name:'بند محذوف')}»</b><small>عن ${esc(monthName(m))}${r&&!BL_BILLY.has(r.kind)?'':' · رسائلها القادمة من نفس الجهة تُربط تلقائيًا'}</small></div><button class="chip" data-bl="unlink|${esc(t.id)}">فك الربط</button></div>${r?(()=>{const n=list().filter(x=>x.rec===r.id).length;const P=BL.past&&BL.past.rid===r.id?BL.past.n:0;const M=blPast(r);const mb=M.sure.length+M.maybe.length;
+  if(t.rec&&blLinked(t)){const r=recs().find(x=>x.id===t.rec);const m=t.forM||mOf(t.date);return `<div class="panel bl-box"><div class="bl-on"><span>${blIc(r&&r.kind)}</span><div><b>🔗 دفعة «${esc(r?r.name:'بند محذوف')}»</b><small>عن ${esc(monthName(m))}${r&&!BL_BILLY.has(r.kind)?'':' · رسائلها القادمة من نفس الجهة تُربط تلقائيًا'}</small></div><button class="chip" data-bl="unlink|${esc(t.id)}">فك الربط</button></div>${r?'<div class="bl-rc">'+blRcptBtn(t,r)+'</div>':''}${r?(()=>{const n=list().filter(x=>x.rec===r.id).length;const P=BL.past&&BL.past.rid===r.id?BL.past.n:0;const M=blPast(r);const mb=M.sure.length+M.maybe.length;
    return `<button class="btn ghost block" data-bl="hist|${esc(r.id)}">📜 كل دفعات البند (${n})${P?' · رُبطت '+P+' سابقة الآن':''}${mb?' · '+mb+' قد تكون منه':''} ‹</button>`})():''}</div>`}
   const C=blCands(t);const top=C.R.filter(x=>x.sc>0).slice(0,6);const rest=C.R.filter(x=>!top.includes(x)).slice(0,6);const ctx='tx:'+t.id;
   if(noList)return `<div class="panel bl-box">${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}<small class="note">للربط ببند موجود: ارجع للبطاقة واختره من «اربطها بفاتورة أو قسط».</small></div>`;
@@ -7787,6 +7825,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]'
       back:()=>{BL.ctx=ctx;ret()},
       after:async rec=>{const c=await blAfterCreate(ctx,rec);BL={ctx:'',name:'',kind:'custom',amt:'',day:1,back};ret();toast('✓ أُضيف «'+rec.name+'» بكل تفاصيله'+(c==='data'?'':' وربطته'))}});return}
   if(a==='link'){const t=S.tx[id],r=recs().find(z=>z.id===x);if(!t||!r)return;const T=await blLink(t,r);const n=await blAutoPast(r);blRedraw();toast('🔗 رُبطت بـ «'+r.name+'»'+(T.forM?' عن '+monthName(T.forM):'')+(n?' ومعها '+countWord(n,'دفعة سابقة','دفعتان سابقتان','دفعات سابقة','دفعة سابقة')+' لنفس الجهة':'')+'. القادمة تُربط وحدها');return}
+  if(a==='print'){const r=recs().find(z=>z.id===id);if(r)blPrintStmt(r);return}
+  if(a==='psave'){const r=recs().find(z=>z.id===id);if(r)blSaveFile(r);return}
+  if(a==='radd'){const t=S.tx[id],r=recs().find(z=>z.id===x);if(!t)return;const pre={type:'receipt',tx:t.id,title:'إيصال '+(r?r.name:(t.note||'دفعة'))+' '+fmtD(t.date)};document.getElementById('layer').innerHTML='';withVault(()=>openDoc(null,pre),Vault.cfg?'افتح الخزنة لإرفاق الإيصال':'أنشئ خزنة المستندات أولًا لحفظ الإيصالات مشفّرة');return}
+  if(a==='rview'){document.getElementById('layer').innerHTML='';withVault(()=>viewDoc(id),'افتح الخزنة لعرض الإيصال');return}
   if(a==='hist'){const r=recs().find(z=>z.id===id);if(!r)return;const back=BL.back;blHistory(r,back);return}
   if(a==='hunlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك ربط الدفعة');return}
   if(a==='plink'){const t=S.tx[x],r=recs().find(z=>z.id===id);if(!t||!r)return;await putTx(blLinkObj(t,r,mOf(t.date),'past'));try{memoClear()}catch(er){}blRedraw();toast('🔗 رُبطت');return}
