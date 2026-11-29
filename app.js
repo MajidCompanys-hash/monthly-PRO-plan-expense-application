@@ -1976,7 +1976,7 @@ function vBudgetIn(){const sec=mdpSec();const hasSt=list().some(t=>t.src==='stmt
   else if(sec==='debt')body=`<div class="md-grid">${mdTile('data-dupscan="1"','🔍','فحص التكرار','عمليات وديون والتزامات مكررة')}${mdTile('data-prio="1"','🧭','الأولويات وخطة الديون','ماذا أدفع أولًا · تقرير')}${mdTile('data-prep="month"','📬','التقارير الدورية','يومي · أسبوعي · شهري · سنوي')}${mdTile('data-payplan="1"','📊','مخطط السداد','مبلغ شهري لكل دين')}${mdTile('data-dlfix="1"','🔗','ربط سداد الديون','دفعات السجل بالديون')}</div>
     ${safe('كل الالتزامات',()=>cmHtml())}
     ${safe('إدارة الديون',()=>debtsManageHtml())}`;
-  else if(sec==='plan')body=`<button class="xphome" data-xdata="1"><span>🗂️</span><span><b>البنود الخاصة وأرقام التحويل</b><small>بنودك التي أضفتها، والأرقام التي تحوّل إليها ويتذكّرها التطبيق</small></span><span class="xph-go">‹</span></button><h2>💼 الراتب والمتبقي</h2>${safe('إدارة الراتب',()=>salMgmtHtml())}${safe('المدخلات',()=>incomeHtml())}
+  else if(sec==='plan')body=`<button class="xphome" data-xdata="1"><span>🗂️</span><span><b>البنود والالتزامات والربط</b><small>بنودك الخاصة، وبنود الالتزامات والفواتير وما يربط دفعاتها، والأرقام التي تحوّل إليها</small></span><span class="xph-go">‹</span></button><h2>💼 الراتب والمتبقي</h2>${safe('إدارة الراتب',()=>salMgmtHtml())}${safe('المدخلات',()=>incomeHtml())}
     <h2>سقف المصاريف الشهري</h2>${safe('سقف المصاريف',capHtml)}
     <h2>حدود الفئات</h2>${safe('حدود الفئات',mdLimitsHtml)}
     ${safe('الخطط',goalsHtml)}
@@ -2681,7 +2681,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    <div class="tc-sec"><span class="tc-q"><i>2</i> البند</span><div class="tc-grid">${shown.map(id=>{const k=catOf(id);return `<button class="tc-cat" data-twcat="${esc(id)}" aria-pressed="${d.cat===id}" style="--cc:${k.c}"><span>${catIcon(id)}</span><small>${esc(k.n.split(' (')[0].split(' و')[0])}</small></button>`}).join('')}
      ${ui.more?'':'<button class="tc-cat tc-more" data-twmore="1"><span>⋯</span><small>المزيد</small></button>'}<button class="tc-cat tc-new" data-tcnewcat="1"><span>＋</span><small>بند جديد</small></button></div>
     ${ui.newCat?`<div class="tc-newcat"><input class="inp" id="tcCatN" maxlength="24" placeholder="اسم البند: مصروف الوالدة، النادي، الحيوانات…" value="${esc(ui.catN||'')}"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-tcic="${i}" aria-pressed="${ui.ic===i}">${i}</button>`).join('')}</div><button class="btn block" data-tcaddcat="1">إضافة البند واختياره</button></div>`:''}</div>
-   ${exp?`<div class="tc-sec"><span class="tc-q"><i>3</i> اربطها بفاتورة أو قسط من خطتك</span>${linked?`<div class="tc-link on">🔗 مربوطة بـ «${esc(linked)}»</div>`:LC.length?`<div class="tc-links">${LC.map((x,k)=>{const nm=x.i.kind==='debt'?'قسط '+x.i.ref.name:x.i.name;const same=x.diff<0.0015;return `<button class="tc-link" data-tclink="${k}" aria-pressed="${link===k}"><span>🧾</span><span class="tc-ln"><b>${esc(nm)}</b><small>${x.m!==mOf(d.date)?'عن '+esc(mShort(x.m))+' · ':''}مستحق ${esc(hmDM(dueOf(x.i,x.m)))} · ${money(x.rem)}</small></span>${same?'<em class="tc-same">نفس المبلغ ✓</em>':''}</button>`}).join('')}${link!=null?'<button class="linkbtn" data-tclink="-1">إلغاء الاختيار</button>':''}</div>`:'<p class="note" style="margin:0">لا التزامات غير مدفوعة هذا الشهر.</p>'}</div>`:''}
+   ${exp?`<div class="tc-sec"><span class="tc-q"><i>3</i> اربطها بفاتورة أو قسط من خطتك</span>${linked?`<div class="tc-link on">🔗 مربوطة بـ «${esc(linked)}»</div>`:LC.length?`<div class="tc-links">${LC.map((x,k)=>{const nm=x.i.kind==='debt'?'قسط '+x.i.ref.name:x.i.name;const same=x.diff<0.0015;return `<button class="tc-link" data-tclink="${k}" aria-pressed="${link===k}"><span>🧾</span><span class="tc-ln"><b>${esc(nm)}</b><small>${x.m!==mOf(d.date)?'عن '+esc(mShort(x.m))+' · ':''}مستحق ${esc(hmDM(dueOf(x.i,x.m)))} · ${money(x.rem)}</small></span>${same?'<em class="tc-same">نفس المبلغ ✓</em>':''}</button>`}).join('')}${link!=null?'<button class="linkbtn" data-tclink="-1">إلغاء الاختيار</button>':''}</div>`:'<p class="note" style="margin:0">لا التزامات غير مدفوعة هذا الشهر.</p>'}${S.tx[orig.id]&&exp?`<button class="linkbtn" data-tcblnew="1">＋ بند التزام جديد لهذه الدفعة (كهرباء، مياه، إنترنت…)</button>`:''}</div>`:''}
    ${isCar?`<div class="tc-sec"><span class="tc-q">🚗 لأي سيارة؟</span>${C.length?`<div class="chips">${C.map(x=>`<button class="chip tw-car" data-twcar="${esc(x.id)}" aria-pressed="${d.car===x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-twcar="" aria-pressed="${!d.car}">غير محددة</button></div>`:'<p class="note" style="margin:0">أضف سيارتك من «السيارات».</p>'}</div>`:''}
    ${exp&&!LS.on?`<div class="tc-sec"><span class="tc-q"><i>4</i> لمن</span><div class="chips"><button class="chip" data-twp="" aria-pressed="${!d.person}">لي / للبيت</button>${P.map(p=>`<button class="chip" data-twp="${esc(p.id)}" aria-pressed="${d.person===p.id}">${esc(p.name)}</button>`).join('')}<button class="chip tc-addp" data-tcnewp="1">＋ شخص</button></div>
     ${ui.newP?`<div class="fx-new"><input class="inp" id="tcPerN" maxlength="24" placeholder="الاسم: الوالدة، أخي أحمد…" value="${esc(ui.perN||'')}"><button class="chip pay" data-tcaddp="1">إضافة</button></div>`:''}</div>`:''}
@@ -2707,6 +2707,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    if(x.dataset.tcnewp){ui.newP=!ui.newP;draw();setTimeout(()=>{const i=document.getElementById('tcPerN');if(i)i.focus()},40);return}
    if(x.dataset.tcaddp){const n=(ui.perN||'').trim();if(!n){toast('اكتب الاسم');return}d.person=smPersonByName(n,true);ui.newP=false;ui.perN='';await putSettings();draw();toast('✓ أُضيف «'+n+'» إلى الأشخاص');return}
    if(x.dataset.abopen){openAutoBudget();return}
+   if(x.dataset.tcblnew){const t=S.tx[orig.id];if(!t)return;const g=blGuess((t.note||'')+' '+(t.merchant||''));blFormOpen('tx:'+t.id,{name:g.name,kind:g.kind,amt:t.amount,day:+String(t.date||today()).slice(8,10)});blOpenTx(t,()=>openTxCard(S.tx[t.id]||t,back),'new');return}
    if(await lendClick(x,LS,d.date,()=>{lendGrab(LS);if(LS.on){link=null;if(LS.to)d.person=LS.to}draw()}))return;
    if(x.dataset.tclb!==undefined){LB=LB===x.dataset.tclb?null:x.dataset.tclb;draw();return}
    if(x.id==='tcSave'){d.note=(d.note||'').trim();let t=Object.assign({},orig,{note:d.note,cat:d.cat});['car','person'].forEach(k=>{if(d[k])t[k]=d[k];else delete t[k]});if(t.car&&t.cat!=='fuel'&&t.cat!=='car')delete t.car;
@@ -2723,12 +2724,13 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
      done();render();toast('✓ حُفظت'+(more.length?' وطُبّقت على '+countWord(more.length,'تحويل سابق','تحويلين سابقين','تحويلات سابقة','تحويلًا سابقًا')+' لنفس الرقم':'')+(link!=null?' ورُبطت بالخطة':'')+(t.skind==='lend'?' 🤝 كإقراض حتى '+txDateLbl(t.loan.due):t.skind==='lendback'?' ↩️ كاسترداد إقراض':''))}}
   const LC_of=t=>tcLinkCands(t)}
 /* 🗂️ إدارة البيانات: البنود الخاصة وأرقام التحويل المحفوظة */
-function openXData(){const L=document.getElementById('layer');let ui={ic:'📦'};
+function openXData(){const L=document.getElementById('layer');let ui={ic:'📦'};try{BL.back=()=>openXData()}catch(e){}
   const draw=()=>{xcatsSync();const X=xcats().filter(x=>!x.del);const PM=Object.entries(S.settings.phoneMap||{});
-   L.innerHTML=`${sheetTop('البنود الخاصة وأرقام التحويل')}<h2 style="margin-top:0" data-nofold>🗂️ البنود الخاصة وأرقام التحويل</h2>
+   L.innerHTML=`${sheetTop('إدارة البيانات: البنود والربط')}<h2 style="margin-top:0" data-nofold>🗂️ إدارة البيانات: البنود والربط</h2>
    <h3 class="dc-h" data-nofold>🏷️ بنودك الخاصة</h3><div class="panel dc-list">${X.length?X.map(x=>{const n=list().filter(t=>t.cat===x.id).length;return `<div class="setrow"><div><b>${esc(x.ic)} ${esc(x.n)}</b><small>${n?countWord(n,'عملية واحدة','عمليتان','عمليات','عملية'):'لا عمليات بعد'}${x.type==='inc'?' · دخل':''}</small></div><button class="chip" data-xren="${esc(x.id)}">تسمية</button><button class="chip" data-xdel="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">لا بنود خاصة بعد. أضفها من هنا أو من بطاقة أي عملية.</p>'}
     <div class="tc-newcat"><input class="inp" id="xcN" maxlength="24" placeholder="اسم بند جديد"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-tcic="${i}" aria-pressed="${ui.ic===i}">${i}</button>`).join('')}</div><button class="btn block" data-xadd="1">＋ إضافة بند</button></div></div>
    <h3 class="dc-h" data-nofold>📱 أرقام التحويل المحفوظة</h3><div class="panel dc-list">${PM.length?PM.map(([k,v])=>`<div class="setrow"><div><b>${esc(v.n||'—')}</b><small><bdi dir="ltr">${esc(phoneLbl(k))}</bdi> · ${esc(catOf(v.cat).n.split(' (')[0])}${v.person?' · '+esc(personName(v.person)):''}</small></div><button class="chip" data-pmren="${esc(k)}">تسمية</button><button class="chip" data-pmdel="${esc(k)}">حذف</button></div>`).join(''):'<p class="note">تُحفظ هنا تلقائيًا عندما تسمّي تحويلًا إلى رقم هاتف من بطاقة العملية.</p>'}</div>
+   ${safe('ربط الفواتير',()=>blDataHtml())}
    <div class="actions"><button class="btn ghost block" data-close>إغلاق</button></div></div></div>`};
   draw();L.oninput=L.onchange=L.onkeydown=null;
   L.onclick=async e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';render();return}
@@ -2865,11 +2867,21 @@ async function payMove(k,id,m){if(k==='rec'){const t=S.tx[id];if(!t)return;const
   const [did,pid]=id.split('|');const d=debts().find(x=>x.id===did);const p=d&&(d.pays||[]).find(z=>z.id===pid);if(!p)return;const was=p.forM;p.forM=m;await putSettings();render();
   toast('حُسب القسط لهذا الشهر ✓',async()=>{if(was)p.forM=was;else delete p.forM;await putSettings();render();toast('أُعيد للشهر السابق')},9000)}
 /* الربط التلقائي: عملية في السجل (يدوية أو من رسالة البنك أو الكشف) تطابق فاتورة بوضوح — نفس بيان دفعاتها السابقة ونفس المبلغ تقريبًا — تُربط بها وحدها */
-let AL_T=null;function autoLinkSoon(){clearTimeout(AL_T);AL_T=setTimeout(()=>{autoLinkPays().catch(()=>{})},600)}
-async function autoLinkPays(){if(S.settings.autoLink===false)return;const cm=curM();const U=[],names=[],used=new Set();
-  [cm,shiftMonth(cm,-1)].forEach(m=>{try{aiMatches(m).forEach(({i,b})=>{if(i.kind!=='rec'||!b.strong||used.has(b.t.id))return;used.add(b.t.id);U.push(Object.assign({},b.t,{rec:i.id}));names.push(i.name+' '+money(b.t.amount))})}catch(e){}});
-  if(!U.length)return;const olds=U.map(t=>Object.assign({},S.tx[t.id]));await putTxMany(U);
-  toast('🔗 رُبطت تلقائيًا بالفاتورة: '+names.slice(0,3).join('، ')+(names.length>3?' …':''),async()=>{const N=Object.assign({},aiNo());olds.forEach(o=>{const i=U.find(t=>t.id===o.id);N['rec|'+i.rec+'|'+o.id]=1});S.settings.aiNo=N;await putSettings();await putTxMany(olds);toast('أُلغي الربط')},10000)}
+/* 2.146.2: محرّك ربط واحد. كان المحرّكان يعملان منفصلين بإشعارين؛ الآن يعملان بالترتيب نفسه دائمًا:
+ *   1) smsLinkPays: رسائل البنك — نفس المبلغ بالضبط + اسم الجهة، أو الفاتورة المتغيّرة باسم جهتها المعروف (والأقساط والديون).
+ *   2) autoLinkPays: كل المصادر (يدوي، كشف، رسالة) — بيان الدفعات السابقة نفسه + مبلغ قريب.
+ * مع ذاكرة رفض واحدة (aiNo) وقاعدة ربط واحدة (blLinkObj)، وإشعار واحد بـ«تراجع» يلغي الاثنين. */
+let AL_T=null,PL_BUSY=false;function autoLinkSoon(){clearTimeout(AL_T);AL_T=setTimeout(()=>{payLinkAll().catch(()=>{})},600)}
+async function payLinkAll(){if(PL_BUSY){autoLinkSoon();return 0}PL_BUSY=true;try{
+  let a=null,b=null;try{a=await smsLinkPays({quiet:true})}catch(e){}try{b=await autoLinkPays({quiet:true})}catch(e){}
+  const names=[].concat(a?a.names:[],b?b.names:[]);if(!names.length)return 0;
+  toast('🔗 رُبطت تلقائيًا بالتزاماتها: '+names.slice(0,3).join('، ')+(names.length>3?' …':''),async()=>{if(b)await b.undo();if(a)await a.undo();toast('أُلغي الربط')},10000);return names.length}finally{PL_BUSY=false}}
+async function autoLinkPays(opt){const Q=opt&&opt.quiet;if(S.settings.autoLink===false)return Q?null:undefined;const cm=curM();const U=[],names=[],used=new Set();
+  [cm,shiftMonth(cm,-1)].forEach(m=>{try{aiMatches(m).forEach(({i,b})=>{if(i.kind!=='rec'||!b.strong||used.has(b.t.id))return;used.add(b.t.id);U.push(i.ref?blLinkObj(b.t,i.ref,m,'auto'):Object.assign({},b.t,{rec:i.id}));names.push(i.name+' '+money(b.t.amount))})}catch(e){}});
+  if(!U.length)return Q?null:undefined;const olds=U.map(t=>Object.assign({},S.tx[t.id]));await putTxMany(U);
+  const undo=async()=>{const N=Object.assign({},aiNo());olds.forEach(o=>{const i=U.find(t=>t.id===o.id);N['rec|'+i.rec+'|'+o.id]=1});S.settings.aiNo=N;await putSettings();await putTxMany(olds)};
+  if(Q)return {names,undo};
+  toast('🔗 رُبطت تلقائيًا بالفاتورة: '+names.slice(0,3).join('، ')+(names.length>3?' …':''),async()=>{await undo();toast('أُلغي الربط')},10000)}
 /* ===== الأشهر السابقة قبل التسجيل في التطبيق =====
  * من بداية القرض/الالتزام حتى أول تسجيل فعلي: تُعرض مدفوعة بمبلغ القسط الفعلي، ما عدا الأشهر التي حدّدتها متأخرة فتظهر بالمبلغ المتأخر فقط.
  * المتأخر هو نفسه «المتأخرات» المحسوبة في الشهر الحالي (لا يُحسب مرتين)، وما تسدّده منها يُخصم من أقدم الأشهر أولًا. */
@@ -3188,10 +3200,12 @@ function wzRow(lbl,val,step){return `<div class="wz-row"><span>${lbl}</span><b>$
 function wzErr(t){const e=document.getElementById('wzErr');if(e){e.hidden=false;e.textContent=t}return false}
 function dayChips(attr,val,payday){const D=[1,5,10,15,20,25,28];const pd=+payday||0;const v=+val||0;return `<div class="chips daychips">${pd?`<button type="button" class="chip" data-${attr}="${pd}" aria-pressed="${v===pd}">يوم الراتب (${pd})</button>`:''}${D.filter(x=>x!==pd).map(x=>`<button type="button" class="chip" data-${attr}="${x}" aria-pressed="${v===x}">${x}</button>`).join('')}</div>`}
 const REM_B=[[3,'قبل 3 أيام'],[2,'قبل يومين'],[1,'قبل يوم'],[0,'يوم الدفع'],[7,'قبل أسبوع']];
-function openRec(id,kind){
+/* pre (2.146): تعبئة مسبقة لالتزام جديد {name,amount,day,start,bill,person,cat} + after(rec) بعد الحفظ + back() عند الإغلاق — يُستعمل من الرسائل وإدارة البيانات */
+function openRec(id,kind,pre){
   const L=document.getElementById('layer');const R=S.settings.recurring||(S.settings.recurring=[]);const ex=id?R.find(x=>x.id===id):null;
   const k=REC_KINDS[ex?ex.kind:kind]||REC_KINDS.custom;const pd=+S.settings.payday||0;
   const r=ex?Object.assign({},ex,{amount:amtIn(amtAt(ex,S.month))}):{id:uidGen(),kind:kind,name:kind==='custom'?'':k.n,amount:'',cat:k.cat,day:kind==='rent'?1:(pd||5),person:'',start:S.month};
+  if(!ex&&pre){['name','day','start','person','cat'].forEach(f=>{if(pre[f]!=null&&pre[f]!=='')r[f]=pre[f]});if(+pre.amount>0)r.amount=amtIn(+pre.amount);if(+pre.bill>0)r.billIn=amtIn(+pre.bill)}
   r.arrQ=+r.arrears>0;r.arrearsIn=+r.arrears>0?amtIn(r.arrears):'';r.billIn=(r.bills||{})[S.month]!==undefined?amtIn(r.bills[S.month]):'';
   r.durMode=!r.until?'ever':'until';r.durN=r.until?monthsSpan(r.start||S.month,r.until):'';
   let rb=(()=>{const d=+r.day||1,rm=+r.remind||Math.max(1,d-2);const b=d-rm;return b>=0&&b<=7?b:2})();
@@ -3236,7 +3250,7 @@ function openRec(id,kind){
     if(e.target.id==='rDay'){r.day=e.target.value;L.querySelectorAll('[data-rdayc]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rdayc===+r.day));return}
     if(['rAmt','rStart','rUntil'].includes(e.target.id))live()};
   L.onclick=e=>{const x=e.target.closest('button,[data-close]');if(!x)return;
-    if(x.hasAttribute('data-close')){L.innerHTML='';return}
+    if(x.hasAttribute('data-close')){if(pre&&typeof pre.back==='function'){pre.back();return}L.innerHTML='';return}
     if(x.dataset.wzs!==undefined){const s=+x.dataset.wzs;grab();if(!ex&&s>step){for(let i=step;i<s;i++)if(!check(i))return}go(s);return}
     if(x.dataset.wzn){grab();if(!check(step))return;go(step+1);return}
     if(x.dataset.wzp){go(step-1);return}
@@ -3266,6 +3280,7 @@ function openRec(id,kind){
         if(+ex.day!==day)recLog(rec,'تغيير يوم الدفع إلى '+day);
         if((ex.until||'')!==(rec.until||''))recLog(rec,rec.until?'ينتهي في '+monthName(rec.until):'صار مستمرًا بلا نهاية')}
       const i=R.findIndex(y=>y.id===r.id);if(i>=0)R[i]=rec;else R.push(rec);
+      if(!ex&&pre&&typeof pre.after==='function'){Promise.resolve(putSettings()).then(()=>pre.after(rec));return}
       L.innerHTML='';putSettings();render();toast('حُفظ '+rec.name)}};
   draw();
 }
@@ -3281,14 +3296,14 @@ function planPayCmp(kind,id,m,a){try{const i=monthItems(m).find(x=>x.kind===kind
   if(got<q.amt-0.0005)return{cls:'pl-low',html:`<div class="plcmp low">🔴 أقل من الخطة بـ <b class="num">${money(r3(q.amt-got))}</b> · المخطط <b class="num">${money(q.amt)}</b>${need<q.amt-0.0005?' (باقٍ عليه '+money(need)+')':''}</div>`};
   return{cls:'pl-ok',html:`<div class="plcmp ok">🟢 ${got>q.amt+0.0005?'أكثر من الخطة بـ <b class="num">'+money(r3(got-q.amt))+'</b>':'يغطي الخطة تمامًا'} · المخطط <b class="num">${money(q.amt)}</b></div>`}}catch(e){return null}}
 function planPayPaint(boxSel,C){const bx=document.querySelector(boxSel);if(!bx)return;bx.classList.remove('pl-low','pl-ok');if(C&&C.cls)bx.classList.add(C.cls)}
-function openRecPay(id,m){const r=recs().find(x=>x.id===id);if(!r)return;const L=document.getElementById('layer');
+function openRecPay(id,m){const r=recs().find(x=>x.id===id);if(!r)return;const L=document.getElementById('layer');try{BL.back=()=>openRecPay(id,m)}catch(e){}
   const cur=m===curM();let st=recState(r,m);let amt=(()=>{const pa=mpAmt('rec',r.id,m);if(pa!=null&&pa>0.0005&&!st.paid&&st.due>0)return r3(Math.min(pa,st.due));return null})()??(r.half&&!st.paid&&st.due>0?r3(st.due/2):(st.due||st.bill)),half=!!r.half,later=(r.later||{})[m]||(()=>{const pc=payCycle();if(pc&&mOf(pc.next)>=m)return pc.next;const d=new Date();d.setDate(d.getDate()+7);return isoD(d)})(),date=cur?today():recDate(r,m),method=S.settings.lastMethod||'transfer',note='',step='form';
   const after=()=>r3(st.due-amt);
   const prevTxt=()=>{const C=planPayCmp('rec',r.id,m,amt);setTimeout(()=>planPayPaint('#layer #rpAmt',C),0);return prevTxt0()+(C?C.html:'')+aiAmtWarn('rec',r.id,m,amt)};
   const prevTxt0=()=>!amt?'اكتب مبلغ الدفعة.':Math.abs(after())<0.0005?'<b class="amt-inc">تُسدَّد الفاتورة بالكامل ✓</b>':after()>0?`يبقى عليك <b class="num">${amtH(after())}</b> بعد هذه الدفعة، ويظهر في «بانتظار الدفع».`:`دفعت أكثر من المستحق بـ <b class="num">${amtH(-after())}</b>${st.tracked?'، ويُحسب رصيدًا لك في فاتورة الشهر القادم.':'. تأكد من المبلغ.'}`;
   const draw=()=>{const k=REC_KINDS[r.kind]||{};
    L.innerHTML=`${sheetTop('دفع '+r.name)}
-    <h2 style="margin-top:0">دفع ${esc(r.name)}</h2><div class="note" style="margin:-6px 0 10px">${esc(monthName(m))} · موعده يوم ${+r.day||1}</div>
+    <h2 style="margin-top:0" data-blback="1">دفع ${esc(r.name)}</h2><div class="note" style="margin:-6px 0 10px">${esc(monthName(m))} · موعده يوم ${+r.day||1} · <button class="linkbtn" data-bl="hist|${esc(r.id)}">📜 كل الدفعات ومصادرها</button></div>
     ${step==='form'?`
     <div class="panel paybk">
       <div class="sumrow"><span>فاتورة ${esc(mShort(m))}${k.variable&&!(r.bills||{})[m]?' (تقريبية)':''}</span><b class="num">${amtH(st.bill)}</b></div>
@@ -6280,8 +6295,11 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.145.1';
+const APP_VERSION='2.146.2';
 const CHANGELOG=[
+ {v:'2.146.2',date:'2026-11-29',items:['🔗 محرّك ربط واحد: الربط التلقائي من رسائل البنك والربط من كل المصادر (يدوي، كشف، رسالة) صارا يعملان معًا بنفس الترتيب ونفس القواعد، بإشعار واحد و«تراجع» واحد يلغي الاثنين، بدل إشعارين منفصلين','الربط التلقائي يحسب الدفعة للشهر الصحيح (فاتورة الشهر السابق تُسجَّل عنه) ويصحّح الفئة «أخرى» إلى فئة البند، بنفس قاعدة الربط اليدوي','بطاقة العملية: زر «＋ بند التزام جديد» يفتح إنشاء البند فقط، بلا قائمة ربط ثانية مكرّرة (قائمة الربط تبقى في البطاقة نفسها)']},
+ {v:'2.146.1',date:'2026-11-29',items:['🛡️ مراجعة ربط الفواتير: الدفعة التي كانت مربوطة ببند حُذف صارت تُعامل كغير مربوطة، فتُربط ببند جديد (ولا يمنع اسم جهتها الربط)','الشهر الصحيح للدفعة: دفع فاتورة الشهر السابق في بداية الشهر يُحسب عن الشهر السابق (ويظهر «تُحسب عن أكتوبر» قبل الربط)، والبند الذي يتابع المتأخرات يُحسب لشهر التاريخ','«فك الربط» و«ليست منه» و«تراجع» تُحفظ في ذاكرة واحدة مشتركة، فلا يعيد أي ربط تلقائي ربطها ولا تُقترح من جديد؛ والفئة «أخرى» تصير فئة البند بنفس القاعدة في كل أنواع الربط، والتراجع يعيدها','📜 «كل الدفعات ومصادرها» أيضًا من نافذة دفع الالتزام نفسها']},
+ {v:'2.146.0',date:'2026-11-29',items:['🔗 ربط دفع الفواتير ببنودها: افتح أي رسالة خصم في «سجل رسائل البنك» فتجد «هل هذه دفعة فاتورة أو التزام؟» مع البنود مرتبة بالأقرب (الاسم المعروف، الشركة، النوع، نفس المبلغ) وربط بضغطة، أو فك الربط','＋ بند جديد من الرسالة نفسها: الاسم والنوع (كهرباء، مياه، إنترنت، هاتف) والمبلغ ويوم الدفع تُعبّأ من الرسالة، فيُنشأ بند الالتزام وتُربط الدفعة في خطوة واحدة؛ ومن صفوف «فواتير الرسائل» ومن بطاقة أي عملية أيضًا','بعد أول ربط، دفعات الفاتورة المتغيّرة القادمة من نفس الجهة تُربط وحدها حتى لو اختلف المبلغ (إن كان الاسم لبند واحد فقط)؛ والسجل يعرض 🔗 اسم البند على كل دفعة مربوطة','إدارة البيانات: قسم «🔗 ربط الفواتير ببنودها» يعرض لكل بند دفعاته المربوطة وأسماء الجهات التي يعرفها وأرقام حسابات رسائل الفواتير، مع «فك» لكل رقم','➕ بنود جديدة من أي نوع: كهرباء، مياه، إنترنت، هاتف، إيجار، عاملة منزلية، الأهل، قسط، أو «أخرى» باسم تختاره (رسوم المدرسة، تأمين، اشتراك…). من الرسالة، أو بزر «＋ بند التزام جديد» في «إدارة البيانات: البنود والربط»','⚙️ «كل التفاصيل»: من نفس النموذج تفتح نموذج الالتزام الكامل معبّأً (الاسم، المبلغ، اليوم، وفاتورة هذا الشهر) لتكمل أول شهر والمدة والمتأخرات والتذكير والقسم والفئة ولمن، ثم يُربط ويرجعك لنفس المكان','📜 الدفعات السابقة: عند ربط أول دفعة ببند، يبحث التطبيق في آخر سنتين عن دفعات نفس الجهة من رسائل البنك وكشوف الحساب والإدخال اليدوي، فيربط المؤكَّد منها تلقائيًا (مع «تراجع») ويقترح المحتمل. وسجل «كل دفعات البند» يعرض كل دفعة بمصدرها (📩 رسالة، 🧾 كشف، ✍️ يدوي) مع مجموع آخر 12 شهرًا ومتوسط الشهر']},
  {v:'2.145.1',date:'2026-11-29',items:['⚡ دليل الاختصار الجديد في «صندوق رسائل البنك»: اختصار رئيسي واحد «صندوق شؤوني» فيه الرابط والحقول (text و from)، وثلاث أتمتات صغيرة (OMR، ر.ع، R.O) كل واحدة بإجراء واحد Run Shortcut. أي تعديل مستقبلًا في مكان واحد، والماك يأخذ الاختصار عبر iCloud']},
  {v:'2.145.0',date:'2026-11-29',items:['🛡️ فحص أمني شامل: كل نص يأتي من رسائل البنك أو الأسماء التي تكتبها أو الملفات المستوردة يُعرض نصًا عاديًا ولا يتحول إلى كود (فُحصت 50 شاشة ونافذة برسائل مفخخة)','رسالة تصل من رقم هاتف بدل اسم البنك أو الجهة (قد تكون مزيّفة) لا تُسجَّل ولا تغيّر رصيدًا أو فاتورة تلقائيًا، بل تنتظر مراجعتك مع تنبيه ⚠️. يتطلب إرسال اسم المرسل من الاختصار (الحقل from)','رموز التحقق (OTP) لا تُحفظ في سجل الرسائل داخل التطبيق، وسكربت الصندوق الجديد (الإصدار 3) يخفيها قبل حفظها في حسابك على Google','محاولات الرمز الخاطئة في شاشة القفل تبقى محفوظة حتى بعد إغلاق التطبيق، والانتظار يتضاعف حتى 15 دقيقة؛ وملف CSV لا يسمح بتنفيذ معادلات Excel من أسماء المحلات؛ والنسخة الاحتياطية المستوردة تُنظَّف من المفاتيح الخطرة']},
  {v:'2.144.2',date:'2026-11-29',items:['🛡️ مراجعة رسائل الفواتير: رسالة دفع من البنك (فيها رقم حساب مخفي أو رصيد متاح أو «من حسابك») تبقى عملية تُسجَّل كالعادة ولا تُعامَل كإشعار فاتورة','رسالة «مستحقات» التي تصل بعد أن دفعت («تجاهلها إن دفعت») لا ترفع المتبقي تلقائيًا إذا سجّلت دفعة للبند خلال 10 أيام، بل تنبّهك لتقرر','التذكير المتكرر بنفس النص في شهر جديد يُقرأ من جديد؛ ونماء (كهرباء ومياه) تُربط حسب نوع الفاتورة لا اسم الشركة فقط؛ وكلمات مثل marketing لا تُقرأ شهرًا، وشهر الفاتورة بلا سنة يأخذ السنة الصحيحة','التراجع عن تحديث فاتورة لا يعيدها إلى «تحتاج انتباهك»، والتحقق من «شكرًا لدفعك» لا يخلط دفعة بند بآخر']},
@@ -7286,7 +7304,7 @@ async function impSave(items){let n=0,IMP_bal=0;const IMP_added=[],IMP_new=[];co
           if(!old||key2>=oldKey){const mid0=(/^bx(\d+)_/.exec(it.fid||'')||[])[1];const same=old&&old.mid&&mid0&&+mid0===+old.mid;if(!same)a.log=(a.log||[]).concat([{date:rec.date,app:(accBalance(a)==null?null:r3(accBalance(a)+(rec.type==='inc'?1:-1)*(+rec.amount||0))),actual:it.bal,src:'sms'}]).slice(-24);a.anchor={bal:it.bal,date:rec.date,at:rec.createdAt,msgT:it.time||'',src:'sms'};{const mm=/^bx(\d+)_/.exec(it.fid||'');if(mm)a.anchor.mid=+mm[1]}if(a.id==='main'){const mm=mainAcc();mm.balance=it.bal;mm.at=rec.date;S.settings.mainAcc=mm}S.settings.accounts=A;IMP_bal=(IMP_bal||0)+1}}}
         if(it.merchant)mc[mkey(it.merchant)]=it.cat;
         IMP_new.push(rec);IMP_added.push(rec.date);n++}
-  if(IMP_new.length)await putTxMany(IMP_new);try{KLINK.forEach(r=>{if(kdLinkedOf(r.id).length===0)kdLink(r,r.kid)});if(KLINK.length||kch)await putSettings()}catch(e){}try{if(IMP_new.length)await smsOwnPair()}catch(e){}try{if(IMP_new.length)await smsLinkPays()}catch(e){}S.settings.merchantCats=mc;putSettings();return{n,bal:IMP_bal,added:IMP_added,ids:IMP_new.map(t=>t.id),recs:IMP_new}}
+  if(IMP_new.length)await putTxMany(IMP_new);try{KLINK.forEach(r=>{if(kdLinkedOf(r.id).length===0)kdLink(r,r.kid)});if(KLINK.length||kch)await putSettings()}catch(e){}try{if(IMP_new.length)await smsOwnPair()}catch(e){}try{if(IMP_new.length)await payLinkAll()}catch(e){}S.settings.merchantCats=mc;putSettings();return{n,bal:IMP_bal,added:IMP_added,ids:IMP_new.map(t=>t.id),recs:IMP_new}}
 /* الحفظ التلقائي: إذا قُرئت الرسالة بثقة كاملة (الاتجاه والتاريخ والمحل والحساب معروفة، وليست مكررة) تُسجَّل مباشرة مع زر «تراجع» */
 async function smsAutoSave(text){window.__smsAuto=1;if(!S.settings.smsAuto||finOn())return false;const items=splitMsgs(text).map(parseSms);if(!items.length||!items.every(it=>it.ok&&it.on&&it.sure&&SMS_DONE.test(it.raw||'')))return false;
   const snapA=JSON.stringify(S.settings.accounts||[]),snapM=JSON.stringify(S.settings.mainAcc||null);const R=await impSave(items);if(!R.n)return false;render();
@@ -7603,7 +7621,7 @@ function billRowHtml(n){const r=billRec(n),pl=n.was!=null?n.was:billPlanned(n),d
    ${n.hint==='paid'&&n.st==='new'?'<div class="bn-hint">💡 سجّلت دفعة لهذا البند قبل وصول الرسالة بأيام. إن كانت هي نفسها فاضغط «تجاهل»، فالرسالة تقول: تجاهلها إن دفعت.</div>':''}
    <div class="bn-cmp">${r&&!n.paid?`<span>${n.kind==='out'?'المتبقي في التطبيق':'المخطط'} <b class="num">${money(pl)}</b></span>`:''}${stH}${pd&&!n.paid?(pd.isPaid?(Math.abs(pd.paid-n.amt)<=0.0005?'<span class="bn-st ok">✓ دُفعت بنفس المبلغ</span>':`<span class="bn-st ${pd.paid<n.amt?'warn':''}">دفعت ${money(pd.paid)}</span>`):pd.paid>0?`<span class="bn-st warn">دفعت ${money(pd.paid)} من ${money(n.amt)}</span>`:'<span class="bn-st">لم تُدفع بعد</span>'):''}</div>
    ${n.paid&&!ptx&&n.st!=='no'?`<div class="chips bn-act"><button class="chip pay" data-bn="paytx|${esc(n.id)}">＋ سجّلها دفعة${r?' لـ«'+esc(r.name)+'»':''}</button><button class="chip" data-bn="no|${esc(n.id)}">مسجّلة بطريقة أخرى</button></div>`:''}
-   ${!r&&!n.paid?`<div class="chips bn-pick"><span class="note">لأي بند؟</span>${pool.slice(0,8).map(x=>`<button class="chip" data-bn="pick|${esc(n.id)}|${esc(x.id)}">${esc(x.name)}</button>`).join('')||'<span class="note">أضف البند أولًا من «إدارة البيانات»</span>'}<button class="chip" data-bn="no|${esc(n.id)}">ليست لي</button></div>`
+   ${!r&&!n.paid?`<div class="chips bn-pick"><span class="note">لأي بند؟</span>${pool.slice(0,8).map(x=>`<button class="chip" data-bn="pick|${esc(n.id)}|${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" data-bn="no|${esc(n.id)}">ليست لي</button></div>${blNoteNewHtml(n)}`
     :n.st==='new'&&!n.paid?`<div class="chips bn-act"><button class="chip pay" data-bn="set|${esc(n.id)}">${n.kind==='out'?'✓ طابِق المتبقي: '+money(n.amt):'✓ اعتمد '+money(n.amt)+' لهذا الشهر'}</button><button class="chip" data-bn="auto|${esc(n.id)}">اعتمد تلقائيًا دائمًا</button><button class="chip" data-bn="no|${esc(n.id)}">تجاهل</button></div>`
     :n.st==='set'?`<div class="chips bn-act"><button class="linkbtn" data-bn="undo|${esc(n.id)}">تراجع${n.was!=null?' (يرجع '+money(n.was)+')':''}</button></div>`:''}
    <details class="bn-txt"><summary>نص الرسالة</summary><p dir="auto">${esc(n.txt||'')}</p></details></div>`}
@@ -7618,7 +7636,7 @@ function openBillNotes(){const L=document.getElementById('layer');const N=billNo
    <div class="panel bn-try"><b>📋 لصق رسالة فاتورة</b><small class="note">الصق نص رسالة الكهرباء أو المياه أو الهاتف كما وصلتك، فتُقرأ وتُطبَّق كأنها وصلت من الصندوق.</small><textarea class="inp" id="bnTxt" rows="4" dir="auto" placeholder="مثال: Dear Customer, your electricity bill for Nov 2026 is OMR 23.450, due by 15/12/2026"></textarea><button class="btn block" data-bn="try|">اقرأ الرسالة</button><div id="bnRes"></div></div>
    <div class="actions"><button class="btn ghost block" data-close>إغلاق</button></div></div></div>`}
 function billAttn(){return billNotes().filter(n=>(n.st==='new'&&!n.paid&&!n.undone)||(n.paid&&n.st!=='no'&&!billPayTx(n)&&daysBetween(n.pdate||String(n.at).slice(0,10),today())>=1))}
-function billRefresh(){if(document.getElementById('bnSheet'))openBillNotes();else render()}
+function billRefresh(){const L=document.getElementById('layer');if(L&&L.querySelector('[data-blback]')&&BL.back){BL.back();return}if(document.getElementById('bnSheet'))openBillNotes();else render()}
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-bnask]');if(!c)return;S.settings.billAsk=!!c.checked;await putSettings();toast(c.checked?'ستنتظر رسائل الفواتير موافقتك':'تُحدَّث الفواتير تلقائيًا من رسائلها')});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bills],[data-bn]');if(!b||!b.isConnected)return;
   if(b.dataset.bills!==undefined){openBillNotes();return}
@@ -7633,6 +7651,150 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bill
   if(a==='undo'){const r=billRec(n);if(!r)return;r.bills=Object.assign({},r.bills||{});if(n.wasBill!=null)r.bills[n.m]=n.wasBill;else delete r.bills[n.m];recLog(r,'تراجع عن فاتورة '+monthName(n.m)+' من الرسالة');n.st='new';n.undone=1;await putSettings();billRefresh();toast('رجع المبلغ السابق');return}
   if(a==='paytx'){const r=billRec(n);const k=r&&REC_KINDS[r.kind];const pre={type:'exp',amount:n.amt,cat:(k&&k.cat)||'bills',date:n.pdate||today(),method:'cash',note:(r?r.name:'فاتورة '+n.provN)+' (من رسالة الجهة)'};if(r){pre.rec=r.id;pre.forM=n.m}document.getElementById('layer').innerHTML='';openSheet(null,pre);return}
   if(a==='no'){n.st='no';await putSettings();billRefresh();toast('تجاهلتها');return}});
+/* ===================== 2.146: 🔗 ربط دفع الفواتير ببنودها، وإنشاء بند من الرسالة =====================
+ * مصدر واحد لكل شيء، فلا سجل جديد يختلف عن غيره:
+ *   - دفعة مربوطة = العملية نفسها t.rec (+t.forM) — كما يربطها smsLinkPays وبطاقة العملية.
+ *   - «يعرف الجهة» = أسماء الدفعات المربوطة سابقًا (aiLearned) + أرقام الحسابات في billMap (رسائل الفواتير).
+ *   - البند = S.settings.recurring بنفس شكل بنود الالتزامات (since + bills للمتأخرات).
+ * الأماكن: تفاصيل الرسالة في «سجل رسائل البنك» (boxItemOpen)، صفوف «فواتير الرسائل»، بطاقة العملية، و«إدارة البيانات».
+ * والربط التلقائي القادم: smsLinkPays يربط دفعة الفاتورة المتغيّرة باسم جهتها المعروف حتى لو اختلف المبلغ. */
+/* كل أنواع الالتزامات في التطبيق (REC_KINDS)، و«أخرى» لأي بند تسمّيه بنفسك: مدرسة، تأمين، اشتراك، غاز… */
+const BL_KINDS=[['elec','⚡','كهرباء'],['water','💧','مياه'],['wifi','📶','إنترنت'],['phone','📱','هاتف'],['rent','🏠','إيجار'],['maid','🧹','عاملة منزلية'],['family','👪','الأهل'],['loan','🏦','قسط'],['custom','🧾','أخرى (سمّه)']];
+const BL_BRAND_N=['عمانتل','أوريدو','فودافون','أواصر','نماء','مزون','مجان','تنوير','حيا','ديام','ريدتون'];
+const BL_BILLY=new Set(['elec','water','wifi','phone']);
+function blIc(k){const x=BL_KINDS.find(z=>z[0]===k);return x?x[1]:'🧾'}
+/* نوع البند واسمه المقترح من نص الرسالة أو اسم المحل */
+function blGuess(text){const s=String(text||'');const p=billProvOf(s);const bi=BILL_BRANDS.findIndex(b=>b.test(s));const kind=p?p.k:'custom';
+  const base=p?(REC_KINDS[kind]||{}).n:'';const br=bi>=0?BL_BRAND_N[bi]:'';let nm=base&&br?base+' ('+br+')':base||br;
+  if(!nm){try{nm=ckName(s)}catch(e){}}return {kind,brand:bi,name:String(nm||'فاتورة').slice(0,40)}}
+/* البنود مرتبة بالأقرب: نفس الاسم المعروف، اسم الشركة، النوع، ونفس المبلغ المتبقي */
+function blCands(t){const g=blGuess((t.note||'')+' '+(t.merchant||''));const m=t.forM||mOf(t.date||today());let k='';try{k=ckey(t.note)}catch(e){}
+  let I=[];try{I=monthItems(m)}catch(e){}
+  const R=recs().filter(r=>{try{return recActive(r,m)}catch(e){return true}}).map(r=>{let sc=0;const nm=r.name||'';
+    if(g.kind!=='custom'&&r.kind===g.kind)sc+=3;const P=BILL_PROV.find(p=>p.k===g.kind);if(P&&P.nm.test(nm))sc+=2;
+    if(g.brand>=0&&BILL_BRANDS[g.brand].test(nm))sc+=4;if(k&&list().some(x=>x.rec===r.id&&x.id!==t.id&&(()=>{try{return ckey(x.note)===k}catch(e){return false}})()))sc+=6;
+    const it=I.find(i=>i.kind==='rec'&&i.id===r.id);if(it){const rem=r3(it.amount-(it.paidAmt||0));if(Math.abs(rem-(+t.amount||0))<0.0015)sc+=3;if(it.isPaid&&t.rec!==r.id)sc-=2}
+    return {r,sc,it}}).sort((a,b)=>b.sc-a.sc||String(a.r.name).localeCompare(String(b.r.name),'ar'));return {g,m,R}}
+/* البحث عن عملية الرسالة: نفس المعرّف من الصندوق، وإلا نفس النص */
+function blTxOf(e){if(!e)return null;const t=S.tx['bx'+e.k];if(t)return t;if(!e.text)return null;let h='';try{h=hashStr(String(e.text))}catch(er){}return h?list().find(x=>x.src===h)||null:null}
+function blRecNew(o){const C=curM();const day=Math.min(31,Math.max(1,parseInt(o.day)||1));const kind=REC_KINDS[o.kind]?o.kind:'custom';
+  const r={id:uidGen(),kind,name:String(o.name||'').trim().slice(0,40)||(REC_KINDS[kind]||{}).n||'التزام',amount:r3(+o.amount||0),amtHist:{},start:C,cat:(REC_KINDS[kind]||{}).cat||'bills',day,person:'',half:false,later:{},remind:Math.max(1,day-2),arrears:0,since:C,bills:{},from:'msg'};
+  recLog(r,'أُضيف من رسالة بمبلغ '+rial(r.amount));S.settings.recurring=recs().concat([r]);return r}
+async function blLink(t,r,m){const T=blLinkObj(t,r,m,'log');await putTx(T);try{memoClear()}catch(e){}return T}
+/* فك الربط يُحفظ في aiNo المشترك («ليست دفعة هذا البند»)، فلا يعيد أي ربط تلقائي (autoLinkPays أو smsLinkPays أو الدفعات السابقة) ربطها */
+function blNoSet(rid,txid){const N=Object.assign({},S.settings.aiNo||{});delete N['rec|'+rid+'|'+txid];N['rec|'+rid+'|'+txid]=1;const ks=Object.keys(N);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete N[k]);S.settings.aiNo=N}
+function blIsNo(rid,txid,r){return !!((S.settings.aiNo||{})['rec|'+rid+'|'+txid]||((r&&r.no)||{})[txid])}
+async function blUnlink(t){const T=Object.assign({},S.tx[t.id]||t);if(T.rec){blNoSet(T.rec,T.id);await putSettings()}delete T.rec;delete T.forM;delete T.linkVia;await putTx(T);try{memoClear()}catch(e){}return T}
+/* بعد إنشاء البند: ربط ما فُتح منه (دفعة أو إشعار فاتورة)؛ يرجع نوع السياق */
+async function blAfterCreate(ctx,r){const [c,cid]=String(ctx||'').split(':');
+  if(c==='tx'){await putSettings();const t=S.tx[cid];if(t){await blLink(t,r);await blAutoPast(r)}}
+  else if(c==='bn'){const n=billNotes().find(z=>z.id===cid);if(n){n.rec=r.id;billMapGet()[n.prov+':'+(n.acct||'')]=r.id;delete n.undone;n.was=billPlanned(n);billSettle(n)}await putSettings()}
+  else await putSettings();return c}
+/* ===== الدفعات السابقة لنفس الالتزام (من الرسائل أو كشف الحساب أو الإدخال اليدوي) =====
+ * مؤكَّدة (تُربط تلقائيًا): نفس اسم الجهة تمامًا كدفعة مربوطة (ckey)، أو كلمتان مميّزتان مشتركتان (NAMA ELECTRICITY ↔ NAMA ELECTRICITY SUPPLY CO)،
+ *   وبشرط ألا يكون الاسم معروفًا لبند آخر. محتملة (تُعرض للاختيار): كلمة واحدة مشتركة أو اسم الشركة فقط (عمانتل للجوال أم للمنزل؟). آخر سنتين فقط. */
+const BL_STOP=new Set(['bill','bills','payment','payments','online','bank','muscat','debit','debited','card','purchase','transfer','from','with','your','account','company','oman','omani','services','service','mobile','banking','charges','pos','ltd','llc','saog','sms','omr','ref','فاتورة','دفع','سداد','تحويل','شراء','بطاقة','حساب','خدمات','شركة']);
+function blToks(s){return [...new Set(String(s||'').toLowerCase().replace(/[^a-z\u0621-\u064a0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=4&&!BL_STOP.has(w)&&!/^\d+$/.test(w)))]}
+function blSrc(t){return t.via==='sms'?['📩','رسالة البنك']:t.src==='stmt'?['🧾','كشف الحساب']:(t.via==='pdf'||t.via==='ocr')?['📄','فاتورة مصوّرة']:['✍️','إدخال يدوي']}
+function blCk(t){try{return ckey(t.note)||''}catch(e){return ''}}
+/* ربط حيّ = إلى بند موجود. الدفعة المربوطة ببند محذوف تُعامَل كغير مربوطة، فيمكن ربطها ببند جديد */
+function blLive(){return new Set(recs().map(r=>r.id))}
+function blLinked(t,live){return !!(t.rec&&(live||blLive()).has(t.rec))}
+/* الشهر الذي تُحسب له الدفعة: شهر تاريخها، إلا إذا كان الشهر السابق غير مدفوع وهذا الشهر مدفوع، أو المبلغ يطابق متبقي السابق وحده */
+/* البند الذي يتابع المتأخرات (since) يحمل غير المدفوع للشهر التالي وحده، فتُحسب الدفعة لشهر تاريخها دائمًا */
+function blMonthFor(t,r){const m0=mOf(t.date||today()),mp=shiftMonth(m0,-1);if(r.since&&m0>=r.since)return m0;let i0=null,ip=null;try{i0=monthItems(m0).find(i=>i.kind==='rec'&&i.id===r.id)}catch(e){}try{ip=monthItems(mp).find(i=>i.kind==='rec'&&i.id===r.id)}catch(e){}
+  if(!ip||ip.isPaid||ip.pre)return m0;const rp=r3(ip.amount-(ip.paidAmt||0));if(!(rp>0.0005))return m0;if(!i0||i0.isPaid)return mp;
+  const r0=r3(i0.amount-(i0.paidAmt||0)),a=+t.amount||0;return Math.abs(rp-a)<0.0015&&Math.abs(r0-a)>=0.0015?mp:m0}
+/* نفس قواعد الربط في كل مكان: البند، الشهر، والفئة «أخرى» تصير فئة البند */
+function blLinkObj(t,r,m,via){const T=Object.assign({},S.tx[t.id]||t,{rec:r.id,linkVia:via||'log'});const mm=m||blMonthFor(T,r);if(mm!==mOf(T.date||today()))T.forM=mm;else delete T.forM;
+  const rc=r.cat||(REC_KINDS[r.kind]||{}).cat;if((!T.cat||T.cat==='other')&&rc&&rc!=='other')T.cat=rc;return T}
+function blPast(r){const live=blLive();const L=list().filter(t=>t.rec===r.id);const keys=new Set(L.map(blCk).filter(Boolean));const toks=new Set();L.forEach(t=>blToks((t.note||'')+' '+(t.merchant||'')).forEach(w=>toks.add(w)));
+  const other=new Set(list().filter(t=>t.rec&&t.rec!==r.id&&live.has(t.rec)).map(blCk).filter(Boolean));const brand=BILL_BRANDS.find(b=>b.test(r.name||''))||null;const from=addDays(today(),-730);
+  const sure=[],maybe=[];if(!keys.size&&!toks.size&&!brand)return {sure,maybe};
+  list().filter(t=>t.type==='exp'&&!blLinked(t,live)&&!t.debt&&!t.own&&!t.kid&&!t.sample&&!t.pend&&t.date&&t.date>=from&&!blIsNo(r.id,t.id,r)).forEach(t=>{const k=blCk(t);if(k&&other.has(k))return;
+    if(k&&keys.has(k)){sure.push(t);return}const sh=blToks((t.note||'')+' '+(t.merchant||'')).filter(w=>toks.has(w)).length;
+    if(sh>=2){sure.push(t);return}if(sh>=1||(brand&&brand.test((t.note||'')+' '+(t.merchant||''))))maybe.push(t)});
+  const by=(a,b)=>txKey(b).localeCompare(txKey(a));return {sure:sure.sort(by),maybe:maybe.sort(by).slice(0,20)}}
+/* يربط المؤكَّدة وحده ويحفظ ما رُبط للتراجع؛ يرجع عدد ما رُبط */
+async function blAutoPast(r){const P=blPast(r);if(!P.sure.length){BL.past={rid:r.id,n:0,ids:[]};return 0}
+  const T=P.sure.map(t=>blLinkObj(t,r,mOf(t.date),'past'));await putTxMany(T);try{memoClear()}catch(e){}
+  BL.past={rid:r.id,n:T.length,ids:T.map(t=>t.id),cats:Object.fromEntries(P.sure.map(t=>[t.id,t.cat]))};return T.length}
+/* سجل دفعات البند: من أين جاءت كل دفعة، والمجموع، والمحتمل ربطه */
+function blHistory(r,back){const L=document.getElementById('layer');r=recs().find(x=>x.id===r.id)||r;BL.back=()=>blHistory(r,back);
+  const T=list().filter(t=>t.rec===r.id).sort((a,b)=>txKey(b).localeCompare(txKey(a)));const P=blPast(r);const y1=addDays(today(),-365);const T12=T.filter(t=>t.date>=y1);
+  const sum12=r3(T12.reduce((s,t)=>s+(+t.amount||0),0));const ms=new Set(T12.map(t=>mOf(t.date))).size;const by={};T.forEach(t=>{const m=t.forM||mOf(t.date);(by[m]=by[m]||[]).push(t)});
+  const src={};T.forEach(t=>{const s=blSrc(t)[1];src[s]=(src[s]||0)+1});
+  const row=(t,act)=>{const [ic,sn]=blSrc(t);return `<div class="bl-hr"><span class="bl-hs" title="${esc(sn)}">${ic}</span><span class="bl-hn"><b class="num">${money(t.amount)}</b><small>${esc(fmtD(t.date))}${t.time?' '+esc(t.time):''} · ${esc(sn)}${t.note?' · '+esc(String(t.note).slice(0,40)):''}</small></span>${act}</div>`};
+  L.innerHTML=`${sheetTop('دفعات '+r.name)}<h2 style="margin-top:0" data-nofold data-blback="1">${blIc(r.kind)} دفعات «${esc(r.name)}»</h2>
+   <div class="sck"><div><span>آخر 12 شهرًا</span><b class="num">${money(sum12)}</b></div><div><span>متوسط الشهر</span><b class="num">${ms?money(r3(sum12/ms)):'—'}</b></div><div><span>عدد الدفعات</span><b class="num">${T.length}</b></div></div>
+   ${Object.keys(src).length?`<p class="note">المصادر: ${Object.entries(src).map(([k,v])=>esc(k)+' '+v).join(' · ')}</p>`:''}
+   ${BL.past&&BL.past.rid===r.id&&BL.past.n?`<div class="infobox"><span>🔗 رُبطت الآن ${countWord(BL.past.n,'دفعة سابقة','دفعتان سابقتان','دفعات سابقة','دفعة سابقة')} لنفس الجهة تلقائيًا.</span><button class="chip" data-bl="pastundo|${esc(r.id)}">تراجع</button></div>`:''}
+   ${T.length?Object.keys(by).sort().reverse().map(m=>`<h3 class="bxday">${esc(monthName(m))}</h3><div class="panel bl-hl">${by[m].map(t=>row(t,`<button class="linkbtn" data-bl="hunlink|${esc(t.id)}">فك</button>`)).join('')}</div>`).join(''):'<p class="note">لا دفعات مربوطة بعد.</p>'}
+   ${P.sure.length||P.maybe.length?`<h3 class="dc-h" data-nofold>🔍 قد تكون من دفعات هذا البند</h3><div class="panel bl-hl">${P.sure.concat(P.maybe).map(t=>row(t,`<button class="chip pay" data-bl="plink|${esc(r.id)}|${esc(t.id)}">اربط</button><button class="linkbtn" data-bl="pno|${esc(r.id)}|${esc(t.id)}">ليست منه</button>`)).join('')}</div>${P.sure.concat(P.maybe).length>1?`<button class="btn ghost block" data-bl="plinkall|${esc(r.id)}">اربطها كلها (${P.sure.concat(P.maybe).length})</button>`:''}`:''}
+   <div class="actions"><button class="btn ghost block" data-blclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('[data-blclose],[data-close]');if(!b)return;BL.back=null;if(back)back();else{L.innerHTML='';render()}}}
+/* حالة نموذج «بند جديد» المشترك */
+let BL={ctx:'',name:'',kind:'custom',amt:'',day:1};
+function blFormOpen(ctx,seed){BL={ctx,name:seed.name,kind:seed.kind,amt:seed.amt!=null?String(seed.amt):'',day:seed.day||1}}
+function blFormHtml(){return `<div class="bl-new"><b>＋ بند التزام جديد</b>
+  <input class="inp" id="blName" maxlength="40" value="${esc(BL.name)}" placeholder="اسم البند: رسوم المدرسة، تأمين السيارة، اشتراك النادي…">
+  <div class="chips">${BL_KINDS.map(([k,ic,n])=>`<button class="chip" data-bl="kind|${k}" aria-pressed="${BL.kind===k}">${ic} ${n}</button>`).join('')}</div>
+  <div class="bl-row"><label><small>المبلغ الشهري المعتاد</small><input class="inp" id="blAmt" inputmode="decimal" value="${esc(BL.amt)}"></label><label><small>يوم الدفع</small><input class="inp" id="blDay" inputmode="numeric" value="${esc(BL.day)}"></label></div>
+  ${BL_BILLY.has(BL.kind)&&BL.kind!=='wifi'&&BL.kind!=='phone'?'<small class="note">فاتورة متغيّرة: مبلغ كل شهر يتحدّث من رسالتها أو من دفعتك.</small>':''}
+  <div class="chips"><button class="chip pay" data-bl="save|">✓ ${BL.ctx==='data:'?'أنشئ البند':'أنشئ البند واربط'}</button><button class="chip" data-bl="full|">⚙️ كل التفاصيل</button><button class="chip" data-bl="cancel|">إلغاء</button></div>
+  <small class="note">«كل التفاصيل»: أول شهر والمدة (مستمر، عدد أشهر، حتى شهر)، المتأخرات السابقة، فاتورة هذا الشهر، التذكير، القسم، الفئة، ولمن.</small></div>`}
+function blFormGrab(){const n=document.getElementById('blName'),a=document.getElementById('blAmt'),d=document.getElementById('blDay');if(n)BL.name=n.value;if(a)BL.amt=a.value;if(d)BL.day=d.value}
+/* لوحة الربط لعملية دفع (مصروف) — في تفاصيل الرسالة وبطاقة العملية */
+/* opt.noList: من بطاقة العملية — قائمة الربط موجودة في البطاقة نفسها، فهنا إنشاء البند فقط (بلا قائمة ثانية مكرّرة) */
+function blPanelHtml(t,opt){if(!t||t.type!=='exp'||t.own||t.debt||t.kid)return '';const noList=!!(opt&&opt.noList);
+  if(t.rec&&blLinked(t)){const r=recs().find(x=>x.id===t.rec);const m=t.forM||mOf(t.date);return `<div class="panel bl-box"><div class="bl-on"><span>${blIc(r&&r.kind)}</span><div><b>🔗 دفعة «${esc(r?r.name:'بند محذوف')}»</b><small>عن ${esc(monthName(m))}${r&&!BL_BILLY.has(r.kind)?'':' · رسائلها القادمة من نفس الجهة تُربط تلقائيًا'}</small></div><button class="chip" data-bl="unlink|${esc(t.id)}">فك الربط</button></div>${r?(()=>{const n=list().filter(x=>x.rec===r.id).length;const P=BL.past&&BL.past.rid===r.id?BL.past.n:0;const M=blPast(r);const mb=M.sure.length+M.maybe.length;
+   return `<button class="btn ghost block" data-bl="hist|${esc(r.id)}">📜 كل دفعات البند (${n})${P?' · رُبطت '+P+' سابقة الآن':''}${mb?' · '+mb+' قد تكون منه':''} ‹</button>`})():''}</div>`}
+  const C=blCands(t);const top=C.R.filter(x=>x.sc>0).slice(0,6);const rest=C.R.filter(x=>!top.includes(x)).slice(0,6);const ctx='tx:'+t.id;
+  if(noList)return `<div class="panel bl-box">${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}<small class="note">للربط ببند موجود: ارجع للبطاقة واختره من «اربطها بفاتورة أو قسط».</small></div>`;
+  return `<div class="panel bl-box"><b>🧾 هل هذه دفعة فاتورة أو التزام؟</b><small class="note">اربطها ببندها، فتُحسب دفعته ولا تتكرر كمصروف، وتُربط دفعاته القادمة وحدها.</small>
+   <div class="tc-links">${top.concat(rest).map((x,k)=>`<button class="tc-link" data-bl="link|${esc(t.id)}|${esc(x.r.id)}"><span>${blIc(x.r.kind)}</span><span class="tc-ln"><b>${esc(x.r.name)}</b><small>${(()=>{const mm=blMonthFor(t,x.r);return mm!==mOf(t.date||today())?'تُحسب عن '+esc(monthName(mm))+' · ':''})()}${x.it?(x.it.isPaid?'مدفوع هذا الشهر':'متبقٍ '+money(r3(x.it.amount-(x.it.paidAmt||0)))):'—'}</small></span>${k===0&&x.sc>=5?'<em class="tc-same">الأقرب ✓</em>':''}</button>`).join('')||'<p class="note" style="margin:0">لا بنود التزامات بعد.</p>'}</div>
+   ${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}</div>`}
+/* لإشعار فاتورة لم يُعرف بنده: نفس النموذج */
+function blNoteNewHtml(n){const ctx='bn:'+n.id;return BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="nnew|${esc(n.id)}">＋ بند جديد «${esc(blGuess(n.txt).name)}»</button>`}
+/* قسم «ربط الفواتير» في إدارة البيانات */
+function blDataHtml(){const R=recs().slice().sort((a,b)=>(BL_BILLY.has(b.kind)-BL_BILLY.has(a.kind))||(+a.day||0)-(+b.day||0));
+  const MP=Object.entries(S.settings.billMap||{});
+  return `<h3 class="dc-h" data-nofold data-blback="1">🔗 بنود الالتزامات والفواتير وربطها</h3><div class="panel dc-list">
+   ${BL.ctx==='data:'?blFormHtml():'<button class="btn ghost block" data-bl="dnew|">＋ بند التزام جديد (فاتورة، إيجار، مدرسة، تأمين، اشتراك…)</button>'}${R.length?R.map(r=>{const T=list().filter(t=>t.rec===r.id).sort((a,b)=>txKey(b).localeCompare(txKey(a)));const K=[...new Set(T.map(t=>{try{return ckName(t.note)}catch(e){return ''}}).filter(Boolean))].slice(0,3);
+    const acc=MP.filter(([k,v])=>v===r.id);return `<div class="setrow bl-dr"><div><b>${blIc(r.kind)} ${esc(r.name)}</b><small>${money(r.amount)} · يوم ${+r.day||1}</small><small>${T.length?countWord(T.length,'دفعة مربوطة','دفعتان مربوطتان','دفعات مربوطة','دفعة مربوطة')+' · آخرها '+money(T[0].amount)+' '+esc(fmtD(T[0].date)):'لا دفعات مربوطة بعد'}</small>
+     ${K.length?`<small>يعرف دفعاتها من: ${K.map(x=>'«'+esc(x)+'»').join('، ')}</small>`:''}<button class="linkbtn bl-hbtn" data-bl="hist|${esc(r.id)}">📜 الدفعات ومصادرها</button>${acc.map(([k])=>`<small class="bl-acc">🧾 رسائل الحساب <bdi dir="ltr">${esc(k.split(':')[1]||'—')}</bdi> <button class="linkbtn" data-bl="unmap|${esc(k)}">فك</button></small>`).join('')}</div></div>`}).join(''):'<p class="note">لا بنود التزامات بعد. أضف أول بند من الزر أعلاه أو من أي رسالة دفع في سجل الرسائل.</p>'}</div>`}
+/* إعادة رسم المكان المفتوح: نافذة فيها data-blback (تفاصيل الرسالة، نافذة الربط) → BL.back؛ «فواتير الرسائل» → نفسها؛ وإلا الصفحة */
+function blRedraw(){const L=document.getElementById('layer');if(L&&L.querySelector('[data-blback]')&&BL.back){try{BL.back()}catch(e){render()}setTimeout(()=>{const f=document.querySelector('#layer .bl-new');if(f)f.scrollIntoView({block:'center'})},30);return}if(L&&L.querySelector('#bnSheet')){openBillNotes();return}render()}
+/* نافذة صغيرة للربط من أي عملية (بطاقة العملية، السجل) */
+function blOpenTx(t,back,mode){const L=document.getElementById('layer');t=S.tx[t.id]||t;BL.back=()=>blOpenTx(S.tx[t.id]||t,back,mode);
+  L.innerHTML=`${sheetTop(mode==='new'?'بند التزام جديد':'ربط الدفعة ببند')}<h2 style="margin-top:0" data-nofold data-blback="1">${mode==='new'&&!blLinked(t)?'＋ بند التزام جديد لهذه الدفعة':'🔗 ربط الدفعة ببند'}</h2>
+   <div class="sck"><div><span>المبلغ</span><b class="num">${money(t.amount)}</b></div><div><span>التاريخ</span><b>${esc(fmtD(t.date))}</b></div></div><p class="note" dir="auto">${esc(t.note||'')}</p>
+   ${blPanelHtml(t,{noList:mode==='new'})}<div class="actions"><button class="btn ghost block" data-blclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('[data-blclose],[data-close]');if(!b)return;BL.back=null;if(back)back();else{L.innerHTML='';render()}}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]');if(!b||!b.isConnected)return;e.stopPropagation();const [a,id,x]=b.dataset.bl.split('|');
+  if(a==='kind'){blFormGrab();BL.kind=id;const g=REC_KINDS[id];const isDef=!String(BL.name).trim()||Object.values(REC_KINDS).some(k=>k.n===BL.name);if(g&&isDef)BL.name=g.n;blRedraw();return}
+  if(a==='cancel'){BL={ctx:'',name:'',kind:'custom',amt:'',day:1,back:BL.back};blRedraw();return}
+  if(a==='new'){const t=S.tx[id];if(!t)return;const g=blGuess((t.note||'')+' '+(t.merchant||''));const back=BL.back;blFormOpen('tx:'+id,{name:g.name,kind:g.kind,amt:t.amount,day:+String(t.date||today()).slice(8,10)});BL.back=back;blRedraw();return}
+  if(a==='dnew'){blFormOpen('data:',{name:'',kind:'custom',amt:'',day:1});BL.back=()=>openXData();blRedraw();return}
+  if(a==='nnew'){const n=billNotes().find(z=>z.id===id);if(!n)return;const g=blGuess(n.txt);const back=BL.back;blFormOpen('bn:'+id,{name:g.name,kind:n.prov||g.kind,amt:n.amt,day:+String(n.due||n.pdate||String(n.at).slice(0,10)).slice(8,10)||1});BL.back=back;blRedraw();return}
+  if(a==='save'){blFormGrab();const amt=parseAmt(BL.amt);if(!String(BL.name).trim()){toast('اكتب اسم البند');const i=document.getElementById('blName');if(i)i.focus();return}if(!(amt>0)){toast('اكتب المبلغ الشهري');return}
+    const r=blRecNew({name:BL.name,kind:BL.kind,amount:amt,day:+BL.day||1});const c=await blAfterCreate(BL.ctx,r);
+    BL={ctx:'',name:'',kind:'custom',amt:'',day:1,back:BL.back};blRedraw();toast('✓ أُضيف «'+r.name+'» للالتزامات'+(c==='data'?'':' وربطته'));return}
+  /* النموذج الكامل للالتزامات (openRec) معبّأً بما كتبته هنا، ثم الربط والرجوع لنفس المكان */
+  if(a==='full'){blFormGrab();const ctx=BL.ctx,back=BL.back,kind=REC_KINDS[BL.kind]?BL.kind:'custom';const amt=parseAmt(BL.amt);const vari=!!(REC_KINDS[kind]&&REC_KINDS[kind].variable);
+    const ret=()=>{if(back){BL.back=back;try{back()}catch(e){render()}}else{document.getElementById('layer').innerHTML='';render()}};
+    openRec(null,kind,{name:String(BL.name||'').trim(),amount:amt>0?amt:'',day:Math.min(31,Math.max(1,+BL.day||1)),start:curM(),bill:vari&&amt>0&&ctx!=='data:'?amt:0,
+      back:()=>{BL.ctx=ctx;ret()},
+      after:async rec=>{const c=await blAfterCreate(ctx,rec);BL={ctx:'',name:'',kind:'custom',amt:'',day:1,back};ret();toast('✓ أُضيف «'+rec.name+'» بكل تفاصيله'+(c==='data'?'':' وربطته'))}});return}
+  if(a==='link'){const t=S.tx[id],r=recs().find(z=>z.id===x);if(!t||!r)return;const T=await blLink(t,r);const n=await blAutoPast(r);blRedraw();toast('🔗 رُبطت بـ «'+r.name+'»'+(T.forM?' عن '+monthName(T.forM):'')+(n?' ومعها '+countWord(n,'دفعة سابقة','دفعتان سابقتان','دفعات سابقة','دفعة سابقة')+' لنفس الجهة':'')+'. القادمة تُربط وحدها');return}
+  if(a==='hist'){const r=recs().find(z=>z.id===id);if(!r)return;const back=BL.back;blHistory(r,back);return}
+  if(a==='hunlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك ربط الدفعة');return}
+  if(a==='plink'){const t=S.tx[x],r=recs().find(z=>z.id===id);if(!t||!r)return;await putTx(blLinkObj(t,r,mOf(t.date),'past'));try{memoClear()}catch(er){}blRedraw();toast('🔗 رُبطت');return}
+  if(a==='plinkall'){const r=recs().find(z=>z.id===id);if(!r)return;const P=blPast(r);const T=P.sure.concat(P.maybe).map(t=>blLinkObj(t,r,mOf(t.date),'past'));await putTxMany(T);try{memoClear()}catch(e){}blRedraw();toast('🔗 رُبطت '+countWord(T.length,'دفعة','دفعتان','دفعات','دفعة'));return}
+  if(a==='pno'){const r=recs().find(z=>z.id===id);if(!r)return;blNoSet(r.id,x);await putSettings();blRedraw();return}
+  if(a==='pastundo'){const P=BL.past;if(!P||P.rid!==id)return;const T=P.ids.map(i=>S.tx[i]).filter(t=>t&&t.rec===id&&t.linkVia==='past').map(t=>{const o=Object.assign({},t,{cat:(P.cats||{})[t.id]||t.cat});delete o.rec;delete o.linkVia;delete o.forM;return o});T.forEach(t=>blNoSet(id,t.id));await putSettings();await putTxMany(T);try{memoClear()}catch(e){}BL.past=null;blRedraw();toast('أُلغي ربط الدفعات السابقة');return}
+  if(a==='unlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك الربط');return}
+  if(a==='unmap'){const MP=billMapGet();delete MP[id];await putSettings();try{openXData()}catch(er){render()}toast('فُك ربط رسائل هذا الحساب');return}},true);
 /* ===================== 2.131: متابعة رسائل البنك =====================
  * سجل مرتب لكل رسالة وصلت من الصندوق: ماذا حدث لها (سُجّلت، تنتظر، مكررة، ليست بنكية)، والمبلغ والمحل والرصيد بعدها.
  * وفحص ذكي: قبل ضبط الرصيد على رصيد البنك، يقارنه بما توقعه التطبيق؛ والفرق يعني غالبًا عملية لم تصل رسالتها (رسوم، تحويل، شراء بلا رسالة). */
@@ -7993,6 +8155,14 @@ function slCands(m){const from=addDays(mStart(m),-7),to=mEnd(m);const no=aiNo();
   return list().filter(t=>t.via==='sms'&&t.type==='exp'&&!t.rec&&!t.debt&&!t.own&&!t.sample&&!t.pend&&t.date>=from&&t.date<=to).map(t=>({t,no}))}
 function slPlan(){const cm=curM();const out=[],ask=[],used=new Set();
   [cm,shiftMonth(cm,-1)].forEach(m=>{let I=[];try{I=monthItems(m).filter(i=>!i.pre&&!i.isPaid)}catch(e){return}const C=slCands(m).filter(c=>!used.has(c.t.id));
+    /* 2.146: الفواتير المتغيّرة (كهرباء، مياه، إنترنت، هاتف): دفعة باسم جهة رُبطت بها من قبل تُربط حتى لو اختلف المبلغ،
+     * بشرط أن يكون الاسم معروفًا لبند واحد فقط، وأن تكون الدفعة الوحيدة بهذا الاسم */
+    const LKm=new Map();I.forEach(i=>{try{LKm.set(i,aiLearned(i))}catch(e){LKm.set(i,new Set())}});
+    const ckOf=t=>{try{return ckey(t.note)}catch(e){return ''}};
+    I.filter(i=>i.kind==='rec'&&i.ref&&BL_BILLY.has(i.ref.kind)).forEach(i=>{const LK=LKm.get(i);if(!LK||!LK.size)return;
+      const lc=C.filter(c=>!used.has(c.t.id)&&!c.no[i.kind+'|'+i.id+'|'+c.t.id]&&LK.has(ckOf(c.t)));if(lc.length!==1)return;const k=ckOf(lc[0].t);
+      if(I.some(j=>j!==i&&(LKm.get(j)||new Set()).has(k)))return;const tg=slItemTargets(i,m);if(tg.some(x=>Math.abs(x-(+lc[0].t.amount||0))<0.0015))return;
+      used.add(lc[0].t.id);out.push({i,m,t:lc[0].t})});
     I.forEach(i=>{const tg=slItemTargets(i,m);if(!tg.length)return;const dd=dueOf(i,m);
       const W=aiWords(aiItemName(i)).concat(i.kind==='debt'&&i.ref.lender?aiWords(i.ref.lender):[]);let LK=new Set();try{LK=aiLearned(i)}catch(e){}
       const cs=C.filter(c=>!used.has(c.t.id)&&!c.no[i.kind+'|'+i.id+'|'+c.t.id]&&tg.some(x=>Math.abs(x-(+c.t.amount||0))<0.0015));if(!cs.length)return;
@@ -8003,14 +8173,17 @@ function slPlan(){const cm=curM();const out=[],ask=[],used=new Set();
       if(pick){used.add(pick.t.id);out.push({i,m,t:pick.t})}else ask.push({i,m,n:cs.length})})});
   return{out,ask}}
 let SL_BUSY=false;
-async function smsLinkPays(){if(SL_BUSY||S.settings.smsLink===false)return 0;SL_BUSY=true;try{const P=slPlan();if(!P.out.length)return 0;
+/* opt.quiet (2.146.2): لا إشعار، ويرجع {names,undo} ليجمعه payLinkAll في إشعار واحد مع autoLinkPays */
+async function smsLinkPays(opt){const Q=opt&&opt.quiet;if(SL_BUSY||S.settings.smsLink===false)return Q?null:0;SL_BUSY=true;try{const P=slPlan();if(!P.out.length)return Q?null:0;
   const snapD=JSON.stringify(debts());const olds=[],names=[];
   for(const x of P.out){const t=S.tx[x.t.id];if(!t||t.rec||t.debt)continue;olds.push(Object.assign({},t));
-    if(x.i.kind==='rec'){await putTx(Object.assign({},t,{rec:x.i.id,forM:x.m!==mOf(t.date)?x.m:t.forM,linkVia:'sms'}))}
+    if(x.i.kind==='rec'){await putTx(x.i.ref?blLinkObj(t,x.i.ref,x.m,'sms'):Object.assign({},t,{rec:x.i.id,forM:x.m!==mOf(t.date)?x.m:t.forM,linkVia:'sms'}))}
     else{const d=debts().find(z=>z.id===x.i.id);if(!d)continue;const p=await applyDebtPayment(d,+t.amount,t.date,false);p.tx=t.id;if(x.m!==mOf(t.date))p.forM=x.m;await putTx(Object.assign({},t,{debt:d.id,cat:'loan',linkVia:'sms'}))}
     names.push((x.i.kind==='debt'?x.i.ref.name:x.i.name)+' '+money(t.amount))}
   await putSettings();try{memoClear()}catch(e){}render();
-  if(names.length)toast('🔗 من رسائل البنك سُجّلت دفعة: '+names.slice(0,3).join('، ')+(names.length>3?' …':''),async()=>{S.settings.debts=JSON.parse(snapD);const N=Object.assign({},aiNo());olds.forEach(o=>{const x=P.out.find(z=>z.t.id===o.id);if(x)N[x.i.kind+'|'+x.i.id+'|'+o.id]=1});S.settings.aiNo=N;await putTxMany(olds);await putSettings();render();toast('أُلغي الربط')},10000);
+  const undo=async()=>{S.settings.debts=JSON.parse(snapD);const N=Object.assign({},aiNo());olds.forEach(o=>{const x=P.out.find(z=>z.t.id===o.id);if(x)N[x.i.kind+'|'+x.i.id+'|'+o.id]=1});S.settings.aiNo=N;await putTxMany(olds);await putSettings();render()};
+  if(Q)return names.length?{names,undo}:null;
+  if(names.length)toast('🔗 من رسائل البنك سُجّلت دفعة: '+names.slice(0,3).join('، ')+(names.length>3?' …':''),async()=>{await undo();toast('أُلغي الربط')},10000);
   return names.length}finally{SL_BUSY=false}}
 /* الدفعة التي جاءت من رسالة البنك: علامة في بطاقة الدفع وتنبيه داخل نافذة «ادفع» */
 function slPaidTx(i,m){try{if(i.kind==='rec'){const t=recPaid(i.ref,m);return t&&t.via==='sms'?t:null}
@@ -8209,7 +8382,7 @@ function openBoxFeed(f){const L=document.getElementById('layer');let flt=f||'all
     ${nP?`<button class="btn block" data-boxrev="1">راجع ${countWord(nP,'رسالة واحدة','رسالتين','رسائل','رسالة')} تنتظر</button>`:''}
     ${nW?`<div class="infobox warn"><span>⚠️ ${countWord(nW,'رسالة واحدة','رسالتان','رسائل','رسالة')} فيها فرق بين رصيد البنك وما توقعه التطبيق. التطبيق ضبط رصيدك على رصيد البنك الصحيح، والفرق يعني غالبًا عملية لم تصلك رسالتها (رسوم، تحويل، اشتراك). اضغط الرسالة لترى التفاصيل.</span></div>`:''}
     <div class="chips bxf" role="group" aria-label="تصفية">${[['all','الكل'],['saved','سُجّلت'],['pend','تنتظر'],['warn','فيها فرق'],['dup','مكررة']].concat([...new Set(all.map(x=>x.bank).filter(Boolean))].map(k=>['bk:'+k,bankName(k)])).map(([k,n])=>`<button class="chip" data-bxf="${k}" aria-pressed="${flt===k}">${esc(n)}</button>`).join('')}</div>
-    ${X.length?Object.entries(groups).map(([d,arr])=>`<h3 class="bxday">${d===td?'اليوم':d===addDays(td,-1)?'أمس':esc(fmtD(d))}</h3><div class="panel bxlist">${arr.map(x=>{const s=BOX_ST[x.st]||BOX_ST.skip;return `<button class="bxrow ${s[2]}" data-bxk="${esc(x.k)}"><span class="bxi" aria-hidden="true">${s[0]}</span><span class="bxm"><b>${x.amt?(x.type==='inc'?'+':'−')+money(x.amt)+' · ':''}${esc(x.note||s[1])}</b><small>${x.bank?'<span class="bxbk">'+esc(bankName(x.bank))+'</span> ':''}${esc(s[1])} · ${esc(x.time||String(new Date(x.at).getHours()).padStart(2,'0')+':'+String(new Date(x.at).getMinutes()).padStart(2,'0'))}${x.bal!=null?' · الرصيد بعدها '+money(x.bal):''}${x.fx?' · '+esc(x.fx.amt+' '+fxName(x.fx.cur)):''}</small></span>${x.diff!=null?`<span class="bxw">⚠️ ${x.diff>0?'+':'−'}${money(Math.abs(x.diff))}</span>`:''}</button>`}).join('')}</div>`).join(''):'<p class="note">لا رسائل في هذا التصنيف بعد.</p>'}
+    ${X.length?Object.entries(groups).map(([d,arr])=>`<h3 class="bxday">${d===td?'اليوم':d===addDays(td,-1)?'أمس':esc(fmtD(d))}</h3><div class="panel bxlist">${arr.map(x=>{const s=BOX_ST[x.st]||BOX_ST.skip;return `<button class="bxrow ${s[2]}" data-bxk="${esc(x.k)}"><span class="bxi" aria-hidden="true">${s[0]}</span><span class="bxm"><b>${x.amt?(x.type==='inc'?'+':'−')+money(x.amt)+' · ':''}${esc(x.note||s[1])}</b><small>${x.bank?'<span class="bxbk">'+esc(bankName(x.bank))+'</span> ':''}${esc(s[1])} · ${esc(x.time||String(new Date(x.at).getHours()).padStart(2,'0')+':'+String(new Date(x.at).getMinutes()).padStart(2,'0'))}${x.bal!=null?' · الرصيد بعدها '+money(x.bal):''}${(()=>{if(x.type!=='exp'||!x.amt)return '';const t=S.tx['bx'+x.k];const r=t&&t.rec&&recs().find(z=>z.id===t.rec);return r?' · <span class="bl-tag">🔗 '+esc(r.name)+'</span>':''})()}${x.fx?' · '+esc(x.fx.amt+' '+fxName(x.fx.cur)):''}</small></span>${x.diff!=null?`<span class="bxw">⚠️ ${x.diff>0?'+':'−'}${money(Math.abs(x.diff))}</span>`:''}</button>`}).join('')}</div>`).join(''):'<p class="note">لا رسائل في هذا التصنيف بعد.</p>'}
     <div class="actions"><button class="btn block" data-bxstmt="1">🧾 كشف الحساب: يومي وشهري وسنوي</button>${boxOn()?'<button class="btn ghost block" data-bxpull="1">اسحب الآن</button>':''}<button class="btn ghost block" data-close>إغلاق</button></div></div></div>`};
   draw();L.oninput=L.onchange=null;
   L.onclick=async e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';return}
@@ -8221,13 +8394,16 @@ function openBoxFeed(f){const L=document.getElementById('layer');let flt=f||'all
     if(x.dataset.smsbox){openSmsBox();return}
     if(x.dataset.bxpull){await boxPull(true);draw();return}
     if(x.dataset.bxk){const it=boxLog().find(z=>z.k===x.dataset.bxk);if(it)boxItemOpen(it,()=>openBoxFeed(flt));return}}}
-function boxItemOpen(x,back){const L=document.getElementById('layer');const s=BOX_ST[x.st]||BOX_ST.skip;
-  L.innerHTML=`${sheetTop('رسالة البنك')}<h2 style="margin-top:0">${s[0]} ${esc(s[1])}</h2>
+function boxItemOpen(x,back){const L=document.getElementById('layer');const s=BOX_ST[x.st]||BOX_ST.skip;BL.back=()=>boxItemOpen(x,back);
+  /* 2.146: ربط الدفعة ببند الالتزام، أو إشعار الفاتورة ببنده، أو إنشاء بند جديد من هنا */
+  const bt=blTxOf(x);const bn=billNotes().find(n=>n.txt&&x.text&&(n.txt===String(x.text).slice(0,600)));
+  L.innerHTML=`${sheetTop('رسالة البنك')}<h2 style="margin-top:0" data-blback="1">${s[0]} ${esc(s[1])}</h2>
+   ${bn?`<div class="bn-in-log">${billRowHtml(bn)}</div>`:bt?blPanelHtml(bt):''}
    ${x.amt?`<div class="sck"><div><span>${x.type==='inc'?'إيداع':'خصم'}</span><b class="num">${money(x.amt)}</b></div><div><span>الرصيد بعدها</span><b class="num">${x.bal!=null?money(x.bal):'—'}</b></div><div><span>الحساب</span><b>${esc(accName(x.acc)||'الحساب')}</b></div></div>`:''}
    ${x.diff!=null?`<div class="infobox warn"><span>⚠️ رصيد البنك ${x.diff>0?'أعلى':'أقل'} بـ <b class="num">${money(Math.abs(x.diff))}</b> مما توقعه التطبيق. ${x.diff<0?'غالبًا خُصم مبلغ بدون رسالة (رسوم، اشتراك، تحويل). أضفه إن عرفته حتى تكتمل مصاريفك.':'غالبًا دخل مبلغ بدون رسالة (تحويل أو استرجاع).'} رصيدك في التطبيق مضبوط الآن على رصيد البنك.</span>${x.diff<0?`<button class="chip pay" data-bxaddmiss="1">أضف ${money(Math.abs(x.diff))}</button>`:''}</div>`:''}
    <div class="panel"><small class="note">نص الرسالة كما وصل:</small><p class="bxtxt" dir="auto">${esc(x.text)}</p><small class="note">${esc(fmtD(isoD(new Date(x.at))))} · ${esc(boxAgo(x.at))}</small></div>
    <div class="actions">${x.st==='pend'?'<button class="btn block" data-boxrev="1">راجع وأضف</button>':''}<button class="btn ghost block" data-bxback="1">رجوع</button></div></div></div>`;
-  L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('button,[data-close]');if(!b)return;if(b.hasAttribute('data-close')){L.innerHTML='';return}if(b.dataset.bxback){back();return}if(b.dataset.boxrev){boxReview();return}
+  L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('button,[data-close]');if(!b)return;if(b.hasAttribute('data-close')){L.innerHTML='';return}if(b.dataset.bxback){BL.back=null;back();return}if(b.dataset.boxrev){boxReview();return}
     if(b.dataset.bxaddmiss){L.innerHTML='';openSheet(null,{type:'exp',amount:String(Math.abs(x.diff)),note:'فرق رصيد البنك',cat:'other',date:x.date||today()});return}}}
 /* البنك من اسم المرسل أو نص الرسالة، ثم الحساب المناسب له إن كانت البطاقة جديدة */
 const BANKS=[['muscat','بنك مسقط',/bank\s*muscat|bankmuscat|\bBM\b|بنك\s*مسقط/i,/مسقط|muscat/i],['nbo','البنك الوطني',/\bNBO\b|national\s*bank\s*of\s*oman|البنك\s*الوطني/i,/الوطني|nbo|national/i],['sohar','صحار الدولي',/sohar|صحار/i,/صحار|sohar/i],['dhofar','بنك ظفار',/dhofar|ظفار/i,/ظفار|dhofar/i],['nizwa','بنك نزوى',/nizwa|نزوى/i,/نزوى|nizwa/i],['hsbc','HSBC',/hsbc/i,/hsbc/i],['ahli','الأهلي',/ahli\s*bank|الأهلي/i,/الأهلي|ahli/i]];
@@ -8346,7 +8522,7 @@ function sDir(){const T=t=>()=>sGoTab(t);return [
  ['🏦 البنك والرسائل',[['🩺','فحص صندوق رسائل البنك','فحص مشكلة الرسائل لا تخصم لا تسجل الاختصار تشخيص',()=>openBoxDiag()],['🗣️','رصيدي عبر Siri','سيري siri رصيدي اختصار shortcut صوت كم رصيدي',()=>openSiriBal()],['🧾','كشف الحساب من رسائل البنك','كشف حساب يومي شهري سنوي رسائل',()=>openBoxStmt()],['📩','سجل الرسائل المقروءة','سجل رسائل البنك مقروءه متابعه ارصده',()=>openBoxFeed()],['📮','رسائل البنك التلقائية: الإعداد والدليل','صندوق اختصار تلقائي اتمتة دليل شرح خطوات تعليمات ربط الاختصارات تسجيل رسائل البنك تلقائيا',()=>openSmsBox()],['💬','قراءة رسالة بنك (لصق)','رسالة sms لصق',()=>openImport()],['⚡','تسجيل الرسائل تلقائيًا','اتمتة اختصارات',()=>openShortcutGuide()],['🏦','استيراد كشف البنك PDF','كشف pdf excel استيراد مسقط الوطني',()=>openStmt()],['📊','تحليل كشوفات البنوك','تحليل كشف بنك',()=>openBankAnalysis()],['🧾','عمليات الكشوفات المستوردة','عمليات الكشف مستورده',()=>openStmtTx()]]],
  ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة',()=>openBillNotes()],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
  ['🚗 الممتلكات',[['🚗','السيارات','سياره تامين ملكيه',T('cars')],['🔧','خطة صيانة السيارات','صيانه زيت فحص',()=>openMplan({})],['🧭','المستشار المالي','مستشار نصائح',T('advisor')],['💼','مشروعي (الزمرة الملكية)','مشروع الزمرة',()=>openBiz()]]],
- ['⚙️ التطبيق والبيانات',[['📖','كتالوج التطبيق','كتالوج دليل المهام شرح مبتدئ كل المميزات ماذا استطيع',()=>openCatalog(0)],['🗂️','البنود الخاصة وأرقام التحويل','بند جديد بنود خاصة فئة جديدة ارقام هاتف تحويل محفوظة',()=>openXData()],['🧱','ترتيب الرئيسية','ترتيب الرئيسية تصغير تكبير خانات اخفاء الصفحة الرئيسية',()=>openHomeLayout()],['🛡️','حماية بياناتي وسلامتها','نسخة احتياطية backup مزامنة درايف فحص سلامة تكرار حماية البيانات',()=>openDataCare()],['🔐','قفل التطبيق وبصمة الوجه','قفل رمز سري بصمة الوجه face id حماية كلمة السر',()=>openLockMgr()],['⚙️','الضبط','اعدادات مزامنه قفل',T('settings')],['🗄️','إدارة البيانات','ديون حسابات اشخاص استيراد تصدير',T('budget')],['🎨','المظهر واللون','مظهر لون ليلي تصميم',()=>openLook()],['🖼️','صورة الرئيسية','صوره خلفيه',()=>openHeroPick()],['🏷️','التصنيف السريع','تصنيف فئه',()=>openCatQuick()],['🔍','فحص التكرار الشامل','تكرار مكرر',()=>openDupAll()],['🔍','فحص تكرار الكشوفات','تكرار كشف',()=>openDupScan()],['🧹','مسح وإعادة إدخال فترة','مسح حذف',()=>openPurge()],['🆕','ما الجديد','تحديثات اصدار',()=>openChangelog()],['📖','الشروحات التعليمية','شرح تعليم جولة',()=>tourWelcome(true)]]]]}
+ ['⚙️ التطبيق والبيانات',[['📖','كتالوج التطبيق','كتالوج دليل المهام شرح مبتدئ كل المميزات ماذا استطيع',()=>openCatalog(0)],['🗂️','البنود والالتزامات والربط','بند جديد بنود خاصة فئة جديدة ارقام هاتف تحويل محفوظة التزام فاتورة ربط دفعة كهرباء مياه انترنت ايجار مدرسة',()=>openXData()],['🧱','ترتيب الرئيسية','ترتيب الرئيسية تصغير تكبير خانات اخفاء الصفحة الرئيسية',()=>openHomeLayout()],['🛡️','حماية بياناتي وسلامتها','نسخة احتياطية backup مزامنة درايف فحص سلامة تكرار حماية البيانات',()=>openDataCare()],['🔐','قفل التطبيق وبصمة الوجه','قفل رمز سري بصمة الوجه face id حماية كلمة السر',()=>openLockMgr()],['⚙️','الضبط','اعدادات مزامنه قفل',T('settings')],['🗄️','إدارة البيانات','ديون حسابات اشخاص استيراد تصدير',T('budget')],['🎨','المظهر واللون','مظهر لون ليلي تصميم',()=>openLook()],['🖼️','صورة الرئيسية','صوره خلفيه',()=>openHeroPick()],['🏷️','التصنيف السريع','تصنيف فئه',()=>openCatQuick()],['🔍','فحص التكرار الشامل','تكرار مكرر',()=>openDupAll()],['🔍','فحص تكرار الكشوفات','تكرار كشف',()=>openDupScan()],['🧹','مسح وإعادة إدخال فترة','مسح حذف',()=>openPurge()],['🆕','ما الجديد','تحديثات اصدار',()=>openChangelog()],['📖','الشروحات التعليمية','شرح تعليم جولة',()=>tourWelcome(true)]]]]}
 function leanOn(){return !S.settings||S.settings.homeLean!==false}
 function sDirHtml(noH){let i=0;const P=sPages();return `${noH?'':'<h3 class="sdir-h">كل أقسام التطبيق</h3>'}<button class="cat-banner" data-catalog="1"><span aria-hidden="true">📖</span><span><b>كتالوج التطبيق</b><small>كل المهام بشرح بسيط للمبتدئين، اضغط أي مهمة لتنتقل إليها</small></span><i aria-hidden="true">‹</i></button><div class="sdir">${sDir().map(([g,items])=>`<div class="sdir-g"><b class="sdir-t">${esc(g)}</b><div class="sdir-items">${items.filter(it=>it[1]!==CAT_SELF).map(it=>{const k=P.findIndex(p=>p[1]===it[1]);return `<button class="sdir-i" data-spg="${k}"><span aria-hidden="true">${it[0]}</span><small>${esc(it[1])}</small></button>`}).join('')}</div></div>`).join('')}</div>`}
 /* تسجيل رسالة البنك من الحافظة */
@@ -8455,7 +8631,7 @@ const CAT_INFO={
  'خطة صيانة السيارات':['جدول الصيانة (زيت، فحص…) بالمواعيد والكيلومترات.','علّم البند عند تنفيذه.'],
  'المستشار المالي':['نصائح ذكية من بياناتك، داخل جهازك فقط.','اقرأ النصيحة واضغط زرها للتنفيذ.'],
  'مشروعي (الزمرة الملكية)':['إدارة مشروعك التجاري في قسم منفصل.','افتح القسم وتابع المبيعات والمصاريف.'],
- 'البنود الخاصة وأرقام التحويل':['بنودك الخاصة (مثل مصروف الوالدة) وأرقام الهواتف التي تحوّل إليها.','أضف بندًا، أو سمِّ تحويلًا من بطاقة العملية فيُحفظ رقمه هنا.'],
+ 'البنود والالتزامات والربط':['بنودك الخاصة، وبنود الالتزامات (كهرباء، مياه، إنترنت، إيجار، مدرسة…) مع ما يربط دفعاتها: أسماء الجهات وأرقام حسابات الفواتير، وأرقام التحويل المحفوظة.','أضف بندًا جديدًا من هنا أو من أي رسالة دفع في سجل الرسائل. ومن كل بند ترى دفعاته المربوطة، وتفك ربط رقم حساب إن تغيّر.'],
  'ترتيب الرئيسية':['ترتّب خانات الرئيسية كما تحب، وتصغّر ما لا تحتاجه دائمًا.','حرّك الخانة بالسهمين، و⊖ لتصغيرها، و👁️ لإخفائها.'],
  'حماية بياناتي وسلامتها':['حالة النسخة الاحتياطية، والتحقق منها، وفحص بياناتك من التكرار والأخطاء.','افتحها مرة في الشهر، واضغط زر كل ملاحظة لإصلاحها.'],
  'قفل التطبيق وبصمة الوجه':['يحمي التطبيق برمز سري وبصمة الوجه عند فتحه.','فعّله برمز من 4 إلى 8 أرقام، واختر متى يُقفل.'],
