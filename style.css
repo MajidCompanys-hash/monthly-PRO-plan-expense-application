@@ -3221,3 +3221,9 @@ html.km-on,html.km-on body{overflow:hidden}
 .blc-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85em}.blc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
 .blc-lg i.blc-su{background:#E08A3C}.blc-lg i.blc-wi{background:var(--accent,#2f7d6d)}
 .bl-pr{margin:4px 0}.bl-rc{margin-top:-2px}
+/* 2.148: التعاملات السابقة مع نفس الجهة */
+.ts-box{display:grid;gap:8px}.ts-new small{opacity:.8}
+.ts-list{display:grid;border-top:1px solid var(--line,#eee)}
+.ts-r{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#eee)}.ts-r:last-child{border-bottom:0}
+.ts-r small{opacity:.65}
+.ts-line{display:block;font-size:.88em;opacity:.9}

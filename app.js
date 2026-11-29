@@ -2689,6 +2689,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    ${!exp?(()=>{const O=lendList().filter(x=>x.open||x.t.id===LB);if(!O.length)return '';const nt=(d.note||'')+' '+note0;
      return `<div class="tc-sec tc-lend"><span class="tc-q">↩️ هل هذا مبلغ أعاده لك من أقرضته؟</span><div class="tc-links">${O.map(x=>{const hint=(d.person&&d.person===x.to)||(x.name&&x.name.length>1&&nt.includes(x.name));return `<button class="tc-link" data-tclb="${esc(x.t.id)}" aria-pressed="${LB===x.t.id}"><span>🤝</span><span class="tc-ln"><b>${esc(x.name)}</b><small>باقٍ ${money(x.rem)} · ${esc(lendDueLbl(x))}</small></span>${hint?'<em class="tc-same">مقترح</em>':''}</button>`}).join('')}</div><small class="note">المبلغ المُعاد لا يُحسب دخلًا، ويُنقص ما بقي عند الشخص.</small></div>`})():''}
    ${tcPlanHtml(d)}
+   ${S.tx[orig.id]?safe('التعاملات السابقة',()=>txSameHtml(S.tx[orig.id])):''}
    <div class="actions"><button class="btn block" id="tcSave">حفظ</button><button class="btn ghost block" data-twfull="1">✏️ تعديل كامل (المبلغ، التاريخ، الحساب، التحويل…)</button></div></div></div>`;
    const sh=L.querySelector('.sheet');if(sh)sh.classList.add('tw-sheet','tc-sheet')};
   draw();L.oninput=L.onchange=null;
@@ -6297,8 +6298,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.147.0';
+const APP_VERSION='2.148.0';
 const CHANGELOG=[
+ {v:'2.148.0',date:'2026-11-29',items:['🔁 تعاملاتك السابقة: عند فتح أي رسالة في سجل الرسائل (حتى المعلّقة قبل تسجيلها) أو بطاقة أي عملية، تظهر أسفلها خانة «اشتريت من / حوّلت إلى / دفعت … قبل هذه N مرات»: آخر مرة ومنذ كم يوم وبكم، مجموع آخر 12 شهرًا، المبلغ المعتاد وكل كم يوم تقريبًا، وآخر 5 تعاملات بمصدرها، و«عرض الكل» مجمّعة بالشهر','المطابقة بالأدق: نفس رقم الهاتف للتحويلات، ثم نفس الشخص، ثم نفس بند الالتزام للفواتير، ثم نفس المحل (بنفس دمج «أماكن الصرف»). التحويل بلا اسم أو السحب النقدي لا يُعرض حتى لا تختلط جهات مختلفة؛ وأول تعامل يظهر «🆕 أول مرة»','عند فتح عملية قديمة: يعدّ ما قبلها فقط، ويذكر ما بعدها في سطر. وإشعار الفاتورة المربوط ببند يعرض «دفعتها N مرات · آخرها … بمبلغ …» مع رابط السجل']},
  {v:'2.147.0',date:'2026-11-29',items:['📊 رسم سنوي لكل بند في «كل دفعات البند»: عمود لكل شهر من آخر 12 شهرًا، أشهر الصيف (مايو–سبتمبر) بلون مختلف، خط المتوسط، أعلى شهر بقيمته، ومقارنة «الصيف أعلى بـ…%» لتخطيط ميزانية الصيف','🖨️ كشف دفعات لكل بند: طباعة أو PDF أو حفظ كملف بنفس تصميم تقارير التطبيق — التاريخ، عن أي شهر، المصدر (رسالة/كشف/يدوي)، البيان، المبلغ، المجموع، أعلى شهر، ورقم حسابك لدى الجهة','⏰ موعد الدفع من رسالة الفاتورة نفسها (مثل أوريدو «on 10/12/26»): يصير هو موعد البند في ذلك الشهر للتذكير قبل الموعد والتأخر والترتيب، بدل اليوم الثابت؛ وبعد «تجاهل» الرسالة يرجع اليوم المعتاد','📎 إيصال لكل دفعة من سجل البند أو تفاصيل الرسالة: «أرفق» يحفظه مشفّرًا في خزنة المستندات مربوطًا بالدفعة، و«الإيصال» يعرضه']},
  {v:'2.146.2',date:'2026-11-29',items:['🔗 محرّك ربط واحد: الربط التلقائي من رسائل البنك والربط من كل المصادر (يدوي، كشف، رسالة) صارا يعملان معًا بنفس الترتيب ونفس القواعد، بإشعار واحد و«تراجع» واحد يلغي الاثنين، بدل إشعارين منفصلين','الربط التلقائي يحسب الدفعة للشهر الصحيح (فاتورة الشهر السابق تُسجَّل عنه) ويصحّح الفئة «أخرى» إلى فئة البند، بنفس قاعدة الربط اليدوي','بطاقة العملية: زر «＋ بند التزام جديد» يفتح إنشاء البند فقط، بلا قائمة ربط ثانية مكرّرة (قائمة الربط تبقى في البطاقة نفسها)']},
  {v:'2.146.1',date:'2026-11-29',items:['🛡️ مراجعة ربط الفواتير: الدفعة التي كانت مربوطة ببند حُذف صارت تُعامل كغير مربوطة، فتُربط ببند جديد (ولا يمنع اسم جهتها الربط)','الشهر الصحيح للدفعة: دفع فاتورة الشهر السابق في بداية الشهر يُحسب عن الشهر السابق (ويظهر «تُحسب عن أكتوبر» قبل الربط)، والبند الذي يتابع المتأخرات يُحسب لشهر التاريخ','«فك الربط» و«ليست منه» و«تراجع» تُحفظ في ذاكرة واحدة مشتركة، فلا يعيد أي ربط تلقائي ربطها ولا تُقترح من جديد؛ والفئة «أخرى» تصير فئة البند بنفس القاعدة في كل أنواع الربط، والتراجع يعيدها','📜 «كل الدفعات ومصادرها» أيضًا من نافذة دفع الالتزام نفسها']},
@@ -7627,12 +7629,13 @@ function billRowHtml(n){const r=billRec(n),pl=n.was!=null?n.was:billPlanned(n),d
    ${!r&&!n.paid?`<div class="chips bn-pick"><span class="note">لأي بند؟</span>${pool.slice(0,8).map(x=>`<button class="chip" data-bn="pick|${esc(n.id)}|${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button class="chip" data-bn="no|${esc(n.id)}">ليست لي</button></div>${blNoteNewHtml(n)}`
     :n.st==='new'&&!n.paid?`<div class="chips bn-act"><button class="chip pay" data-bn="set|${esc(n.id)}">${n.kind==='out'?'✓ طابِق المتبقي: '+money(n.amt):'✓ اعتمد '+money(n.amt)+' لهذا الشهر'}</button><button class="chip" data-bn="auto|${esc(n.id)}">اعتمد تلقائيًا دائمًا</button><button class="chip" data-bn="no|${esc(n.id)}">تجاهل</button></div>`
     :n.st==='set'?`<div class="chips bn-act"><button class="linkbtn" data-bn="undo|${esc(n.id)}">تراجع${n.was!=null?' (يرجع '+money(n.was)+')':''}</button></div>`:''}
+   ${!n.paid&&n.st!=='no'?billLastPayLine(n):''}
    <details class="bn-txt"><summary>نص الرسالة</summary><p dir="auto">${esc(n.txt||'')}</p></details></div>`}
 /* في الشهر الحالي تظهر أيضًا فواتير الشهر القادم التي وصلت مبكرًا (موعدها بعد نهاية الشهر) */
 function billStripHtml(m){const nx=m===curM()?shiftMonth(m,1):'';const N=billNotes().filter(n=>(n.m===m||(nx&&n.m===nx))&&n.st!=='no');if(!N.length)return '';const A=new Set(billAttn().map(n=>n.id));const pend=N.filter(n=>A.has(n.id)).length;
   return `<details class="panel bn-strip" ${pend?'open':''}><summary><b>📩 فواتير وصلت برسائل</b> <small class="note">${countWord(N.length,'فاتورة','فاتورتان','فواتير','فاتورة')}${pend?' · <span class="amt-exp">'+pend+' تنتظر مراجعتك</span>':' · ✓ كلها مُراجعة'}</small></summary>${N.map(billRowHtml).join('')}<button class="linkbtn" data-bills="1">كل الفواتير وتجربة رسالة ‹</button></details>`}
-function openBillNotes(){const L=document.getElementById('layer');const N=billNotes();const by={};N.forEach(n=>{(by[n.m]=by[n.m]||[]).push(n)});const ms=Object.keys(by).sort().reverse();
-  L.innerHTML=`${sheetTop('فواتير الرسائل')}<h2 style="margin-top:0" data-nofold id="bnSheet">📩 فواتير الرسائل</h2>
+function openBillNotes(){const L=document.getElementById('layer');try{BL.back=()=>openBillNotes()}catch(e){}const N=billNotes();const by={};N.forEach(n=>{(by[n.m]=by[n.m]||[]).push(n)});const ms=Object.keys(by).sort().reverse();
+  L.innerHTML=`${sheetTop('فواتير الرسائل')}<h2 style="margin-top:0" data-nofold id="bnSheet" data-blback="1">📩 فواتير الرسائل</h2>
    <p class="note">رسائل الكهرباء والمياه والهاتف والإنترنت تُقرأ تلقائيًا من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات. يتحدّث المبلغ تلقائيًا ومعه «تراجع»، أو بموافقتك إن فعّلت المراجعة في الأسفل.</p>
    ${ms.length?ms.map(m=>`<h3 class="bn-mh">${esc(monthName(m))}</h3>${by[m].map(billRowHtml).join('')}`).join(''):'<div class="panel empty"><b>لم تصل رسائل فواتير بعد</b>عندما تصلك رسالة فاتورة تظهر هنا. ويمكنك تجربة رسالة الآن بلصقها في الأسفل.</div>'}
    <div class="panel"><label class="toggle"><input type="checkbox" data-bnask="1" ${S.settings.billAsk===true?'checked':''}><span>راجع الفواتير قبل تحديث المبالغ</span></label><small class="note">مطفأ (الافتراضي): يتحدّث المبلغ في التطبيق تلقائيًا عند وصول الرسالة، مثل رسائل الخصم، ومعه زر «تراجع». مفعّل: ينتظر موافقتك.</small></div>
@@ -7829,7 +7832,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]'
   if(a==='psave'){const r=recs().find(z=>z.id===id);if(r)blSaveFile(r);return}
   if(a==='radd'){const t=S.tx[id],r=recs().find(z=>z.id===x);if(!t)return;const pre={type:'receipt',tx:t.id,title:'إيصال '+(r?r.name:(t.note||'دفعة'))+' '+fmtD(t.date)};document.getElementById('layer').innerHTML='';withVault(()=>openDoc(null,pre),Vault.cfg?'افتح الخزنة لإرفاق الإيصال':'أنشئ خزنة المستندات أولًا لحفظ الإيصالات مشفّرة');return}
   if(a==='rview'){document.getElementById('layer').innerHTML='';withVault(()=>viewDoc(id),'افتح الخزنة لعرض الإيصال');return}
-  if(a==='hist'){const r=recs().find(z=>z.id===id);if(!r)return;const back=BL.back;blHistory(r,back);return}
+  if(a==='hist'){const r=recs().find(z=>z.id===id);if(!r)return;const L=document.getElementById('layer');const back=L&&L.querySelector('[data-blback]')&&BL.back?BL.back:null;blHistory(r,back);return}
   if(a==='hunlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك ربط الدفعة');return}
   if(a==='plink'){const t=S.tx[x],r=recs().find(z=>z.id===id);if(!t||!r)return;await putTx(blLinkObj(t,r,mOf(t.date),'past'));try{memoClear()}catch(er){}blRedraw();toast('🔗 رُبطت');return}
   if(a==='plinkall'){const r=recs().find(z=>z.id===id);if(!r)return;const P=blPast(r);const T=P.sure.concat(P.maybe).map(t=>blLinkObj(t,r,mOf(t.date),'past'));await putTxMany(T);try{memoClear()}catch(e){}blRedraw();toast('🔗 رُبطت '+countWord(T.length,'دفعة','دفعتان','دفعات','دفعة'));return}
@@ -7837,6 +7840,48 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]'
   if(a==='pastundo'){const P=BL.past;if(!P||P.rid!==id)return;const T=P.ids.map(i=>S.tx[i]).filter(t=>t&&t.rec===id&&t.linkVia==='past').map(t=>{const o=Object.assign({},t,{cat:(P.cats||{})[t.id]||t.cat});delete o.rec;delete o.linkVia;delete o.forM;return o});T.forEach(t=>blNoSet(id,t.id));await putSettings();await putTxMany(T);try{memoClear()}catch(e){}BL.past=null;blRedraw();toast('أُلغي ربط الدفعات السابقة');return}
   if(a==='unlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك الربط');return}
   if(a==='unmap'){const MP=billMapGet();delete MP[id];await putSettings();try{openXData()}catch(er){render()}toast('فُك ربط رسائل هذا الحساب');return}},true);
+/* ===================== 2.148: 🔁 تعاملاتك السابقة مع نفس الجهة =====================
+ * عند فتح أي رسالة أو عملية أو فاتورة: كم مرة تعاملت مع نفس المحل/الشخص/الجهة، ومتى آخر مرة، وبكم.
+ * المطابقة بالترتيب (الأدق أولًا):
+ *   1) نفس رقم الهاتف (التحويلات) t.phone   2) نفس الشخص t.person (تحويل/إيداع)
+ *   3) نفس بند الالتزام t.rec (فواتير)      4) نفس المحل mxKey(t) — نفس مفتاح «أماكن الصرف» بما فيه الدمج اليدوي
+ * لا تُعرض للأسماء العامة (تحويل بلا اسم، سحب نقدي، بلا بيان) حتى لا تُخلط جهات مختلفة. */
+const TS_GENERIC=/^(تحويلات بدون اسم|تحويل|سحب|سحب نقدي|atm|cash|نقد|نقدًا|transfer|withdrawal)$/i;
+function txSameOf(t){if(!t||!t.id||!t.type)return null;const live=(()=>{try{return blLive()}catch(e){return new Set()}})();
+  const base=x=>x.id!==t.id&&x.type===t.type&&x.date&&!x.sample;let mode='',lbl='',f=null;
+  if(t.phone){mode='phone';f=x=>x.phone===t.phone;lbl=(()=>{try{return phoneLbl(t.phone)}catch(e){return t.phone}})()}
+  else if(t.person&&(t.skind==='xfer'||/^تحويل/.test(t.note||'')||t.type==='inc')){mode='person';f=x=>x.person===t.person;lbl=personName(t.person)}
+  else if(t.rec&&live.has(t.rec)){const r=recs().find(z=>z.id===t.rec);mode='rec';f=x=>x.rec===t.rec;lbl=r?r.name:''}
+  else{const nt=String(t.note||'').trim();if(!nt||TS_GENERIC.test(nt))return null;let k='';try{k=mxKey(t)}catch(e){}k=String(k||'').trim();if(!k||TS_GENERIC.test(k)||/^تحويل (إلى|الى) (تحويل|سحب)?$/.test(k))return null;mode='merch';f=x=>{try{return mxKey(x)===k}catch(e){return false}};lbl=k}
+  const T=list().filter(x=>base(x)&&f(x)).sort((a,b)=>txKey(b).localeCompare(txKey(a)));return {mode,lbl:String(lbl||'').slice(0,40),T}}
+function txSameStats(T){const y1=addDays(today(),-365);const T12=T.filter(x=>x.date>=y1);const s12=r3(T12.reduce((s,x)=>s+(+x.amount||0),0));
+  const avg=T.length?r3(T.reduce((s,x)=>s+(+x.amount||0),0)/T.length):0;let gap=0;if(T.length>=3){const d=[];for(let k=0;k<Math.min(T.length,12)-1;k++)d.push(Math.abs(daysBetween(T[k+1].date,T[k].date)));d.sort((a,b)=>a-b);gap=d[Math.floor(d.length/2)]}
+  return {n12:T12.length,s12,avg,gap}}
+/* «قبل هذه» = ما قبل هذه العملية بالتاريخ والوقت فقط؛ وما بعدها يُذكر في سطر (عند فتح عملية قديمة) */
+const TS_PSEUDO={};
+function txSameHtml(t){if(t&&t.id&&!S.tx[t.id])TS_PSEUDO[t.id]=t;const H=txSameOf(t);if(!H)return '';let k0='';try{k0=txKey(t)}catch(e){k0=String(t.date||'')}const T=H.T.filter(x=>txKey(x)<k0);const aft=H.T.length-T.length;const verb=t.type==='inc'?'استلمت من':H.mode==='phone'||H.mode==='person'?'حوّلت إلى':H.mode==='rec'?'دفعت':'اشتريت من';
+  const aftH=aft?`<small class="ts-line">وبعدها ${countWord(aft,'مرة واحدة','مرتين','مرات','مرة')}، آخرها ${esc(fmtD(H.T[0].date))}${H.T.length>5||aft?` <button class="linkbtn" data-tsall="${esc(t.id)}">عرض الكل ‹</button>`:''}</small>`:'';
+  if(!T.length)return `<div class="panel ts-box ts-new"><b>🆕 أول مرة</b><small>لم يُسجَّل قبل هذه أي تعامل مع «${esc(H.lbl)}».</small>${aftH}</div>`;
+  const L=T[0];const ago=daysBetween(L.date,today());const st=txSameStats(T);
+  return `<div class="panel ts-box"><b>🔁 ${esc(verb)} «${esc(H.lbl)}» قبل هذه ${countWord(T.length,'مرة واحدة','مرتين','مرات','مرة')}</b>
+   <div class="sck"><div><span>آخر مرة</span><b>${esc(fmtD(L.date))}</b><small>${ago<=0?'اليوم':ago===1?'أمس':'منذ '+countWord(ago,'يوم','يومين','أيام','يومًا')} · ${money(L.amount)}</small></div>
+    <div><span>آخر 12 شهرًا</span><b class="num">${money(st.s12)}</b><small>${countWord(st.n12,'مرة','مرتان','مرات','مرة')}</small></div>
+    <div><span>المعتاد</span><b class="num">${money(st.avg)}</b><small>${st.gap?'كل '+countWord(st.gap,'يوم','يومين','أيام','يومًا')+' تقريبًا':'للمرة'}</small></div></div>
+   <div class="ts-list">${T.slice(0,5).map(x=>`<div class="ts-r"><span>${blSrc(x)[0]}</span><span>${esc(fmtD(x.date))}${x.time?' <small>'+esc(x.time)+'</small>':''}</span><b class="num">${money(x.amount)}</b></div>`).join('')}</div>
+   ${aftH||(T.length>5?`<button class="linkbtn" data-tsall="${esc(t.id)}">عرض كل الـ ${T.length} ‹</button>`:'')}</div>`}
+/* كل التعاملات مع نفس الجهة، مجمّعة بالشهر */
+function txSameAll(t,back){const L=document.getElementById('layer');const H=txSameOf(t);if(!H)return;if(S.tx[t.id])H.T=H.T.concat([S.tx[t.id]]).sort((a,b)=>txKey(b).localeCompare(txKey(a)));const by={};H.T.forEach(x=>{const m=mOf(x.date);(by[m]=by[m]||[]).push(x)});const st=txSameStats(H.T);
+  L.innerHTML=`${sheetTop('التعاملات مع '+H.lbl)}<h2 style="margin-top:0" data-nofold>🔁 «${esc(H.lbl)}»</h2>
+   <div class="sck"><div><span>كل المرات</span><b class="num">${H.T.length}</b></div><div><span>آخر 12 شهرًا</span><b class="num">${money(st.s12)}</b></div><div><span>المعتاد</span><b class="num">${money(st.avg)}</b></div></div>
+   ${Object.keys(by).sort().reverse().map(m=>`<h3 class="bxday">${esc(monthName(m))} · ${money(r3(by[m].reduce((s,x)=>s+(+x.amount||0),0)))}</h3><div class="panel bl-hl">${by[m].map(x=>{const [ic,sn]=blSrc(x);return `<div class="bl-hr"><span class="bl-hs" title="${esc(sn)}">${ic}</span><span class="bl-hn"><b class="num">${money(x.amount)}</b><small>${esc(fmtD(x.date))}${x.time?' '+esc(x.time):''} · ${esc(sn)}${x.note?' · '+esc(String(x.note).slice(0,40)):''}</small></span></div>`}).join('')}</div>`).join('')}
+   <div class="actions"><button class="btn ghost block" data-tsclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=e=>{const b=e.target.closest('[data-tsclose],[data-close]');if(!b)return;if(back)back();else{L.innerHTML='';render()}}}
+/* «عرض الكل» من أي مكان: يرجع لنفس النافذة إن عُرفت (BL.back)، وإلا يغلق */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tsall]');if(!b||!b.isConnected)return;e.stopPropagation();const t=S.tx[b.dataset.tsall]||TS_PSEUDO[b.dataset.tsall];if(!t)return;
+  const L=document.getElementById('layer');const back=L&&L.querySelector('[data-blback]')&&BL.back?BL.back:null;txSameAll(t,back)},true);
+/* لإشعار الفاتورة المربوط ببند: آخر دفعة وعدد الدفعات في سطر واحد */
+function billLastPayLine(n){const r=billRec(n);if(!r)return '';const T=list().filter(x=>x.rec===r.id&&x.type==='exp').sort((a,b)=>txKey(b).localeCompare(txKey(a)));if(!T.length)return '<small class="ts-line">🆕 لا دفعات سابقة مسجّلة لهذا البند</small>';
+  const ago=daysBetween(T[0].date,today());return `<small class="ts-line">🔁 دفعتها ${countWord(T.length,'مرة','مرتين','مرات','مرة')} · آخرها ${esc(fmtD(T[0].date))} (${ago<=0?'اليوم':'منذ '+countWord(ago,'يوم','يومين','أيام','يومًا')}) بمبلغ ${money(T[0].amount)} <button class="linkbtn" data-bl="hist|${esc(r.id)}">السجل ‹</button></small>`}
 /* ===================== 2.131: متابعة رسائل البنك =====================
  * سجل مرتب لكل رسالة وصلت من الصندوق: ماذا حدث لها (سُجّلت، تنتظر، مكررة، ليست بنكية)، والمبلغ والمحل والرصيد بعدها.
  * وفحص ذكي: قبل ضبط الرصيد على رصيد البنك، يقارنه بما توقعه التطبيق؛ والفرق يعني غالبًا عملية لم تصل رسالتها (رسوم، تحويل، شراء بلا رسالة). */
@@ -8441,6 +8486,7 @@ function boxItemOpen(x,back){const L=document.getElementById('layer');const s=BO
   const bt=blTxOf(x);const bn=billNotes().find(n=>n.txt&&x.text&&(n.txt===String(x.text).slice(0,600)));
   L.innerHTML=`${sheetTop('رسالة البنك')}<h2 style="margin-top:0" data-blback="1">${s[0]} ${esc(s[1])}</h2>
    ${bn?`<div class="bn-in-log">${billRowHtml(bn)}</div>`:bt?blPanelHtml(bt):''}
+   ${!bn?safe('التعاملات السابقة',()=>txSameHtml(bt||{id:'__log'+x.k,type:x.type||'exp',note:x.note||'',amount:x.amt,date:String(x.at||'').slice(0,10)})):''}
    ${x.amt?`<div class="sck"><div><span>${x.type==='inc'?'إيداع':'خصم'}</span><b class="num">${money(x.amt)}</b></div><div><span>الرصيد بعدها</span><b class="num">${x.bal!=null?money(x.bal):'—'}</b></div><div><span>الحساب</span><b>${esc(accName(x.acc)||'الحساب')}</b></div></div>`:''}
    ${x.diff!=null?`<div class="infobox warn"><span>⚠️ رصيد البنك ${x.diff>0?'أعلى':'أقل'} بـ <b class="num">${money(Math.abs(x.diff))}</b> مما توقعه التطبيق. ${x.diff<0?'غالبًا خُصم مبلغ بدون رسالة (رسوم، اشتراك، تحويل). أضفه إن عرفته حتى تكتمل مصاريفك.':'غالبًا دخل مبلغ بدون رسالة (تحويل أو استرجاع).'} رصيدك في التطبيق مضبوط الآن على رصيد البنك.</span>${x.diff<0?`<button class="chip pay" data-bxaddmiss="1">أضف ${money(Math.abs(x.diff))}</button>`:''}</div>`:''}
    <div class="panel"><small class="note">نص الرسالة كما وصل:</small><p class="bxtxt" dir="auto">${esc(x.text)}</p><small class="note">${esc(fmtD(isoD(new Date(x.at))))} · ${esc(boxAgo(x.at))}</small></div>
