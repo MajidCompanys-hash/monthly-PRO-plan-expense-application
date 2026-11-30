@@ -202,7 +202,7 @@ function itemFields(o){const r={};for(const f in o){if(ITEM_SKIP[f])continue;r[f
 const REST_SKIP={_su:1,_u:1,_sk:1,_delI:1};
 /* ===== 2.116 دمج الأقسام الجديدة عنصرًا عنصرًا عند المزامنة (الذهب، الأبناء، خطة الصيانة، فواتير المشتريات، الادخار المحمي، خطط الدفع) =====
  * كل عنصر له رقم (id): الإضافة من جهازين تُجمع، والحذف يُسجَّل (sub:المسار:الرقم) فلا يعود من جهاز آخر، والتعديل يأخذ الأحدث. */
-const SUB_ARR=['payHolds','payees','xplans','incomes','groups','wish','travels','xcats','billNotes'];/* 2.124: قوائم بعناصر لها رقم */
+const SUB_ARR=['payHolds','payees','xplans','incomes','groups','wish','travels','xcats','billNotes','devices'];/* 2.124: قوائم بعناصر لها رقم */
 const SUB_MAP=['reviews','savPlanHist','pchk','merchantCats','phoneMap','billMap','stmtLearn','merchMap','catRules','estSnap','balLog','fuelPrices','wkRev'];/* سجلات بمفتاح (شهر/يوم/اسم) */
 const SUB_KEYS=['mtasks','kids','gold','grc','svl','mPlans','mbud','fplans'].concat(SUB_ARR,SUB_MAP);const SubI={};
 function subLists(st){const out=[];if(Array.isArray(st.mtasks))out.push(['mtasks',st.mtasks]);SUB_ARR.forEach(k=>{if(Array.isArray(st[k]))out.push([k,st[k]])});if(Array.isArray(st.kids)){out.push(['kids',st.kids]);st.kids.forEach(k=>{if(k&&k.id!=null){if(Array.isArray(k.tx))out.push(['kids.'+k.id+'.tx',k.tx]);if(Array.isArray(k.jars))out.push(['kids.'+k.id+'.jars',k.jars])}})}
@@ -2681,7 +2681,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    <div class="tc-sec"><span class="tc-q"><i>2</i> البند</span><div class="tc-grid">${shown.map(id=>{const k=catOf(id);return `<button class="tc-cat" data-twcat="${esc(id)}" aria-pressed="${d.cat===id}" style="--cc:${k.c}"><span>${catIcon(id)}</span><small>${esc(k.n.split(' (')[0].split(' و')[0])}</small></button>`}).join('')}
      ${ui.more?'':'<button class="tc-cat tc-more" data-twmore="1"><span>⋯</span><small>المزيد</small></button>'}<button class="tc-cat tc-new" data-tcnewcat="1"><span>＋</span><small>بند جديد</small></button></div>
     ${ui.newCat?`<div class="tc-newcat"><input class="inp" id="tcCatN" maxlength="24" placeholder="اسم البند: مصروف الوالدة، النادي، الحيوانات…" value="${esc(ui.catN||'')}"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-tcic="${i}" aria-pressed="${ui.ic===i}">${i}</button>`).join('')}</div><button class="btn block" data-tcaddcat="1">إضافة البند واختياره</button></div>`:''}</div>
-   ${exp?`<div class="tc-sec"><span class="tc-q"><i>3</i> اربطها بفاتورة أو قسط من خطتك</span>${linked?`<div class="tc-link on">🔗 مربوطة بـ «${esc(linked)}»</div>`:LC.length?`<div class="tc-links">${LC.map((x,k)=>{const nm=x.i.kind==='debt'?'قسط '+x.i.ref.name:x.i.name;const same=x.diff<0.0015;return `<button class="tc-link" data-tclink="${k}" aria-pressed="${link===k}"><span>🧾</span><span class="tc-ln"><b>${esc(nm)}</b><small>${x.m!==mOf(d.date)?'عن '+esc(mShort(x.m))+' · ':''}مستحق ${esc(hmDM(dueOf(x.i,x.m)))} · ${money(x.rem)}</small></span>${same?'<em class="tc-same">نفس المبلغ ✓</em>':''}</button>`}).join('')}${link!=null?'<button class="linkbtn" data-tclink="-1">إلغاء الاختيار</button>':''}</div>`:'<p class="note" style="margin:0">لا التزامات غير مدفوعة هذا الشهر.</p>'}${S.tx[orig.id]&&exp?`<button class="linkbtn" data-tcblnew="1">＋ بند التزام جديد لهذه الدفعة (كهرباء، مياه، إنترنت…)</button>`:''}</div>`:''}
+   ${exp?`<div class="tc-sec"><span class="tc-q"><i>3</i> اربطها بفاتورة أو قسط من خطتك</span>${linked?`<div class="tc-link on">🔗 مربوطة بـ «${esc(linked)}»</div>${S.tx[orig.id]?'<div class="chips tc-lmore"><button class="chip" data-tcblall="1">🔁 تغيير البند أو فك الربط</button><button class="chip" data-tcblall="1">🗂️ الفواتير السابقة لهذا البند</button></div>':''}`:LC.length?`<div class="tc-links">${LC.map((x,k)=>{const nm=x.i.kind==='debt'?'قسط '+x.i.ref.name:x.i.name;const same=x.diff<0.0015;return `<button class="tc-link" data-tclink="${k}" aria-pressed="${link===k}"><span>🧾</span><span class="tc-ln"><b>${esc(nm)}</b><small>${x.m!==mOf(d.date)?'عن '+esc(mShort(x.m))+' · ':''}مستحق ${esc(hmDM(dueOf(x.i,x.m)))} · ${money(x.rem)}</small></span>${same?'<em class="tc-same">نفس المبلغ ✓</em>':''}</button>`}).join('')}${link!=null?'<button class="linkbtn" data-tclink="-1">إلغاء الاختيار</button>':''}</div>`:'<p class="note" style="margin:0">لا التزامات غير مدفوعة هذا الشهر.</p>'}${S.tx[orig.id]&&exp&&!linked?`<div class="chips tc-lmore"><button class="chip pay" data-tcblall="1">🔎 كل البنود والفواتير السابقة…</button><button class="chip" data-tcblnew="1">＋ بند التزام جديد</button></div><small class="note">لم تجد البند؟ «كل البنود» يعرض كل التزاماتك (حتى المدفوعة) والدفعات السابقة لنفس الجهة لتربطها معًا.</small>`:''}</div>`:''}
    ${isCar?`<div class="tc-sec"><span class="tc-q">🚗 لأي سيارة؟</span>${C.length?`<div class="chips">${C.map(x=>`<button class="chip tw-car" data-twcar="${esc(x.id)}" aria-pressed="${d.car===x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-twcar="" aria-pressed="${!d.car}">غير محددة</button></div>`:'<p class="note" style="margin:0">أضف سيارتك من «السيارات».</p>'}</div>`:''}
    ${exp&&!LS.on?`<div class="tc-sec"><span class="tc-q"><i>4</i> لمن</span><div class="chips"><button class="chip" data-twp="" aria-pressed="${!d.person}">لي / للبيت</button>${P.map(p=>`<button class="chip" data-twp="${esc(p.id)}" aria-pressed="${d.person===p.id}">${esc(p.name)}</button>`).join('')}<button class="chip tc-addp" data-tcnewp="1">＋ شخص</button></div>
     ${ui.newP?`<div class="fx-new"><input class="inp" id="tcPerN" maxlength="24" placeholder="الاسم: الوالدة، أخي أحمد…" value="${esc(ui.perN||'')}"><button class="chip pay" data-tcaddp="1">إضافة</button></div>`:''}</div>`:''}
@@ -2708,6 +2708,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    if(x.dataset.tcnewp){ui.newP=!ui.newP;draw();setTimeout(()=>{const i=document.getElementById('tcPerN');if(i)i.focus()},40);return}
    if(x.dataset.tcaddp){const n=(ui.perN||'').trim();if(!n){toast('اكتب الاسم');return}d.person=smPersonByName(n,true);ui.newP=false;ui.perN='';await putSettings();draw();toast('✓ أُضيف «'+n+'» إلى الأشخاص');return}
    if(x.dataset.abopen){openAutoBudget();return}
+   if(x.dataset.tcblall){const t=S.tx[orig.id];if(!t)return;grab();blOpenTx(t,()=>openTxCard(S.tx[t.id]||t,back));return}
    if(x.dataset.tcblnew){const t=S.tx[orig.id];if(!t)return;const g=blGuess((t.note||'')+' '+(t.merchant||''));blFormOpen('tx:'+t.id,{name:g.name,kind:g.kind,amt:t.amount,day:+String(t.date||today()).slice(8,10)});blOpenTx(t,()=>openTxCard(S.tx[t.id]||t,back),'new');return}
    if(await lendClick(x,LS,d.date,()=>{lendGrab(LS);if(LS.on){link=null;if(LS.to)d.person=LS.to}draw()}))return;
    if(x.dataset.tclb!==undefined){LB=LB===x.dataset.tclb?null:x.dataset.tclb;draw();return}
@@ -6251,13 +6252,87 @@ function syncHtml(){const c=Sync.cfg();
       <input class="inp" id="syncPass" type="password" autocomplete="current-password" placeholder="كلمة سر المزامنة"><button class="btn block" id="syncPassGo">فتح المزامنة المشفّرة</button></div>`
      :c.encKey?`<div class="setrow"><div><b>🔐 ملف المزامنة مشفّر</b><small>لا يُقرأ على Google Drive إلا بكلمة السر</small></div><button class="chip" id="syncEncOff"><span class="lk">🔒 </span>إيقاف التشفير</button></div>`
      :`<div class="setrow"><div><b>🔓 ملف المزامنة غير مشفّر</b><small>شفّره بكلمة سر لتبقى بياناتك لك وحدك</small></div><button class="chip pay" id="syncEncOn">تشفير</button></div>`}
+    ${safe('الأجهزة',()=>devHtml())}
+    <button class="btn block" data-devlink="1">📲 ربط جهاز جديد (رابط أو رمز)</button>
     <button class="btn ghost block" id="syncUnlink">إلغاء الربط على هذا الجهاز</button>`
-    :`<div class="field"><label for="syncCid">رمز Google (Client ID)</label><input class="inp" id="syncCid" dir="ltr" value="${esc(c.clientId||'')}" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" style="font-size:13px"></div>
+    :`${DL_PENDING?`<div class="infobox"><span>✓ وصل رمز الربط من جهازك الآخر. اضغط <b>ربط Google Drive</b> واختر نفس حسابك${DL_PENDING.e?'، ثم اكتب كلمة سر المزامنة':''}.</span></div>`:''}
+    <div class="field"><label for="syncCid">رمز Google (Client ID) أو رمز الربط من جهازك الآخر</label><input class="inp" id="syncCid" dir="ltr" value="${esc(DL_PENDING?DL_PENDING.c:(c.clientId||''))}" placeholder="xxxx.apps.googleusercontent.com أو SH1…" autocomplete="off" style="font-size:13px"></div>
+    <p class="note" style="margin:0">عندك جهاز مربوط؟ منه: الضبط ← المزامنة ← <b>📲 ربط جهاز جديد</b>، وافتح الرابط هنا أو الصق الرمز.</p>
     <p class="note" id="syncErr" hidden style="color:var(--exp);margin:0"></p>
     <button class="btn block" id="syncLink">ربط Google Drive</button>${how}`}
     <p class="note" style="margin:0">البيانات تُحفظ في مجلد خفي خاص بالتطبيق داخل حسابك، ولا يراها غيرك. اربط أجهزتك الأخرى بنفس الحساب ونفس الرمز.</p></div>`;
 }
 
+/* ===================== 2.149: 📲 ربط جهاز جديد برمز أو رابط =====================
+ * الجهاز المربوط يصنع رابطًا: <رابط التطبيق>#link=SH1.<base64url(JSON)>  فيه فقط:
+ *   {v:1, c:رمز Google (Client ID), e:1 إن كانت المزامنة مشفّرة}
+ * لا كلمة مرور، ولا مفتاح تشفير، ولا بيانات، ولا رمز دخول Google — رمز Client ID وحده لا يفتح حسابك.
+ * إعدادات الصندوق والبنود وغيرها تصل بعدها بالمزامنة نفسها (S.settings).
+ * الجهاز الجديد: يفتح الرابط (أو يلصق الرمز في خانة رمز Google) → تُعبّأ الخانة → «ربط Google Drive» → يختار نفس الحساب.
+ * الضغطة على «ربط» لازمة لأن نافذة Google لا تُفتح إلا بلمسة منك. */
+const DL_PFX='SH1.';let DL_PENDING=null;
+function dlEncode(o){return DL_PFX+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dlDecode(s){const m=String(s||'').trim().match(/SH1\.([A-Za-z0-9_-]+)/);if(!m)return null;let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o&&o.v===1&&/^[\w.-]+\.apps\.googleusercontent\.com$/.test(o.c||'')?o:null}catch(e){return null}}
+function dlCode(){const c=Sync.cfg();if(!c.clientId)return '';return dlEncode({v:1,c:c.clientId,e:c.encKey?1:0})}
+function dlUrl(){const k=dlCode();return k?location.origin+location.pathname+'#link='+k:''}
+function openDevLink(){const L=document.getElementById('layer');const u=dlUrl(),k=dlCode();if(!u){toast('اربط هذا الجهاز أولًا');return}const enc=!!Sync.cfg().encKey;
+  L.innerHTML=`${sheetTop('ربط جهاز جديد')}<h2 style="margin-top:0" data-nofold>📲 ربط جهاز جديد</h2>
+   <p class="note">أرسل هذا الرابط لجهازك الجديد (ويندوز، آيباد، آيفون آخر)، وافتحه هناك. تُعبّأ إعدادات المزامنة وحدها، ثم تختار حسابك في Google فتنزل بياناتك.</p>
+   <div class="field"><label>رابط الربط</label><input class="inp" id="dlUrl" dir="ltr" readonly value="${esc(u)}" style="font-size:12px"></div>
+   <div class="chips">${navigator.share?'<button class="chip pay" data-dl="share">📤 مشاركة (AirDrop، واتساب، إيميل)</button>':''}<button class="chip${navigator.share?'':' pay'}" data-dl="url">📋 نسخ الرابط</button><button class="chip" data-dl="code">📋 نسخ الرمز فقط</button></div>
+   <ol class="steps"><li>على الجهاز الجديد افتح الرابط في <b>Safari</b> أو <b>Edge</b> أو <b>Chrome</b> (أو افتح التطبيق والصق الرمز في خانة «رمز Google»).</li>
+    <li>ستجد الخانة معبّأة. اضغط <b>ربط Google Drive</b> واختر <b>نفس حسابك</b> ثم <b>Allow</b>.</li>
+    ${enc?'<li>🔐 مزامنتك مشفّرة: اكتب كلمة سر المزامنة مرة واحدة عندما يطلبها.</li>':''}
+    <li>تنزل بياناتك وإعداداتك (البنود، الحسابات، صندوق الرسائل…) تلقائيًا. ثبّت التطبيق على الجهاز الجديد كالعادة.</li></ol>
+   <div class="infobox"><span>🛡️ الرابط لا يحتوي كلمة مرور ولا بيانات ولا ${enc?'كلمة سر التشفير':'أي مفتاح'}. فيه رمز Google للتطبيق فقط، ولا يفتح حسابك إلا بدخولك أنت في نافذة Google.</span></div>
+   ${safe('الأجهزة',()=>devHtml())}
+   <div class="actions"><button class="btn ghost block" data-close>إغلاق</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=async e=>{const b=e.target.closest('[data-dl],[data-close]');if(!b)return;if(b.hasAttribute('data-close')){L.innerHTML='';return}const a=b.dataset.dl;
+   const cp=async v=>{try{await navigator.clipboard.writeText(v);toast('✓ نُسخ')}catch(er){const i=document.getElementById('dlUrl');i.value=v;i.select();try{document.execCommand('copy');toast('✓ نُسخ')}catch(e2){toast('انسخه يدويًا من الخانة')}}};
+   if(a==='url')await cp(u);else if(a==='code')await cp(k);else if(a==='share'){try{await navigator.share({title:'ربط «إدارة شؤوني»',text:'افتح هذا الرابط على جهازك الجديد لربط المزامنة',url:u})}catch(er){}}}}
+/* فتح التطبيق برابط الربط: يُحذف الرمز من شريط العنوان فورًا، وتُفتح المزامنة معبّأة */
+function dlFromHash(){const h=location.hash||'';if(!/[#&]link=SH1\./.test(h))return;const o=dlDecode(h);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!o){setTimeout(()=>toast('رابط الربط غير صالح. انسخه من جديد من جهازك المربوط'),900);return}
+  setTimeout(()=>{if(Sync.linked()){toast('✓ هذا الجهاز مربوط بالمزامنة بالفعل');return}DL_PENDING=o;try{Sync.prime(true)}catch(e){}
+    S.tab='settings';S.pt_settings='data';render();setTimeout(()=>{const x=document.getElementById('syncBox');if(x)x.scrollIntoView({block:'start'})},80)},700)}
+dlFromHash();addEventListener('hashchange',dlFromHash);
+
+/* ===== الأجهزة المرتبطة: من يعمل الآن ومن توقف =====
+ * S.settings.devices = [{id, name, kind, first, seen, ver, revoked?}] (SUB_ARR: كل جهاز يحدّث عنصره فقط).
+ * seen = آخر مرة فُتح فيها التطبيق على ذلك الجهاز وهو مربوط (يُحدَّث عند الفتح وكل 15 دقيقة وهو ظاهر).
+ * التطبيق لا يعمل وهو مغلق تمامًا، فـ«متوقف» تعني: لم يُفتح التطبيق عليه منذ مدة (أو بلا إنترنت).
+ * «⛔ إيقاف» جهاز آخر: يضع revoked، فيُلغى ربطه هو بنفسه أول ما يُفتح ويتزامن. */
+const DEV_KEY='masareef:devId';
+function devId(){let v='';try{v=localStorage.getItem(DEV_KEY)||''}catch(e){}if(!v){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);try{localStorage.setItem(DEV_KEY,v)}catch(e){}}return v}
+function devGuess(){const u=navigator.userAgent||'',pl=navigator.platform||'';const touch=(navigator.maxTouchPoints||0)>1;
+  const kind=/iPhone/.test(u)?'iphone':/iPad/.test(u)||(/Mac/.test(pl)&&touch)?'ipad':/Android/.test(u)?'android':/Windows/.test(u)?'windows':/Mac/.test(u)?'mac':'other';
+  const br=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'';
+  const app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?'التطبيق':br;
+  const N={iphone:'آيفون',ipad:'آيباد',android:'أندرويد',windows:'كمبيوتر ويندوز',mac:'ماك بوك',other:'جهاز'};return {kind,name:N[kind]+(app?' · '+app:'')}}
+const DEV_IC={iphone:'📱',ipad:'📱',android:'📱',windows:'🖥️',mac:'💻',other:'🔌'};
+function devList(){return (S.settings.devices||[]).filter(d=>d&&d.id)}
+function devMe(){return devList().find(d=>d.id===devId())||null}
+/* تحديث سجل هذا الجهاز (بلا إزعاج: مرة كل 15 دقيقة) */
+async function devTouch(force){if(!Sync.linked())return;const id=devId();const L=devList();let d=L.find(x=>x.id===id);const now=Date.now();
+  if(d&&d.revoked&&!force){Sync.unlink();toast('⛔ أُوقف ربط هذا الجهاز من جهازك الآخر. اربطه من جديد إن أردت');return}
+  if(d&&!force&&now-(+d.seen||0)<15*60000&&d.ver===APP_VERSION)return;const g=devGuess();
+  if(!d){d={id,name:g.name,kind:g.kind,first:now};L.push(d)}d.seen=now;d.ver=APP_VERSION;d.kind=d.kind||g.kind;if(force)delete d.revoked;
+  S.settings.devices=L.slice(-20);await putSettings()}
+function devState(d){if(d.revoked)return ['off','⛔ أُوقف ربطه'];const m=(Date.now()-(+d.seen||0))/60000;const me=d.id===devId();
+  if(me||m<20)return ['on',me?'🟢 هذا الجهاز · يعمل الآن':'🟢 يعمل الآن'];if(m<60*24)return ['mid','🟡 آخر ظهور قبل '+devAgo(m)];if(m<60*24*7)return ['mid','🟡 آخر ظهور قبل '+devAgo(m)];return ['off','⚪ متوقف منذ '+devAgo(m)+' (لم يُفتح عليه التطبيق، أو بلا إنترنت)']}
+function devAgo(m){if(m<60)return countWord(Math.max(1,Math.round(m)),'دقيقة','دقيقتين','دقائق','دقيقة');const h=m/60;if(h<24)return countWord(Math.round(h),'ساعة','ساعتين','ساعات','ساعة');return countWord(Math.round(h/24),'يوم','يومين','أيام','يومًا')}
+function devHtml(){const L=devList().slice().sort((a,b)=>(b.id===devId())-(a.id===devId())||(+b.seen||0)-(+a.seen||0));if(!L.length)return '';const act=L.filter(d=>!d.revoked&&devState(d)[0]==='on').length;
+  return `<div class="dv-box"><b>🔗 الأجهزة المرتبطة (${L.filter(d=>!d.revoked).length}) · يعمل الآن ${act}</b>${L.map(d=>{const [k,t]=devState(d);const me=d.id===devId();
+    return `<div class="dv-r dv-${k}"><span class="dv-ic">${DEV_IC[d.kind]||'🔌'}</span><div class="dv-n"><b>${esc(d.name||'جهاز')}</b><small>${t}</small><small>رُبط ${esc(fmtD(isoD(new Date(+d.first||+d.seen||Date.now()))))}${d.ver?' · الإصدار '+esc(d.ver):''}${d.ver&&d.ver!==APP_VERSION&&!d.revoked?' (أقدم: يتحدّث عند فتحه)':''}</small></div>
+     <div class="dv-a">${me?`<button class="linkbtn" data-dv="ren|${esc(d.id)}">تسمية</button>`:d.revoked?`<button class="linkbtn" data-dv="del|${esc(d.id)}">حذف من القائمة</button>`:`<button class="linkbtn" data-dv="ren|${esc(d.id)}">تسمية</button><button class="linkbtn dv-stop" data-dv="stop|${esc(d.id)}">⛔ إيقاف</button>`}</div></div>`}).join('')}
+   <small class="note">«يعمل الآن» = التطبيق مفتوح عليه خلال آخر 20 دقيقة. التطبيق لا يعمل وهو مغلق تمامًا، فـ«متوقف» تعني أنه لم يُفتح منذ مدة أو بلا إنترنت.</small></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dv]');if(!b||!b.isConnected)return;e.stopPropagation();const [a,id]=b.dataset.dv.split('|');const L=devList();const d=L.find(x=>x.id===id);if(!d)return;
+  if(a==='ren'){const n=prompt('اسم الجهاز (مثل: آيفون ماجد، لابتوب العمل):',d.name||'');if(n==null)return;d.name=String(n).trim().slice(0,30)||d.name;S.settings.devices=L;await putSettings();render();if(document.getElementById('dlUrl'))openDevLink();return}
+  if(a==='stop'){if(!confirm('إيقاف ربط «'+(d.name||'الجهاز')+'»؟ سيتوقف عن المزامنة أول ما يُفتح عليه التطبيق. بياناته على هذا الجهاز وعلى Google Drive لا تُحذف.'))return;d.revoked=Date.now();S.settings.devices=L;await putSettings();render();if(document.getElementById('dlUrl'))openDevLink();toast('⛔ سيُلغى ربطه عند فتحه القادم');return}
+  if(a==='del'){S.settings.devices=L.filter(x=>x.id!==id);await putSettings();render();if(document.getElementById('dlUrl'))openDevLink();return}},true);
+setTimeout(()=>{devTouch().catch(()=>{})},5000);setInterval(()=>{if(document.visibilityState==='visible')devTouch().catch(()=>{})},5*60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>devTouch().catch(()=>{}),3000)});
 /* ---------- 23. المظهر والثيمات ---------- */
 const SKINS={night:['ليل مسقط (الجديد)','#0B1621','#2559E8','#0E8A5F'],calm:['هادئ مريح','#2F5D57','#3F7A70','#6A9A8B'],mist:['سماوي ناعم','#2C5878','#3D7AA0','#6FA3C0'],stone:['حجري دافئ','#4A4238','#6B5E4E','#9A8A72'],lavender:['لافندر','#4B4278','#6E5BB0','#9A8BD0'],royal:['أزرق ملكي','#163C74','#2461AE','#178486'],emerald:['زمردي','#0B4D3C','#12805F','#1A9A8A'],burgundy:['عنابي','#5A1428','#8E2A44','#B5523A'],
  gold:['ذهبي ليلي','#2B2416','#5A4416','#9A6B12'],violet:['بنفسجي','#2E1F66','#5B3FB0','#3F6FD0'],sand:['رملي','#5B3A1E','#8A5A2B','#B98545']};
@@ -6298,8 +6373,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.148.0';
+const APP_VERSION='2.149.0';
 const CHANGELOG=[
+ {v:'2.149.0',date:'2026-11-30',items:['📲 «ربط جهاز جديد»: من جهازك المربوط أرسل رابطًا أو رمزًا لجهاز ويندوز أو آيباد، فتُعبّأ المزامنة وحدها وتختار حسابك فقط — بلا كلمة سر داخل الرابط','🔗 الأجهزة المرتبطة: عددها، ومن يعمل الآن 🟢 ومن متوقف ⚪ منذ متى، وإصدار كل جهاز، مع تسمية الجهاز و«⛔ إيقاف» جهاز مفقود عن بُعد','🖥️ واجهة الكمبيوتر (ماك بوك وويندوز): شريط أقسام جانبي، لوحة رئيسية بعمودين، المعاملات بشكل جدول، النوافذ في وسط الشاشة، الحقول بشكل نموذج منسق، والأزرار بحجم معقول بدل ملء الشاشة. الهاتف كما هو','⌨️ اختصارات على الكمبيوتر: N عملية جديدة، / البحث، Esc إغلاق، 1-4 الأقسام','🔗 بطاقة العملية: «🔎 كل البنود والفواتير السابقة» لربط رسالة أو عملية كشف بأي بند (حتى المدفوع أو غير النشط) أو بقسط دين، وتظهر أيضًا في شاشة «بند جديد»، و«تغيير البند أو فك الربط» للعملية المربوطة']},
  {v:'2.148.0',date:'2026-11-29',items:['🔁 تعاملاتك السابقة: عند فتح أي رسالة في سجل الرسائل (حتى المعلّقة قبل تسجيلها) أو بطاقة أي عملية، تظهر أسفلها خانة «اشتريت من / حوّلت إلى / دفعت … قبل هذه N مرات»: آخر مرة ومنذ كم يوم وبكم، مجموع آخر 12 شهرًا، المبلغ المعتاد وكل كم يوم تقريبًا، وآخر 5 تعاملات بمصدرها، و«عرض الكل» مجمّعة بالشهر','المطابقة بالأدق: نفس رقم الهاتف للتحويلات، ثم نفس الشخص، ثم نفس بند الالتزام للفواتير، ثم نفس المحل (بنفس دمج «أماكن الصرف»). التحويل بلا اسم أو السحب النقدي لا يُعرض حتى لا تختلط جهات مختلفة؛ وأول تعامل يظهر «🆕 أول مرة»','عند فتح عملية قديمة: يعدّ ما قبلها فقط، ويذكر ما بعدها في سطر. وإشعار الفاتورة المربوط ببند يعرض «دفعتها N مرات · آخرها … بمبلغ …» مع رابط السجل']},
  {v:'2.147.0',date:'2026-11-29',items:['📊 رسم سنوي لكل بند في «كل دفعات البند»: عمود لكل شهر من آخر 12 شهرًا، أشهر الصيف (مايو–سبتمبر) بلون مختلف، خط المتوسط، أعلى شهر بقيمته، ومقارنة «الصيف أعلى بـ…%» لتخطيط ميزانية الصيف','🖨️ كشف دفعات لكل بند: طباعة أو PDF أو حفظ كملف بنفس تصميم تقارير التطبيق — التاريخ، عن أي شهر، المصدر (رسالة/كشف/يدوي)، البيان، المبلغ، المجموع، أعلى شهر، ورقم حسابك لدى الجهة','⏰ موعد الدفع من رسالة الفاتورة نفسها (مثل أوريدو «on 10/12/26»): يصير هو موعد البند في ذلك الشهر للتذكير قبل الموعد والتأخر والترتيب، بدل اليوم الثابت؛ وبعد «تجاهل» الرسالة يرجع اليوم المعتاد','📎 إيصال لكل دفعة من سجل البند أو تفاصيل الرسالة: «أرفق» يحفظه مشفّرًا في خزنة المستندات مربوطًا بالدفعة، و«الإيصال» يعرضه']},
  {v:'2.146.2',date:'2026-11-29',items:['🔗 محرّك ربط واحد: الربط التلقائي من رسائل البنك والربط من كل المصادر (يدوي، كشف، رسالة) صارا يعملان معًا بنفس الترتيب ونفس القواعد، بإشعار واحد و«تراجع» واحد يلغي الاثنين، بدل إشعارين منفصلين','الربط التلقائي يحسب الدفعة للشهر الصحيح (فاتورة الشهر السابق تُسجَّل عنه) ويصحّح الفئة «أخرى» إلى فئة البند، بنفس قاعدة الربط اليدوي','بطاقة العملية: زر «＋ بند التزام جديد» يفتح إنشاء البند فقط، بلا قائمة ربط ثانية مكرّرة (قائمة الربط تبقى في البطاقة نفسها)']},
@@ -7676,11 +7752,11 @@ function blGuess(text){const s=String(text||'');const p=billProvOf(s);const bi=B
 /* البنود مرتبة بالأقرب: نفس الاسم المعروف، اسم الشركة، النوع، ونفس المبلغ المتبقي */
 function blCands(t){const g=blGuess((t.note||'')+' '+(t.merchant||''));const m=t.forM||mOf(t.date||today());let k='';try{k=ckey(t.note)}catch(e){}
   let I=[];try{I=monthItems(m)}catch(e){}
-  const R=recs().filter(r=>{try{return recActive(r,m)}catch(e){return true}}).map(r=>{let sc=0;const nm=r.name||'';
+  const R=recs().filter(r=>r&&!r.del).map(r=>{let sc=0;const nm=r.name||'';let act=true;try{act=recActive(r,m)}catch(e){}if(!act)sc-=20;
     if(g.kind!=='custom'&&r.kind===g.kind)sc+=3;const P=BILL_PROV.find(p=>p.k===g.kind);if(P&&P.nm.test(nm))sc+=2;
     if(g.brand>=0&&BILL_BRANDS[g.brand].test(nm))sc+=4;if(k&&list().some(x=>x.rec===r.id&&x.id!==t.id&&(()=>{try{return ckey(x.note)===k}catch(e){return false}})()))sc+=6;
     const it=I.find(i=>i.kind==='rec'&&i.id===r.id);if(it){const rem=r3(it.amount-(it.paidAmt||0));if(Math.abs(rem-(+t.amount||0))<0.0015)sc+=3;if(it.isPaid&&t.rec!==r.id)sc-=2}
-    return {r,sc,it}}).sort((a,b)=>b.sc-a.sc||String(a.r.name).localeCompare(String(b.r.name),'ar'));return {g,m,R}}
+    return {r,sc,it,act}}).sort((a,b)=>b.sc-a.sc||String(a.r.name).localeCompare(String(b.r.name),'ar'));return {g,m,R}}
 /* البحث عن عملية الرسالة: نفس المعرّف من الصندوق، وإلا نفس النص */
 function blTxOf(e){if(!e)return null;const t=S.tx['bx'+e.k];if(t)return t;if(!e.text)return null;let h='';try{h=hashStr(String(e.text))}catch(er){}return h?list().find(x=>x.src===h)||null:null}
 function blRecNew(o){const C=curM();const day=Math.min(31,Math.max(1,parseInt(o.day)||1));const kind=REC_KINDS[o.kind]?o.kind:'custom';
@@ -7787,13 +7863,16 @@ function blFormHtml(){return `<div class="bl-new"><b>＋ بند التزام ج�
 function blFormGrab(){const n=document.getElementById('blName'),a=document.getElementById('blAmt'),d=document.getElementById('blDay');if(n)BL.name=n.value;if(a)BL.amt=a.value;if(d)BL.day=d.value}
 /* لوحة الربط لعملية دفع (مصروف) — في تفاصيل الرسالة وبطاقة العملية */
 /* opt.noList: من بطاقة العملية — قائمة الربط موجودة في البطاقة نفسها، فهنا إنشاء البند فقط (بلا قائمة ثانية مكرّرة) */
-function blPanelHtml(t,opt){if(!t||t.type!=='exp'||t.own||t.debt||t.kid)return '';const noList=!!(opt&&opt.noList);
+function blPanelHtml(t,opt){if(!t||t.type!=='exp'||t.own||t.kid)return '';const noList=!!(opt&&opt.noList);
+  if(t.debt){const d=debts().find(x=>x.id===t.debt);return `<div class="panel bl-box"><div class="bl-on"><span>🏦</span><div><b>🔗 قسط «${esc(d?d.name:'دين محذوف')}»</b><small>حُسبت من رصيد الدين. لتعديلها افتح الدين من «الدفع ← الديون».</small></div></div></div>`}
   if(t.rec&&blLinked(t)){const r=recs().find(x=>x.id===t.rec);const m=t.forM||mOf(t.date);return `<div class="panel bl-box"><div class="bl-on"><span>${blIc(r&&r.kind)}</span><div><b>🔗 دفعة «${esc(r?r.name:'بند محذوف')}»</b><small>عن ${esc(monthName(m))}${r&&!BL_BILLY.has(r.kind)?'':' · رسائلها القادمة من نفس الجهة تُربط تلقائيًا'}</small></div><button class="chip" data-bl="unlink|${esc(t.id)}">فك الربط</button></div>${r?'<div class="bl-rc">'+blRcptBtn(t,r)+'</div>':''}${r?(()=>{const n=list().filter(x=>x.rec===r.id).length;const P=BL.past&&BL.past.rid===r.id?BL.past.n:0;const M=blPast(r);const mb=M.sure.length+M.maybe.length;
    return `<button class="btn ghost block" data-bl="hist|${esc(r.id)}">📜 كل دفعات البند (${n})${P?' · رُبطت '+P+' سابقة الآن':''}${mb?' · '+mb+' قد تكون منه':''} ‹</button>`})():''}</div>`}
-  const C=blCands(t);const top=C.R.filter(x=>x.sc>0).slice(0,6);const rest=C.R.filter(x=>!top.includes(x)).slice(0,6);const ctx='tx:'+t.id;
-  if(noList)return `<div class="panel bl-box">${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}<small class="note">للربط ببند موجود: ارجع للبطاقة واختره من «اربطها بفاتورة أو قسط».</small></div>`;
+  const C=blCands(t);const top=C.R.filter(x=>x.sc>0).slice(0,6);const rest=C.R.filter(x=>!top.includes(x));const ctx='tx:'+t.id;
+  const DB=(()=>{try{return debts().filter(d=>d&&!d.del&&(+d.balance>0))}catch(e){return []}})();
+  if(noList)return `<div class="panel bl-box">${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}${C.R.length||DB.length?`<button class="chip pay" data-bl="all|${esc(t.id)}">🔎 أو اربطها ببند موجود (${C.R.length+DB.length})</button>`:''}</div>`;
   return `<div class="panel bl-box"><b>🧾 هل هذه دفعة فاتورة أو التزام؟</b><small class="note">اربطها ببندها، فتُحسب دفعته ولا تتكرر كمصروف، وتُربط دفعاته القادمة وحدها.</small>
-   <div class="tc-links">${top.concat(rest).map((x,k)=>`<button class="tc-link" data-bl="link|${esc(t.id)}|${esc(x.r.id)}"><span>${blIc(x.r.kind)}</span><span class="tc-ln"><b>${esc(x.r.name)}</b><small>${(()=>{const mm=blMonthFor(t,x.r);return mm!==mOf(t.date||today())?'تُحسب عن '+esc(monthName(mm))+' · ':''})()}${x.it?(x.it.isPaid?'مدفوع هذا الشهر':'متبقٍ '+money(r3(x.it.amount-(x.it.paidAmt||0)))):'—'}</small></span>${k===0&&x.sc>=5?'<em class="tc-same">الأقرب ✓</em>':''}</button>`).join('')||'<p class="note" style="margin:0">لا بنود التزامات بعد.</p>'}</div>
+   <div class="tc-links">${top.concat(rest).map((x,k)=>`<button class="tc-link" data-bl="link|${esc(t.id)}|${esc(x.r.id)}"><span>${blIc(x.r.kind)}</span><span class="tc-ln"><b>${esc(x.r.name)}</b><small>${(()=>{const mm=blMonthFor(t,x.r);return mm!==mOf(t.date||today())?'تُحسب عن '+esc(monthName(mm))+' · ':''})()}${x.it?(x.it.isPaid?'مدفوع هذا الشهر':'متبقٍ '+money(r3(x.it.amount-(x.it.paidAmt||0)))):x.act===false?'غير نشط هذا الشهر':'—'}</small></span>${k===0&&x.sc>=5?'<em class="tc-same">الأقرب ✓</em>':''}</button>`).join('')||'<p class="note" style="margin:0">لا بنود التزامات بعد.</p>'}</div>
+   ${DB.length?`<b style="margin-top:8px">🏦 أو قسط دين / تمويل</b><div class="tc-links">${DB.map(d=>`<button class="tc-link" data-bl="dlink|${esc(t.id)}|${esc(d.id)}"><span>🏦</span><span class="tc-ln"><b>قسط ${esc(d.name||'')}</b><small>المتبقي ${money(+d.balance)}${d.monthly?' · القسط '+money(+d.monthly):''}</small></span></button>`).join('')}</div>`:''}
    ${BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="new|${esc(t.id)}">＋ بند جديد «${esc(C.g.name)}»</button>`}</div>`}
 /* لإشعار فاتورة لم يُعرف بنده: نفس النموذج */
 function blNoteNewHtml(n){const ctx='bn:'+n.id;return BL.ctx===ctx?blFormHtml():`<button class="chip" data-bl="nnew|${esc(n.id)}">＋ بند جديد «${esc(blGuess(n.txt).name)}»</button>`}
@@ -7807,7 +7886,7 @@ function blDataHtml(){const R=recs().slice().sort((a,b)=>(BL_BILLY.has(b.kind)-B
 /* إعادة رسم المكان المفتوح: نافذة فيها data-blback (تفاصيل الرسالة، نافذة الربط) → BL.back؛ «فواتير الرسائل» → نفسها؛ وإلا الصفحة */
 function blRedraw(){const L=document.getElementById('layer');if(L&&L.querySelector('[data-blback]')&&BL.back){try{BL.back()}catch(e){render()}setTimeout(()=>{const f=document.querySelector('#layer .bl-new');if(f)f.scrollIntoView({block:'center'})},30);return}if(L&&L.querySelector('#bnSheet')){openBillNotes();return}render()}
 /* نافذة صغيرة للربط من أي عملية (بطاقة العملية، السجل) */
-function blOpenTx(t,back,mode){const L=document.getElementById('layer');t=S.tx[t.id]||t;BL.back=()=>blOpenTx(S.tx[t.id]||t,back,mode);
+function blOpenTx(t,back,mode){const L=document.getElementById('layer');t=S.tx[t.id]||t;BL.back=()=>blOpenTx(S.tx[t.id]||t,back,mode);BL.backTo=back||null;
   L.innerHTML=`${sheetTop(mode==='new'?'بند التزام جديد':'ربط الدفعة ببند')}<h2 style="margin-top:0" data-nofold data-blback="1">${mode==='new'&&!blLinked(t)?'＋ بند التزام جديد لهذه الدفعة':'🔗 ربط الدفعة ببند'}</h2>
    <div class="sck"><div><span>المبلغ</span><b class="num">${money(t.amount)}</b></div><div><span>التاريخ</span><b>${esc(fmtD(t.date))}</b></div></div><p class="note" dir="auto">${esc(t.note||'')}</p>
    ${blPanelHtml(t,{noList:mode==='new'})}<div class="actions"><button class="btn ghost block" data-blclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
@@ -7838,6 +7917,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bl]'
   if(a==='plinkall'){const r=recs().find(z=>z.id===id);if(!r)return;const P=blPast(r);const T=P.sure.concat(P.maybe).map(t=>blLinkObj(t,r,mOf(t.date),'past'));await putTxMany(T);try{memoClear()}catch(e){}blRedraw();toast('🔗 رُبطت '+countWord(T.length,'دفعة','دفعتان','دفعات','دفعة'));return}
   if(a==='pno'){const r=recs().find(z=>z.id===id);if(!r)return;blNoSet(r.id,x);await putSettings();blRedraw();return}
   if(a==='pastundo'){const P=BL.past;if(!P||P.rid!==id)return;const T=P.ids.map(i=>S.tx[i]).filter(t=>t&&t.rec===id&&t.linkVia==='past').map(t=>{const o=Object.assign({},t,{cat:(P.cats||{})[t.id]||t.cat});delete o.rec;delete o.linkVia;delete o.forM;return o});T.forEach(t=>blNoSet(id,t.id));await putSettings();await putTxMany(T);try{memoClear()}catch(e){}BL.past=null;blRedraw();toast('أُلغي ربط الدفعات السابقة');return}
+  if(a==='all'){const t=S.tx[id];if(!t)return;BL.ctx='';blOpenTx(t,BL.backTo);return}
+  if(a==='dlink'){const t=S.tx[id],d=debts().find(z=>z.id===x);if(!t||!d||t.debt||t.rec)return;if(!confirm('ربط '+money(t.amount)+' كقسط «'+(d.name||'')+'»؟ سيُخصم من رصيد الدين.'))return;
+    const T=await tcApplyLink(Object.assign({},t),{i:{kind:'debt',id:d.id},m:mOf(t.date)});await putTx(T);try{memoClear()}catch(e){}blRedraw();toast('🔗 رُبطت بقسط «'+(d.name||'')+'»');return}
   if(a==='unlink'){const t=S.tx[id];if(!t)return;await blUnlink(t);blRedraw();toast('فُك الربط');return}
   if(a==='unmap'){const MP=billMapGet();delete MP[id];await putSettings();try{openXData()}catch(er){render()}toast('فُك ربط رسائل هذا الحساب');return}},true);
 /* ===================== 2.148: 🔁 تعاملاتك السابقة مع نفس الجهة =====================
@@ -8608,7 +8690,7 @@ function sDir(){const T=t=>()=>sGoTab(t);return [
  ['🎯 الميزانية والادخار',[['🗓️','تجهيز شهر قادم','خطه الشهر القادم استراتيجيه دراسه جدوى اولويات تجهيز ميزانيه مستقبل',()=>openFuturePlan()],['🍩','الميزانية الشهرية','ميزانيه شهريه خطتي',T('mbud')],['🎯','ميزانية تلقائية لكل بند','ميزانية بند سقف حد متوسط اقتراح وقود بقالة مطاعم',()=>openAutoBudget()],['🗓️','الميزانية الأسبوعية','ميزانيه اسبوعيه سقف',()=>openWkSet()],['💰','الادخار الذكي','ادخار ذكي اهداف',T('smartsav')],['🔒','الادخار المحمي','ادخار محمي',()=>openSvlSet()],['📆','المصاريف الموسمية','رمضان العيد مدارس موسمي',()=>openSeasonal()],['👧','حسابات الأبناء','ابناء ميرة ملهم حصالة تحدي',()=>openKids()],['👧','صفحة الابن','صفحة الطفل وضع الطفل ابن ابنة يرى رصيده هدف',()=>openKidModeSetup()],['🪙','الذهب','ذهب سعر زكاة',()=>openGold()],['✈️','وضع السفر','سفر رحلة عملة',()=>openTravel()]]],
  ['📊 التقارير والتحليل',[['📊','التقارير الشهرية والسنوية','تقرير احصائيات',T('reports')],['📅','تقويم المصروف','تقويم ايام اسابيع مقارنه توقع',()=>openSpendCal('month',curM())],['📈','التوقعات ومقارنة الأشهر','توقع مقارنه الاشهر',()=>openMonthFc()],['📬','التقارير الدورية','تقرير يومي اسبوعي شهري سنوي',()=>openPeriodRep('week')],['🗓️','مراجعة الأسبوع','مراجعه اسبوعيه',()=>openWkReview()],['📋','مراجعة الشهر','مراجعه نهايه الشهر اقفال',()=>openReview()],['🧠','عاداتي في الصرف','بلا صرف سبب الشراء انتظر',()=>openHabits('ns')],['📍','الجهات والمحلات','محلات محطه مطعم',()=>openMerch()],['🖨️','طباعة تقرير','طباعه pdf',()=>openPrintSheet()],['📧','إرسال التقارير بالإيميل','ايميل gmail',()=>openEmailRep()]]],
  ['🏦 البنك والرسائل',[['🩺','فحص صندوق رسائل البنك','فحص مشكلة الرسائل لا تخصم لا تسجل الاختصار تشخيص',()=>openBoxDiag()],['🗣️','رصيدي عبر Siri','سيري siri رصيدي اختصار shortcut صوت كم رصيدي',()=>openSiriBal()],['🧾','كشف الحساب من رسائل البنك','كشف حساب يومي شهري سنوي رسائل',()=>openBoxStmt()],['📩','سجل الرسائل المقروءة','سجل رسائل البنك مقروءه متابعه ارصده',()=>openBoxFeed()],['📮','رسائل البنك التلقائية: الإعداد والدليل','صندوق اختصار تلقائي اتمتة دليل شرح خطوات تعليمات ربط الاختصارات تسجيل رسائل البنك تلقائيا',()=>openSmsBox()],['💬','قراءة رسالة بنك (لصق)','رسالة sms لصق',()=>openImport()],['⚡','تسجيل الرسائل تلقائيًا','اتمتة اختصارات',()=>openShortcutGuide()],['🏦','استيراد كشف البنك PDF','كشف pdf excel استيراد مسقط الوطني',()=>openStmt()],['📊','تحليل كشوفات البنوك','تحليل كشف بنك',()=>openBankAnalysis()],['🧾','عمليات الكشوفات المستوردة','عمليات الكشف مستورده',()=>openStmtTx()]]],
- ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة',()=>openBillNotes()],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
+ ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة',()=>openBillNotes()],['📲','ربط جهاز جديد','ربط جهاز جديد مزامنة ويندوز ايباد رمز رابط google drive درايف',()=>{if(Sync.linked())openDevLink();else{S.tab='settings';S.pt_settings='data';render()}}],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
  ['🚗 الممتلكات',[['🚗','السيارات','سياره تامين ملكيه',T('cars')],['🔧','خطة صيانة السيارات','صيانه زيت فحص',()=>openMplan({})],['🧭','المستشار المالي','مستشار نصائح',T('advisor')],['💼','مشروعي (الزمرة الملكية)','مشروع الزمرة',()=>openBiz()]]],
  ['⚙️ التطبيق والبيانات',[['📖','كتالوج التطبيق','كتالوج دليل المهام شرح مبتدئ كل المميزات ماذا استطيع',()=>openCatalog(0)],['🗂️','البنود والالتزامات والربط','بند جديد بنود خاصة فئة جديدة ارقام هاتف تحويل محفوظة التزام فاتورة ربط دفعة كهرباء مياه انترنت ايجار مدرسة',()=>openXData()],['🧱','ترتيب الرئيسية','ترتيب الرئيسية تصغير تكبير خانات اخفاء الصفحة الرئيسية',()=>openHomeLayout()],['🛡️','حماية بياناتي وسلامتها','نسخة احتياطية backup مزامنة درايف فحص سلامة تكرار حماية البيانات',()=>openDataCare()],['🔐','قفل التطبيق وبصمة الوجه','قفل رمز سري بصمة الوجه face id حماية كلمة السر',()=>openLockMgr()],['⚙️','الضبط','اعدادات مزامنه قفل',T('settings')],['🗄️','إدارة البيانات','ديون حسابات اشخاص استيراد تصدير',T('budget')],['🎨','المظهر واللون','مظهر لون ليلي تصميم',()=>openLook()],['🖼️','صورة الرئيسية','صوره خلفيه',()=>openHeroPick()],['🏷️','التصنيف السريع','تصنيف فئه',()=>openCatQuick()],['🔍','فحص التكرار الشامل','تكرار مكرر',()=>openDupAll()],['🔍','فحص تكرار الكشوفات','تكرار كشف',()=>openDupScan()],['🧹','مسح وإعادة إدخال فترة','مسح حذف',()=>openPurge()],['🆕','ما الجديد','تحديثات اصدار',()=>openChangelog()],['📖','الشروحات التعليمية','شرح تعليم جولة',()=>tourWelcome(true)]]]]}
 function leanOn(){return !S.settings||S.settings.homeLean!==false}
@@ -8725,6 +8807,7 @@ const CAT_INFO={
  'قفل التطبيق وبصمة الوجه':['يحمي التطبيق برمز سري وبصمة الوجه عند فتحه.','فعّله برمز من 4 إلى 8 أرقام، واختر متى يُقفل.'],
  'الضبط':['كل إعدادات التطبيق: المزامنة والقفل والإشعارات.','غيّر الإعداد الذي تحتاجه فقط.'],
  'فواتير الرسائل':['رسائل الكهرباء والمياه والهاتف والإنترنت تُقرأ من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات، فتعرف فورًا هل هي مطابقة أم أعلى أم أقل.','إذا اختلف المبلغ اضغط «اعتمد» ليصير مبلغ هذا الشهر، أو «اعتمد تلقائيًا دائمًا». ومن الصفحة نفسها تجرّب أي رسالة بلصقها.'],
+ 'ربط جهاز جديد':['اربط كمبيوتر ويندوز أو آيباد بنفس بياناتك بسهولة، وشاهد كل أجهزتك: من يعمل الآن ومن توقف، مع إمكانية إيقاف جهاز مفقود.','من جهازك المربوط: الضبط ← المزامنة ← «📲 ربط جهاز جديد» ← شارك الرابط. افتحه على الجهاز الجديد، اضغط «ربط Google Drive» واختر نفس حسابك.'],
  'إقراض الناس':['المبالغ التي أقرضتها للناس: لمن، كم بقي، ومتى موعد السداد. لا تُحسب مصروفًا، لكنها تُخصم من رصيدك حتى تعود.','عند إضافة مصروف اختر «🤝 إقراض شخص» ثم الشخص والمدة. وعندما يعيد لك المبلغ اضغط «↩️ استلمت مبلغًا» أو اختره من بطاقة الإيداع.'],
  'إدارة البيانات':['الديون والحسابات والأشخاص، والاستيراد والتصدير.','اختر القسم الذي تريد تعديله.'],
  'المظهر واللون':['ألوان التطبيق والوضع الليلي وحجم الخط.','اختر اللون الذي يريح عينك.'],
@@ -10213,6 +10296,15 @@ function openMonthPicker(){const L=document.getElementById('layer');let y=+S.mon
   L.onclick=e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';return}
     if(x.dataset.mpy){y+=+x.dataset.mpy;draw();return}if(x.dataset.mpyy){y=+x.dataset.mpyy;draw();return}
     if(x.dataset.mpm){S.month=x.dataset.mpm;L.innerHTML='';render();toast(monthName(S.month));return}}}
+/* 2.149: اختصارات لوحة المفاتيح على الكمبيوتر (لا تعمل أثناء الكتابة في خانة):
+ *  N أو + : إضافة عملية · / : البحث · Esc : إغلاق النافذة · 1-4 : الأقسام (الرئيسية، الدفع، خطتي، المزيد) */
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;const L=document.getElementById('layer');const open=L&&L.children.length;
+  if(e.key==='Escape'&&open){if(document.querySelector('.hdrmenu.open'))return;const c=L.querySelector('.sheet [data-close],.sheet [data-blclose],.scrim');if(c){e.preventDefault();c.click()}return}
+  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(open)return;const k=e.key.toLowerCase();
+  if(k==='n'||k==='+'||k==='ي'){const f=document.querySelector('.fab');if(f){e.preventDefault();f.click()}return}
+  if(k==='/'){const s=document.getElementById('srchBtn');if(s){e.preventDefault();s.click()}return}
+  const tab={'1':'home','2':'monthly','3':'mbud','4':'more'}[e.key];if(tab){const b=document.querySelector('nav.tabs [data-tab="'+tab+'"]');if(b){e.preventDefault();b.click()}}});
 /* ===== نافذة «الأشهر السابقة»: الأشهر قبل التسجيل الفعلي مدفوعة بمبلغ القسط، وتحديد الأشهر المتأخرة ===== */
 function openPreMonths(kind,id){const L=document.getElementById('layer');const ref=kind==='debt'?debts().find(d=>d.id===id):recs().find(r=>r.id===id);if(!ref)return;
   const nm=kind==='debt'?'قسط '+ref.name:ref.name;let late=Object.assign({},ref.preLate||{});
@@ -12992,7 +13084,8 @@ document.addEventListener('click',async e=>{
   if(b.id==='syncEncOff'){if(!confirm('إيقاف التشفير؟ سيُرفع ملف المزامنة غير مشفّر من الآن.'))return;b.disabled=true;const ok=await Sync.encOff();render();toast(ok?'أُوقف تشفير ملف المزامنة':'تعذّر الإيقاف الآن، حاول مرة أخرى');return}
   if(b.id==='syncPassGo'){const v=document.getElementById('syncPass').value;if(!v){toast('اكتب كلمة السر');return}b.disabled=true;b.textContent='جارٍ الفتح…';const ok=await Sync.setPass(v,false);render();toast(ok?'فُتحت المزامنة المشفّرة':'كلمة السر غير صحيحة، أو تعذّر الاتصال');return}
   if(b.id==='syncUnlink'){Sync.unlink();toast('أُلغي الربط على هذا الجهاز، وبياناتك باقية فيه');return}
-  if(b.id==='syncLink'){const v=(document.getElementById('syncCid').value||'').trim();const er=document.getElementById('syncErr');if(!/\.apps\.googleusercontent\.com$/.test(v)){er.hidden=false;er.textContent='الرمز غير صحيح. يجب أن ينتهي بـ .apps.googleusercontent.com';return}await Sync.link(v);render();return}
+  if(b.dataset&&b.dataset.devlink){openDevLink();return}
+  if(b.id==='syncLink'){let v=(document.getElementById('syncCid').value||'').trim();{const dl=dlDecode(v);if(dl){v=dl.c;DL_PENDING=dl}}const er=document.getElementById('syncErr');if(!/\.apps\.googleusercontent\.com$/.test(v)){er.hidden=false;er.textContent='الرمز غير صحيح. يجب أن ينتهي بـ .apps.googleusercontent.com';return}await Sync.link(v);DL_PENDING=null;try{await devTouch(true)}catch(e){}render();return}
   if(b.dataset.quick!==undefined){quickAdd(b.dataset.quick);return}
   if(b.dataset.rmode){S.rmode=b.dataset.rmode;render();return}
   if(b.dataset.yshift){S.month=shiftMonth(S.month,12*(+b.dataset.yshift));render();return}
@@ -13109,7 +13202,7 @@ document.addEventListener('click',async e=>{
     const csv='\ufeff'+rows.map((r,ri)=>r.map((c,ci)=>{let v=String(c);if(ri&&ci!==3&&ci!==0&&/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');
     saveFile('idarat-shuooni-'+(yr?S.month.slice(0,4):S.month)+'.csv',csv,'text/csv');return}
 });
-let debtT;document.addEventListener('input',e=>{if(e.target.id==='syncCid'&&/\.apps\.googleusercontent\.com$/.test(e.target.value.trim()))Sync.prime(true);if(e.target.id==='q'){S.q=e.target.value;render()}
+let debtT;document.addEventListener('input',e=>{if(e.target.id==='syncCid'){const dl=dlDecode(e.target.value);if(dl){e.target.value=dl.c;DL_PENDING=dl;toast('✓ رمز الربط صحيح. اضغط «ربط Google Drive»')}if(/\.apps\.googleusercontent\.com$/.test(e.target.value.trim()))Sync.prime(true)}if(e.target.id==='q'){S.q=e.target.value;render()}
   if(e.target.id==='debtExtra'){S.settings.debtPlan=Object.assign(debtPlan(),{extra:parseAmt(e.target.value)});const r=document.getElementById('debtRes');if(r)r.innerHTML=debtResHtml();const dc=document.getElementById('debtCmp');if(dc)dc.innerHTML=debtCompareHtml();clearTimeout(debtT);debtT=setTimeout(putSettings,800)}});
 document.addEventListener('change',e=>{
   if(e.target.id==='restoreFile'&&e.target.files[0]){const r=new FileReader();r.onload=()=>openRestore(r.result,'من ملف');r.readAsText(e.target.files[0]);e.target.value=''}});
