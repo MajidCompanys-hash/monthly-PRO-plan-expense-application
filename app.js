@@ -508,7 +508,7 @@ function icoOv(key){return ((S.settings&&S.settings.icons)||{})[key]||null}
 function icoHtml(o,cls){cls=cls||'cbadge';if(o.t==='img')return `<span class="${cls} icoimg"><img src="${o.v}" alt=""></span>`;const c=o.c||'#2F7F7A';
   return `<span class="${cls}" style="background:${c}1f;color:${c}">${o.t==='emo'?`<span class="icoemo">${o.v}</span>`:svgI(CI[o.v]||CI.other)}</span>`}
 function ovBadge(key,fb){const o=icoOv(key);return o?icoHtml(o):fb}
-function openIconPick(key,name,defHtml){const L=document.getElementById('layer');const cur=icoOv(key)||{};let t=cur.t||'svg',v=cur.v||'',c=cur.c||ICO_COL[0];
+function openIconPick(key,name,defHtml,back){const L=document.getElementById('layer');const cur=icoOv(key)||{};let t=cur.t||'svg',v=cur.v||'',c=cur.c||ICO_COL[0];
   const keys=Object.keys(CI).filter(k=>typeof CI[k]==='string');
   const draw=()=>{const prev=v?icoHtml({t,v,c},'cbadge big'):(defHtml||'').replace('class="cbadge"','class="cbadge big"');
     L.innerHTML=`${sheetTop('الأيقونة')}<h2 style="margin-top:0">تغيير الصورة قبل «${esc(name)}»</h2>
@@ -518,24 +518,24 @@ function openIconPick(key,name,defHtml){const L=document.getElementById('layer')
      :`<div class="icogrid">${(t==='svg'?keys:ICO_EMO).map(x=>`<button class="icocell${v===x?' on':''}" data-icv="${esc(x)}" aria-label="${esc(x)}">${t==='svg'?svgI(CI[x]):`<span class="icoemo">${x}</span>`}</button>`).join('')}</div>
      <div class="icocols">${ICO_COL.map(x=>`<button class="icocol${c===x?' on':''}" data-icc="${x}" style="background:${x}" aria-label="لون"></button>`).join('')}</div>`}
      <div class="actions"><button class="btn block" id="icoSave" ${v?'':'disabled'}>حفظ</button>${icoOv(key)?'<button class="btn ghost block" id="icoReset">إرجاع الأيقونة الأصلية</button>':''}<button class="btn ghost block" data-close>إلغاء</button></div></div></div>`};
-  const set=o=>{S.settings.icons=Object.assign({},S.settings.icons||{});if(o)S.settings.icons[key]=o;else delete S.settings.icons[key];putSettings();render()};
+  const set=o=>{S.settings.icons=Object.assign({},S.settings.icons||{});if(o)S.settings.icons[key]=o;else delete S.settings.icons[key];try{applyCatEdits()}catch(e){}putSettings();if(!back)render()};const done=()=>{if(back)back();else L.innerHTML=''};
   draw();L.oninput=null;
   L.onchange=e=>{if(e.target.id!=='icoFile'||!e.target.files[0])return;const f=e.target.files[0];const img=new Image();const u=URL.createObjectURL(f);
     img.onload=()=>{const N=96,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');const m=Math.min(img.width,img.height);g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,N,N);URL.revokeObjectURL(u);v=cv.toDataURL('image/jpeg',.82);t='img';draw()};
     img.onerror=()=>{URL.revokeObjectURL(u);toast('تعذّر فتح الصورة')};img.src=u};
-  L.onclick=e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';return}
+  L.onclick=e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){done();return}
     if(x.dataset.ict){if(t!==x.dataset.ict){t=x.dataset.ict;v=''}draw();return}
     if(x.dataset.icv){v=x.dataset.icv;draw();return}
     if(x.dataset.icc){c=x.dataset.icc;draw();return}
-    if(x.id==='icoSave'&&v){set(t==='img'?{t,v}:{t,v,c});L.innerHTML='';toast('تغيّرت الصورة قبل «'+name+'» في كل الصفحات');return}
-    if(x.id==='icoReset'){set(null);L.innerHTML='';toast('أُرجعت الأيقونة الأصلية');return}}}
+    if(x.id==='icoSave'&&v){set(t==='img'?{t,v}:{t,v,c});done();toast('تغيّرت الصورة قبل «'+name+'» في كل الصفحات');return}
+    if(x.id==='icoReset'){set(null);done();toast('أُرجعت الأيقونة الأصلية');return}}}
 /* أيقونة العملية في السجل: أيقونة التزامها أو دينها إن غُيّرت، وإلا أيقونة فئتها */
 function personAv(p){const o=icoOv('person:'+p.id);return o?icoHtml(o,'avatar icoav'):`<span class="avatar" style="background:${personColor(p.id)}22;color:${personColor(p.id)}">${esc(p.name.charAt(0))}</span>`}
 const PAYEE_IC={bank:['loan','#1F5AA6'],shop:['shop','#C2562F'],gov:['bills','#6B5CA5'],person:['family','#2F7F7A'],other:['other','#7A8494']};
 function payeeBadge(p){const d=PAYEE_IC[p.type]||PAYEE_IC.other;return ovBadge('payee:'+p.id,`<span class="cbadge" style="background:${d[1]}1f;color:${d[1]}">${svgI(CI[d[0]]||CI.other)}</span>`)}
 function accBadge(a){const c=a.kind==='card'?'#B8423A':a.kind==='cash'?'#3B8F5A':'#1F5AA6';return ovBadge('acc:'+a.id,`<span class="cbadge" style="background:${c}1f;color:${c}">${svgI(a.kind==='cash'?CI.salary:CI.card||CI.other)}</span>`)}
 function txIco(t,c){const o=(t.rec&&icoOv('rec:'+t.rec))||(t.debt&&icoOv('debt:'+t.debt))||icoOv('cat:'+t.cat);return o?icoHtml(o,'ic'):`<span class="ic" style="background:${c.c}1f;color:${c.c}">${catIcon(t.cat)}</span>`}
-function catIcon(id){const x=xcatGet(id);if(x)return `<span class="xci" aria-hidden="true">${esc(x.ic||'📦')}</span>`;return `${svgI(CI[id]||CI.other)}`}
+function catIcon(id){{const o=icoOv('cat:'+id);if(o)return o.t==='img'?`<img class="xci-img" src="${esc(o.v)}" alt="">`:o.t==='emo'?`<span class="xci" aria-hidden="true">${esc(o.v)}</span>`:svgI(CI[o.v]||CI.other)}const x=xcatGet(id);if(x)return `<span class="xci" aria-hidden="true">${esc(x.ic||'📦')}</span>`;return `${svgI(CI[id]||CI.other)}`}
 function cbadge(id){const c=catOf(id);return ovBadge('cat:'+id,`<span class="cbadge" style="background:${c.c}1f;color:${c.c}">${catIcon(id)}</span>`)}
 
 /* ===== أسماء الأقسام القابلة للتعديل من وضع المدير =====
@@ -2526,7 +2526,8 @@ function quickAdd(i){const s=(S.quick||[])[+i];if(!s)return;const t=Object.assig
 
 /* ---------- 12. نافذة إضافة وتعديل العمليات ---------- */
 const SHORT={food:'بقالة',rest:'مطاعم',fuel:'وقود',car:'السيارة',bills:'فواتير',home:'سكن',loan:'أقساط',health:'صحة',shop:'تسوق',edu:'تعليم',fun:'ترفيه',family:'أهل',charity:'صدقات',other:'أخرى',salary:'راتب',freelance:'عمل إضافي',business:'المشروع',gift:'هدايا',iother:'أخرى'};
-function freqCats(type){const cnt={};list().forEach(x=>{if(x.type===type)cnt[x.cat]=(cnt[x.cat]||0)+1});const base=type==='inc'?INC_CATS:EXP_CATS;return base.map((c,i)=>[c,i]).sort((a,b)=>((cnt[b[0].id]||0)-(cnt[a[0].id]||0))||a[1]-b[1]).map(x=>x[0])}
+function catShort(c){return (S.settings.catNames||{})[c.id]||c.x?c.n:(SHORT[c.id]||c.n)}
+function freqCats(type){const cnt={};list().forEach(x=>{if(x.type===type)cnt[x.cat]=(cnt[x.cat]||0)+1});const base=(type==='inc'?INC_CATS:EXP_CATS).filter(c=>!c.hid);return base.map((c,i)=>[c,i]).sort((a,b)=>((cnt[b[0].id]||0)-(cnt[a[0].id]||0))||a[1]-b[1]).map(x=>x[0])}
 function guessCat(note){const l=(note||'').toLowerCase().trim();if(l.length<2)return '';const learned=(S.settings.merchantCats||{})[mkey(note)];if(learned)return learned;for(const [c,w] of Object.entries(KW))if(w.some(x=>l.includes(x)))return c;return ''}
 /* اختيار سريع من أسماء صفحة الدفع داخل نافذة الإضافة (+):
    المصروف: الالتزامات (تُسجَّل دفعةً لها وتظهر مدفوعة في صفحة الدفع) وأقساط الديون (تفتح نافذة السداد).
@@ -2554,7 +2555,7 @@ function openSheet(t,pre){
     <div class="amtbox"><input id="fAmt" inputmode="decimal" placeholder="0.000" value="${t.amount!==''?esc(t.amount):''}" aria-label="المبلغ" autocomplete="off"><span>${CUR}</span></div>
     <div class="stack">
      ${isNew?namePickHtml(t):''}
-     <div class="catgrid" role="group" aria-label="الفئة">${cats.map(c=>`<button class="cg" data-cat="${c.id}" aria-pressed="${t.cat===c.id}" title="${esc(c.n)}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i>${esc(SHORT[c.id]||c.n)}</button>`).join('')}${showAll?'':'<button class="cg" id="catMore"><i style="background:var(--surface-2);color:var(--muted)">…</i>المزيد</button>'}</div>
+     <div class="catgrid" role="group" aria-label="الفئة">${cats.map(c=>`<button class="cg" data-cat="${c.id}" aria-pressed="${t.cat===c.id}" title="${esc(c.n)}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i>${esc(catShort(c))}</button>`).join('')}${showAll?'':'<button class="cg" id="catMore"><i style="background:var(--surface-2);color:var(--muted)">…</i>المزيد</button>'}</div>
      <input class="inp" id="fNote" placeholder="ملاحظة (اختياري): ${t.type==='inc'?'راتب أكتوبر':'لولو، وقود، قهوة'}" value="${esc(t.note)}" maxlength="80" autocomplete="off" aria-label="ملاحظة">
  ${t.type==='exp'&&!t.rec&&!t.debt&&!t.own?`<div class="chips whyc" role="group" aria-label="سبب الشراء (اختياري)"><small class="note">السبب:</small>${WHY.map(([k,n])=>`<button class="chip" data-why="${k}" aria-pressed="${t.why===k}">${n}</button>`).join('')}</div>`:''}
      <div class="chips" role="group" aria-label="التاريخ" style="align-items:center"><button class="chip" data-dset="${td}" aria-pressed="${t.date===td}">اليوم</button><button class="chip" data-dset="${yd}" aria-pressed="${t.date===yd}">أمس</button><input class="inp" type="date" id="fDate" value="${esc(t.date)}" style="width:auto;flex:1;min-width:130px;padding:6px 10px" aria-label="تاريخ آخر"></div>
@@ -2585,7 +2586,7 @@ function openSheet(t,pre){
     const rec={id:t.id,type:t.type,amount:amt,cat:t.cat,date:t.date||today(),method:t.method,note:(t.note||'').trim(),createdAt:t.createdAt||new Date().toISOString()};
     if(!S.tx[rec.id]){const dup=list().find(x=>x.type===rec.type&&Math.abs(+x.amount-rec.amount)<0.0005&&x.date===rec.date&&(x.cat===rec.cat||(rec.note&&x.note===rec.note)));
       if(dup&&!confirm('سجّلت اليوم عملية بنفس المبلغ '+money(rec.amount)+' ('+(dup.note||catOf(dup.cat).n)+'). هل تريد تسجيلها مرة أخرى؟'))return}
-    if(t.sample)rec.sample=true; if(t.type==='exp'&&t.person)rec.person=t.person; ['rec','src','car','debt','pend','apv','acc','why','fx','travel','card4','time','via','own','skind','kid','xfer','loan'].forEach(k=>{if(t[k])rec[k]=t[k]});lendGrab(LS);{const le=lendApply(rec,LS);if(le){err.hidden=false;err.textContent=le;return}if(LS.on&&rec.type==='exp')rec.person=LS.to}if(rec.kid&&!kdGet(rec.kid)){delete rec.kid;delete rec.skind}if(rec.car&&rec.cat!=='fuel'&&rec.cat!=='car')delete rec.car;if(t.bal!=null)rec.bal=t.bal;if(rec.rec||rec.debt||rec.type!=='exp')delete rec.why;if(rec.type!=='exp')delete rec.rec;
+    if(t.sample)rec.sample=true; if(t.type==='exp'&&t.person)rec.person=t.person; ['rec','src','car','debt','pend','apv','acc','why','fx','travel','card4','time','via','own','skind','kid','xfer','loan','inv'].forEach(k=>{if(t[k])rec[k]=t[k]});lendGrab(LS);{const le=lendApply(rec,LS);if(le){err.hidden=false;err.textContent=le;return}if(LS.on&&rec.type==='exp')rec.person=LS.to}if(rec.kid&&!kdGet(rec.kid)){delete rec.kid;delete rec.skind}if(rec.car&&rec.cat!=='fuel'&&rec.cat!=='car')delete rec.car;if(t.bal!=null)rec.bal=t.bal;if(rec.rec||rec.debt||rec.type!=='exp')delete rec.why;if(rec.type!=='exp')delete rec.rec;
     let setChanged=false;
     if(S.settings.lastMethod!==t.method){S.settings.lastMethod=t.method;setChanged=true}
     if(rec.note&&manualCat){const k=mkey(rec.note);if(k&&(S.settings.merchantCats||{})[k]!==rec.cat){S.settings.merchantCats=Object.assign({},S.settings.merchantCats||{},{[k]:rec.cat});setChanged=true}}
@@ -2646,9 +2647,9 @@ function xcats(){return Array.isArray(S.settings.xcats)?S.settings.xcats:[]}
 function xcatGet(id){return xcats().find(x=>x.id===id)||null}
 /* البنود الخاصة داخل قائمة البنود (قبل «أخرى» لأنها البند الاحتياطي في catOf) */
 let XC_SIG='';
-function xcatsSync(){const X=xcats();const sig=JSON.stringify(X);if(sig===XC_SIG)return;XC_SIG=sig;
+function xcatsSync(){const X=xcats();const sig=JSON.stringify([X,S.settings.catOrder,S.settings.catHide,S.settings.catNames]);if(sig===XC_SIG)return;XC_SIG=sig;
   for(let i=EXP_CATS.length-1;i>=0;i--)if(EXP_CATS[i].x)EXP_CATS.splice(i,1);for(let i=INC_CATS.length-1;i>=0;i--)if(INC_CATS[i].x)INC_CATS.splice(i,1);
-  X.filter(x=>!x.del).forEach(x=>{const o={id:x.id,n:x.n,c:x.c||'#7A8494',x:1,ic:x.ic};if(x.type==='inc')INC_CATS.splice(INC_CATS.length-1,0,o);else EXP_CATS.splice(EXP_CATS.length-1,0,o)})}
+  X.filter(x=>!x.del).forEach(x=>{const o={id:x.id,n:x.n,c:x.c||'#7A8494',x:1,ic:x.ic};if(x.type==='inc')INC_CATS.splice(INC_CATS.length-1,0,o);else EXP_CATS.splice(EXP_CATS.length-1,0,o)});try{applyCatEdits()}catch(e){}}
 (function xcBoot(){let n=0;const t=setInterval(()=>{n++;if(S.settings){xcatsSync();if(n>40){clearInterval(t);setInterval(xcatsSync,4000)}}},250)})();
 async function xcatAdd(n,ic,type){const X=xcats().slice();const x={id:'x'+uidGen().replace(/[^a-z0-9]/gi,'').slice(-7),n:n.trim().slice(0,24),ic:ic||'📦',c:XC_COLORS[X.length%XC_COLORS.length],type:type||'exp'};X.push(x);S.settings.xcats=X;xcatsSync();await putSettings();return x}
 /* رقم الهاتف في رسالة تحويل: كاملًا (8 أرقام يبدأ بـ 7 أو 9، مع 968 أو بدونها) أو مخفيًا (9•••4521) */
@@ -2670,8 +2671,8 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
   const grab=()=>{const n=document.getElementById('tcName');if(n)d.note=n.value;const c=document.getElementById('tcCatN');if(c)ui.catN=c.value;const p=document.getElementById('tcPerN');if(p)ui.perN=p.value};
   const draw=()=>{xcatsSync();const exp=d.type==='exp';const c=catOf(d.cat);const tm=txTime(d);const C=cars();const P=people();const cats=exp?EXP_CATS:INC_CATS;
    const pm=d.phone&&(S.settings.phoneMap||{})[d.phone];
-   const top=exp?['food','rest','fuel','car','bills','shop','family','health','home','fun','edu','charity','loan'].concat(xcats().filter(x=>!x.del&&x.type!=='inc').map(x=>x.id),['other']):cats.map(x=>x.id);
-   const shown=ui.more?cats.map(x=>x.id):top.slice(0,11).concat(top.indexOf(d.cat)>=11?[d.cat]:[]);
+   const TC_DEF=['food','rest','fuel','car','bills','shop','family','health','home','fun','edu','charity','loan'];const uo=exp&&!((S.settings.catOrder||{}).exp||[]).length;const top=cats.filter(c=>!c.hid||c.id===d.cat).map(x=>x.id).sort((a,b)=>uo?((TC_DEF.indexOf(a)+1||(a==='other'?99:50))-(TC_DEF.indexOf(b)+1||(b==='other'?99:50))):0);
+   const shown=ui.more?top:top.slice(0,11).concat(top.indexOf(d.cat)>=11?[d.cat]:[]);
    const isCar=exp&&(d.cat==='fuel'||d.cat==='car');const linked=orig.rec?(recs().find(r=>r.id===orig.rec)||{}).name:orig.debt?'قسط '+((debts().find(x=>x.id===orig.debt)||{}).name||''):'';
    const LC=exp&&!orig.rec&&!orig.debt?tcLinkCands(d):[];
    L.innerHTML=`${sheetTop('بطاقة العملية')}
@@ -2679,7 +2680,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    <div class="tc-sec"><label class="tc-q" for="tcName"><i>1</i> سمّها</label><input class="inp" id="tcName" value="${esc(d.note||'')}" maxlength="60" placeholder="${exp?'مثال: أحمد (أخي)، لولو، فاتورة الكهرباء':'مثال: راتب نوفمبر'}">
     ${d.phone?`<small class="tc-hint">📱 ${pm?'هذا الرقم محفوظ باسم «'+esc(pm.n)+'»':'سيتذكّر التطبيق الرقم '}<bdi dir="ltr">${esc(phoneLbl(d.phone))}</bdi>${pm?'':' = الاسم الذي تكتبه، لكل تحويلاته القادمة'}</small>`:''}</div>
    <div class="tc-sec"><span class="tc-q"><i>2</i> البند</span><div class="tc-grid">${shown.map(id=>{const k=catOf(id);return `<button class="tc-cat" data-twcat="${esc(id)}" aria-pressed="${d.cat===id}" style="--cc:${k.c}"><span>${catIcon(id)}</span><small>${esc(k.n.split(' (')[0].split(' و')[0])}</small></button>`}).join('')}
-     ${ui.more?'':'<button class="tc-cat tc-more" data-twmore="1"><span>⋯</span><small>المزيد</small></button>'}<button class="tc-cat tc-new" data-tcnewcat="1"><span>＋</span><small>بند جديد</small></button></div>
+     ${ui.more?'':'<button class="tc-cat tc-more" data-twmore="1"><span>⋯</span><small>المزيد</small></button>'}<button class="tc-cat tc-new" data-tcnewcat="1"><span>＋</span><small>بند جديد</small></button><button class="tc-cat tc-new" data-cmgr="tx|${esc(orig.id)}"><span>⚙️</span><small>إدارة البنود</small></button></div>
     ${ui.newCat?`<div class="tc-newcat"><input class="inp" id="tcCatN" maxlength="24" placeholder="اسم البند: مصروف الوالدة، النادي، الحيوانات…" value="${esc(ui.catN||'')}"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-tcic="${i}" aria-pressed="${ui.ic===i}">${i}</button>`).join('')}</div><button class="btn block" data-tcaddcat="1">إضافة البند واختياره</button></div>`:''}</div>
    ${exp?`<div class="tc-sec"><span class="tc-q"><i>3</i> اربطها بفاتورة أو قسط من خطتك</span>${linked?`<div class="tc-link on">🔗 مربوطة بـ «${esc(linked)}»</div>${S.tx[orig.id]?'<div class="chips tc-lmore"><button class="chip" data-tcblall="1">🔁 تغيير البند أو فك الربط</button><button class="chip" data-tcblall="1">🗂️ الفواتير السابقة لهذا البند</button></div>':''}`:LC.length?`<div class="tc-links">${LC.map((x,k)=>{const nm=x.i.kind==='debt'?'قسط '+x.i.ref.name:x.i.name;const same=x.diff<0.0015;return `<button class="tc-link" data-tclink="${k}" aria-pressed="${link===k}"><span>🧾</span><span class="tc-ln"><b>${esc(nm)}</b><small>${x.m!==mOf(d.date)?'عن '+esc(mShort(x.m))+' · ':''}مستحق ${esc(hmDM(dueOf(x.i,x.m)))} · ${money(x.rem)}</small></span>${same?'<em class="tc-same">نفس المبلغ ✓</em>':''}</button>`}).join('')}${link!=null?'<button class="linkbtn" data-tclink="-1">إلغاء الاختيار</button>':''}</div>`:'<p class="note" style="margin:0">لا التزامات غير مدفوعة هذا الشهر.</p>'}${S.tx[orig.id]&&exp&&!linked?`<div class="chips tc-lmore"><button class="chip pay" data-tcblall="1">🔎 كل البنود والفواتير السابقة…</button><button class="chip" data-tcblnew="1">＋ بند التزام جديد</button></div><small class="note">لم تجد البند؟ «كل البنود» يعرض كل التزاماتك (حتى المدفوعة) والدفعات السابقة لنفس الجهة لتربطها معًا.</small>`:''}</div>`:''}
    ${isCar?`<div class="tc-sec"><span class="tc-q">🚗 لأي سيارة؟</span>${C.length?`<div class="chips">${C.map(x=>`<button class="chip tw-car" data-twcar="${esc(x.id)}" aria-pressed="${d.car===x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-twcar="" aria-pressed="${!d.car}">غير محددة</button></div>`:'<p class="note" style="margin:0">أضف سيارتك من «السيارات».</p>'}</div>`:''}
@@ -2689,6 +2690,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
    ${!exp?(()=>{const O=lendList().filter(x=>x.open||x.t.id===LB);if(!O.length)return '';const nt=(d.note||'')+' '+note0;
      return `<div class="tc-sec tc-lend"><span class="tc-q">↩️ هل هذا مبلغ أعاده لك من أقرضته؟</span><div class="tc-links">${O.map(x=>{const hint=(d.person&&d.person===x.to)||(x.name&&x.name.length>1&&nt.includes(x.name));return `<button class="tc-link" data-tclb="${esc(x.t.id)}" aria-pressed="${LB===x.t.id}"><span>🤝</span><span class="tc-ln"><b>${esc(x.name)}</b><small>باقٍ ${money(x.rem)} · ${esc(lendDueLbl(x))}</small></span>${hint?'<em class="tc-same">مقترح</em>':''}</button>`}).join('')}</div><small class="note">المبلغ المُعاد لا يُحسب دخلًا، ويُنقص ما بقي عند الشخص.</small></div>`})():''}
    ${tcPlanHtml(d)}
+   ${S.tx[orig.id]&&exp?safe('فاتورة المشتريات',()=>S.tx[orig.id].inv?invSumHtml(S.tx[orig.id]):`<button class="linkbtn" data-inv="add|${esc(orig.id)}">📄 أرفق فاتورة المشتريات (PDF) لترى الأصناف</button>`):''}
    ${S.tx[orig.id]?safe('التعاملات السابقة',()=>txSameHtml(S.tx[orig.id])):''}
    <div class="actions"><button class="btn block" id="tcSave">حفظ</button><button class="btn ghost block" data-twfull="1">✏️ تعديل كامل (المبلغ، التاريخ، الحساب، التحويل…)</button></div></div></div>`;
    const sh=L.querySelector('.sheet');if(sh)sh.classList.add('tw-sheet','tc-sheet')};
@@ -2729,8 +2731,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
 function openXData(){const L=document.getElementById('layer');let ui={ic:'📦'};try{BL.back=()=>openXData()}catch(e){}
   const draw=()=>{xcatsSync();const X=xcats().filter(x=>!x.del);const PM=Object.entries(S.settings.phoneMap||{});
    L.innerHTML=`${sheetTop('إدارة البيانات: البنود والربط')}<h2 style="margin-top:0" data-nofold>🗂️ إدارة البيانات: البنود والربط</h2>
-   <h3 class="dc-h" data-nofold>🏷️ بنودك الخاصة</h3><div class="panel dc-list">${X.length?X.map(x=>{const n=list().filter(t=>t.cat===x.id).length;return `<div class="setrow"><div><b>${esc(x.ic)} ${esc(x.n)}</b><small>${n?countWord(n,'عملية واحدة','عمليتان','عمليات','عملية'):'لا عمليات بعد'}${x.type==='inc'?' · دخل':''}</small></div><button class="chip" data-xren="${esc(x.id)}">تسمية</button><button class="chip" data-xdel="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">لا بنود خاصة بعد. أضفها من هنا أو من بطاقة أي عملية.</p>'}
-    <div class="tc-newcat"><input class="inp" id="xcN" maxlength="24" placeholder="اسم بند جديد"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-tcic="${i}" aria-pressed="${ui.ic===i}">${i}</button>`).join('')}</div><button class="btn block" data-xadd="1">＋ إضافة بند</button></div></div>
+   <h3 class="dc-h" data-nofold>🏷️ البنود</h3><div class="panel dc-list"><p class="note" style="margin:0">${countWord(EXP_CATS.length,'بند','بندان','بنود','بندًا')} مصروفات و${countWord(INC_CATS.length,'بند','بندان','بنود','بندًا')} دخل${X.length?'، منها '+X.length+' خاصة':''}.</p><button class="btn block" data-cmgr="1">🏷️ إدارة البنود: الأسماء، الصور، الترتيب، الدمج</button></div>
    <h3 class="dc-h" data-nofold>📱 أرقام التحويل المحفوظة</h3><div class="panel dc-list">${PM.length?PM.map(([k,v])=>`<div class="setrow"><div><b>${esc(v.n||'—')}</b><small><bdi dir="ltr">${esc(phoneLbl(k))}</bdi> · ${esc(catOf(v.cat).n.split(' (')[0])}${v.person?' · '+esc(personName(v.person)):''}</small></div><button class="chip" data-pmren="${esc(k)}">تسمية</button><button class="chip" data-pmdel="${esc(k)}">حذف</button></div>`).join(''):'<p class="note">تُحفظ هنا تلقائيًا عندما تسمّي تحويلًا إلى رقم هاتف من بطاقة العملية.</p>'}</div>
    ${safe('ربط الفواتير',()=>blDataHtml())}
    <div class="actions"><button class="btn ghost block" data-close>إغلاق</button></div></div></div>`};
@@ -4041,7 +4042,7 @@ function logSelRow(t){const on=(S.logSel||new Set()).has(t.id);return txRowBase(
 function openLogCat(){const ids=[...(S.logSel||[])];const T=ids.map(i=>S.tx[i]).filter(Boolean);if(!T.length)return;const L=document.getElementById('layer');const types=[...new Set(T.map(t=>t.type))];
   const C=types.length===1?(types[0]==='inc'?INC_CATS:EXP_CATS):EXP_CATS;
   L.innerHTML=`${sheetTop('تغيير الفئة')}<h2 style="margin-top:0">🏷️ فئة ${countWord(T.length,'عملية','عمليتين','عمليات','عملية')}</h2>${types.length>1?'<p class="note">المحدد فيه دخل ومصروف: تُغيَّر فئة المصروفات فقط.</p>':''}
-   <div class="ck-grid">${C.map(c=>`<button class="ck-c" data-lcat="${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(SHORT[c.id]||c.n)}</span></button>`).join('')}</div>
+   <div class="ck-grid">${C.map(c=>`<button class="ck-c" data-lcat="${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(catShort(c))}</span></button>`).join('')}</div>
    <div class="actions"><button class="btn ghost block" data-close>إلغاء</button></div></div></div>`;
   L.oninput=L.onchange=null;L.onclick=async e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';return}
     if(x.dataset.lcat){const cat=x.dataset.lcat;const tt=C===INC_CATS?'inc':'exp';const U=T.filter(t=>t.type===tt&&t.cat!==cat).map(t=>Object.assign({},t,{cat}));if(U.length)await putTxMany(U);try{memoClear()}catch(er){}
@@ -6373,8 +6374,10 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.150.0';
+const APP_VERSION='2.152.0';
 const CHANGELOG=[
+ {v:'2.152.0',date:'2026-12-02',items:['🏷️ «إدارة البنود»: مكان واحد لكل بنود المصروفات والدخل — الاسم والصورة (أيقونة أو رمز أو صورة من جهازك) واللون والترتيب والإخفاء، ويظهر التغيير في كل الصفحات والتقارير ويُزامَن','🔀 دمج البنود المكررة: يكتشف البنود المتشابهة وينقل العمليات والميزانيات والأهداف وتعلّم المحلات والالتزامات إلى بند واحد، فتصبح الأرقام صحيحة، مع «تراجع»','📊 تفاصيل كل بند: آخر 6 أشهر، المتوسط، أكثر الأماكن، وميزانية الشهر القادم بضغطة (المتوسط أو وفّر 10%)','🧹 حُذفت الشاشات المكررة (أسماء الفئات، بنودك الخاصة) وصارت زرًا واحدًا لنفس المكان']},
+ {v:'2.151.0',date:'2026-12-02',items:['🛒 فواتير المشتريات (PDF): أرفق فاتورة لولو الإلكترونية فتُقرأ كل الأصناف (الباركود، السعر، الخصم، الكمية، الضريبة) وتُربط بعملية الشراء من رسالة البنك تلقائيًا، أو تُسجَّل عملية جديدة','📋 جدول الأصناف لكل فاتورة، ومقارنة سعر كل صنف بآخر مرة اشتريته: ⬆︎ أغلى أو ⬇︎ أرخص أو نفس السعر','📄 إن اخترت الفاتورة في «استيراد كشف» بالخطأ، يدلّك التطبيق على مكانها الصحيح']},
  {v:'2.150.0',date:'2026-12-02',items:['🏦 رسائل القروض من البنك: رسالة «متأخرات» من بنك مسقط تُقرأ وتُربط بالدين برقم القرض، فيتحدّث المطلوب هذا الشهر في الخطة والدفع والتنبيهات تلقائيًا، مع «تراجع»','🏦 نفس النظام لرسائل القسط المستحق والرصيد المتبقي وتأكيد السداد، لأي بنك؛ وقرض برقم جديد يسألك مرة واحدة عن دينه ثم يتذكّره','📩 «فواتير وقروض الرسائل»: الفواتير والقروض في مكان واحد، وخانة التجربة باللصق تقرأ الاثنين']},
  {v:'2.149.0',date:'2026-11-30',items:['📲 «ربط جهاز جديد»: من جهازك المربوط أرسل رابطًا أو رمزًا لجهاز ويندوز أو آيباد، فتُعبّأ المزامنة وحدها وتختار حسابك فقط — بلا كلمة سر داخل الرابط','🔗 الأجهزة المرتبطة: عددها، ومن يعمل الآن 🟢 ومن متوقف ⚪ منذ متى، وإصدار كل جهاز، مع تسمية الجهاز و«⛔ إيقاف» جهاز مفقود عن بُعد','🖥️ واجهة الكمبيوتر (ماك بوك وويندوز): شريط أقسام جانبي، لوحة رئيسية بعمودين، المعاملات بشكل جدول، النوافذ في وسط الشاشة، الحقول بشكل نموذج منسق، والأزرار بحجم معقول بدل ملء الشاشة. الهاتف كما هو','⌨️ اختصارات على الكمبيوتر: N عملية جديدة، / البحث، Esc إغلاق، 1-4 الأقسام','🔗 بطاقة العملية: «🔎 كل البنود والفواتير السابقة» لربط رسالة أو عملية كشف بأي بند (حتى المدفوع أو غير النشط) أو بقسط دين، وتظهر أيضًا في شاشة «بند جديد»، و«تغيير البند أو فك الربط» للعملية المربوطة']},
  {v:'2.148.0',date:'2026-11-29',items:['🔁 تعاملاتك السابقة: عند فتح أي رسالة في سجل الرسائل (حتى المعلّقة قبل تسجيلها) أو بطاقة أي عملية، تظهر أسفلها خانة «اشتريت من / حوّلت إلى / دفعت … قبل هذه N مرات»: آخر مرة ومنذ كم يوم وبكم، مجموع آخر 12 شهرًا، المبلغ المعتاد وكل كم يوم تقريبًا، وآخر 5 تعاملات بمصدرها، و«عرض الكل» مجمّعة بالشهر','المطابقة بالأدق: نفس رقم الهاتف للتحويلات، ثم نفس الشخص، ثم نفس بند الالتزام للفواتير، ثم نفس المحل (بنفس دمج «أماكن الصرف»). التحويل بلا اسم أو السحب النقدي لا يُعرض حتى لا تختلط جهات مختلفة؛ وأول تعامل يظهر «🆕 أول مرة»','عند فتح عملية قديمة: يعدّ ما قبلها فقط، ويذكر ما بعدها في سطر. وإشعار الفاتورة المربوط ببند يعرض «دفعتها N مرات · آخرها … بمبلغ …» مع رابط السجل']},
@@ -7263,7 +7266,7 @@ function vSettings(){const c=lockCfg();setTimeout(()=>Sync.prime(),0);
   <h2>🔒 قفل الدفع قبل الموعد</h2>${payLockHtml()}
   <h2>🎨 ثيم التطبيق</h2><div class="panel stack"><div class="skins">${Object.entries(SKINS).map(([k,s])=>`<button class="skin" data-skinq="${k}" aria-pressed="${Look.get().skin===k}"><span class="sw" style="background:linear-gradient(140deg,${s[1]},${s[2]} 60%,${s[3]})"></span>${s[0]}</button>`).join('')}</div>
    <div class="seg seg3">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,n])=>`<button class="n" data-lmodeq="${k}" aria-pressed="${Look.get().mode===k}">${n}</button>`).join('')}</div><button class="btn ghost block" id="lookBtn3">خيارات أكثر (حجم الخط، شكل البطاقات)</button></div>
-  <h2>🏷️ أسماء الفئات</h2><details class="panel"><summary class="note" style="cursor:pointer">تعديل أسماء فئات الدخل والمصروفات</summary><div style="margin-top:10px">${catNamesHtml()}</div></details>
+  <h2>🏷️ البنود</h2><div class="panel stack"><span class="note">الأسماء والصور والألوان والترتيب والدمج والميزانية لكل بند، في مكان واحد. يظهر التغيير في كل الصفحات.</span><button class="btn block" data-cmgr="1">🏷️ إدارة البنود (${EXP_CATS.length} مصروف · ${INC_CATS.length} دخل)</button></div>
   <h2>📜 سجل التغييرات</h2><div class="panel stack"><span class="note">كل إضافة أو تعديل للديون والدفعات والميزانيات والخطط، وحذف العمليات، واستعادة النسخ، بوقته والقيمة قبل وبعد.</span><button class="btn ghost block" data-audit="1">فتح سجل التغييرات (${audGet().length})</button></div>
   <h2>☁️ المزامنة مع Google Drive</h2><div id="syncBox">${syncHtml()}</div>
   <h2>🛡️ وضع المدير</h2>${admHtml()}
@@ -8064,6 +8067,89 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tsall]');i
 /* لإشعار الفاتورة المربوط ببند: آخر دفعة وعدد الدفعات في سطر واحد */
 function billLastPayLine(n){const r=billRec(n);if(!r)return '';const T=list().filter(x=>x.rec===r.id&&x.type==='exp').sort((a,b)=>txKey(b).localeCompare(txKey(a)));if(!T.length)return '<small class="ts-line">🆕 لا دفعات سابقة مسجّلة لهذا البند</small>';
   const ago=daysBetween(T[0].date,today());return `<small class="ts-line">🔁 دفعتها ${countWord(T.length,'مرة','مرتين','مرات','مرة')} · آخرها ${esc(fmtD(T[0].date))} (${ago<=0?'اليوم':'منذ '+countWord(ago,'يوم','يومين','أيام','يومًا')}) بمبلغ ${money(T[0].amount)} <button class="linkbtn" data-bl="hist|${esc(r.id)}">السجل ‹</button></small>`}
+/* ===================== 2.151: 🛒 فواتير المشتريات (PDF) — لولو وأمثالها =====================
+ * تقرأ الفاتورة الإلكترونية PDF (نص، لا صورة) وتستخرج: المتجر، التاريخ والوقت، رقم الفاتورة، الأصناف
+ * (الباركود، الوصف، السعر، الخصم، الكمية، الضريبة، المجموع)، والإجمالي والضريبة والخصومات.
+ * ثم تطابقها بعملية الشراء الموجودة (نفس المبلغ، خلال −1..+3 أيام، واسم المتجر أولًا) وتحفظ الأصناف داخل العملية:
+ *   t.inv={s:اسم المتجر, k:مفتاح المتجر, no, d, tm, tot, net, vat, disc, it:[[ean,وصف,كمية,سعر,خصم,مجموع,ضريبة]]}
+ * فتُزامَن مع العملية نفسها (لا مخزن منفصل)، وتظهر في بطاقة العملية، ويُقارن سعر كل صنف بآخر مرة اشتريته.
+ * الصيغة المجرّبة بنص حقيقي: لولو هايبر ماركت (وادي اللوامي) — فاتورة 3466_20_210485 بـ 39 صنفًا، 74.960 ر.ع.
+ * العربية واسم المتجر وسطر البطاقة في فاتورة لولو صور داخل الملف، فاسم المتجر يُؤخذ من عنوان الملف (Title) أو النص. */
+const INV_STORES=[['lulu',/\blulu\b|لولو/i,'لولو هايبر ماركت'],['carrefour',/carrefour|كارفور/i,'كارفور'],['nesto',/\bnesto\b|نستو/i,'نستو'],['almeera',/al\s*meera|الميرة/i,'الميرة'],
+  ['safeer',/\bsafeer\b|السفير/i,'السفير'],['sultan',/sultan\s*cent(?:er|re)|مركز\s*سلطان/i,'مركز سلطان'],['spar',/\bspar\b|سبار/i,'سبار'],['khimji',/khimji|خمجي/i,'خمجي مارت'],['alfair',/al\s*fair|الفير/i,'الفير'],['ikea',/\bikea\b|ايكيا|إيكيا/i,'ايكيا']];
+function invStoreOf(s){const x=INV_STORES.find(z=>z[1].test(s||''));return x?{k:x[0],n:x[2]}:null}
+function inv3(v){return (Number(v)||0).toFixed(3)}
+function invNum(s){return Number(String(s).replace(/,/g,''))}
+/* تجميع عناصر الصفحة في أسطر حسب الارتفاع */
+function invLines(pages){const out=[];(pages||[]).forEach(p=>{const I=(p.items||[]).slice().sort((a,b)=>a.y-b.y||a.x-b.x);let cur=null;
+  I.forEach(o=>{if(cur&&Math.abs(o.y-cur.y)<=3){cur.a.push(o)}else{cur={y:o.y,a:[o]};out.push(cur)}});});
+  return out.map(l=>l.a.sort((a,b)=>a.x-b.x).map(o=>o.s.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean)}
+const INV_ROW=/^(\d{1,3})\s+(\d{6,14})\s+(-?\d+\.\d{2,3})\s+(-?\d+\.\d{2,3})\s+(-?\d+(?:\.\d{1,3})?)\s+(-?\d+\.\d{2,3})\s+(-?\d+\.\d{2,3})\s+([A-Z]\d?)\s+(-?\d+\.\d{2,3})$/;
+const INV_SKIP=/^(?:S\.?\s*No|EAN|Issued\s*on|INVOICE|Tax\s*Invoice|Date|No\s*:|Name\s*:|Price|Page\s*\d|Tax\s*Rate|S\d\s+OM\s*Output|VATIN|C\.?R\.?\s*No|Tel|Branch|Sultanate|South|Lulu\s*(?:Hyper|Muscat))/i;
+function invLooks(txt){return /EAN\s*\/?\s*Description/i.test(txt||'')&&/\bTotal\b/i.test(txt||'')&&/\bQty\b/i.test(txt||'')}
+function invParse(r){const L=invLines(r.pages);const txt=L.join('\n');if(!invLooks(r.txt||txt))return null;const it=[];let last=null;
+  for(const l of L){const m=l.match(INV_ROW);if(m){last=[m[2],'',invNum(m[5]),invNum(m[3]),invNum(m[4]),invNum(m[9]),invNum(m[7])];it.push(last);continue}
+    if(INV_SKIP.test(l)||/^Total\b/i.test(l)||/^\d+(?:\.\d+)?$/.test(l))continue;
+    if(last&&!last[1]&&/[A-Za-z]/.test(l)&&l.length<=60)last[1]=l}
+  if(!it.length)return null;
+  const tm=txt.match(/Date\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/i)||txt.match(/Date\s*of\s*Payment\s*:\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+  const d=tm?tm[3]+'-'+String(tm[2]).padStart(2,'0')+'-'+String(tm[1]).padStart(2,'0'):'';const hm=tm&&tm[4]?String(tm[4]).padStart(2,'0')+':'+tm[5]:'';
+  const no=(txt.match(/\bNo\s*:\s*([A-Z0-9][A-Z0-9_\-\/]{3,})/i)||[])[1]||'';
+  const T=txt.match(/^Total\s+(-?\d[\d,]*\.\d{2,3})\s+(-?\d[\d,]*\.\d{2,3})\s+(-?\d[\d,]*\.\d{2,3})/im);
+  const sum=r3(it.reduce((a,x)=>a+x[5],0));const tot=T?invNum(T[3]):sum;
+  const st=invStoreOf((r.title||'')+' '+txt);const disc=r3(it.reduce((a,x)=>a+Math.abs(Math.min(0,x[4]))*(x[2]>=1?1:1),0));
+  return {s:st?st.n:(r.title||'متجر'),k:st?st.k:'',no,d,tm:hm,tot,net:T?invNum(T[1]):0,vat:T?invNum(T[2]):r3(it.reduce((a,x)=>a+x[6],0)),disc,ok:Math.abs(sum-tot)<0.011,it}}
+async function invReadPdf(buf){const lib=await stLib();const doc=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useSystemFonts:false}).promise;const pages=[];
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();pages.push({items:tc.items.filter(o=>o.str&&o.str.trim()).map(o=>({s:o.str,x:Math.round(o.transform[4]),y:Math.round(vp.height-o.transform[5])}))})}
+  let title='';try{const md=await doc.getMetadata();title=(md&&md.info&&md.info.Title)||''}catch(e){}
+  return {pages,title,txt:pages.map(p=>p.items.map(o=>o.s).join(' ')).join(' ')}}
+/* العملية المطابقة */
+function invCands(inv){const S0=invStoreOf(inv.s)||{k:inv.k};return list().filter(t=>t.type==='exp'&&!t.own&&Math.abs((+t.amount||0)-inv.tot)<0.0015&&inv.d&&t.date&&daysBetween(inv.d,t.date)>=-1&&daysBetween(inv.d,t.date)<=3)
+  .map(t=>{let sc=0;const st=invStoreOf((t.note||'')+' '+(t.merchant||''));if(st&&S0.k&&st.k===S0.k)sc+=5;if(t.date===inv.d)sc+=3;if(t.inv)sc-=20;return {t,sc}}).sort((a,b)=>b.sc-a.sc)}
+function invDupTx(inv){return inv.no?list().find(t=>t.inv&&t.inv.no===inv.no&&t.inv.s===inv.s)||null:null}
+async function invAttach(t,inv){const T=Object.assign({},S.tx[t.id]||t,{inv:{s:inv.s,k:inv.k,no:inv.no,d:inv.d,tm:inv.tm,tot:inv.tot,net:inv.net,vat:inv.vat,disc:inv.disc,it:inv.it}});
+  if(!T.time&&inv.tm)T.time=inv.tm;if(!T.cat||T.cat==='other')T.cat='food';await putTx(T);try{memoClear()}catch(e){}return T}
+/* آخر سعر لنفس الصنف (الباركود) قبل هذه الفاتورة */
+function invPrevPrice(ean,t){let best=null;for(const x of list()){if(!x.inv||x.id===t.id||!x.inv.it||(x.inv.d||x.date)>=(t.inv.d||t.date))continue;const r=x.inv.it.find(y=>y[0]===ean);if(r&&(!best||(x.inv.d||x.date)>best.d))best={d:x.inv.d||x.date,p:r[3],n:r[1]}}return best}
+function invSumHtml(t){const v=t.inv;if(!v)return '';const n=v.it.length,q=v.it.reduce((a,x)=>a+(+x[2]||0),0);let up=0,dn=0;v.it.forEach(x=>{const P=invPrevPrice(x[0],t);if(P){if(x[3]>P.p+0.0005)up++;else if(x[3]<P.p-0.0005)dn++}});
+  return `<div class="inv-sum"><b>🛒 فاتورة ${esc(v.s)}${v.no?' · <bdi dir="ltr">'+esc(v.no)+'</bdi>':''}</b><small>${countWord(n,'صنف','صنفان','أصناف','صنفًا')} · ${countWord(Math.round(q),'قطعة','قطعتان','قطع','قطعة')}${v.disc?' · وفّرت '+money(v.disc)+' خصومات':''}${v.vat?' · ضريبة '+money(v.vat):''}${up||dn?' · مقارنة بآخر مرة: '+(up?'⬆︎ '+up+' أغلى':'')+(up&&dn?' · ':'')+(dn?'⬇︎ '+dn+' أرخص':''):''}</small>
+   <div class="chips"><button class="chip pay" data-inv="view|${esc(t.id)}">📋 الأصناف</button><button class="chip" data-inv="del|${esc(t.id)}">فك الفاتورة</button></div></div>`}
+function invTableHtml(t){const v=t.inv;return `<div class="inv-tbl"><table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>المجموع</th><th>آخر مرة</th></tr></thead><tbody>${v.it.map((x,i)=>{const P=invPrevPrice(x[0],t);const df=P?r3(x[3]-P.p):0;
+  return `<tr><td class="c-n">${i+1}</td><td class="c-name"><b dir="ltr">${esc(x[1]||x[0])}</b><small dir="ltr">${esc(x[0])}</small></td><td class="num c-q" data-l="الكمية">${+x[2]%1?(+x[2]).toFixed(3):+x[2]}</td><td class="num c-p" data-l="السعر">${inv3(x[3])}</td><td class="num c-d" data-l="الخصم">${x[4]?inv3(Math.abs(x[4])):'—'}</td><td class="num c-t"><b>${inv3(x[5])}</b></td><td class="c-l">${P?`<small class="${df>0.0005?'inv-up':df<-0.0005?'inv-dn':''}">${df>0.0005?'⬆︎ +'+inv3(df):df<-0.0005?'⬇︎ '+inv3(Math.abs(df)):'= نفس السعر'}<br>${esc(fmtD(P.d))}</small>`:'<small class="note">أول مرة</small>'}</td></tr>`}).join('')}</tbody>
+  <tfoot><tr><td class="c-n"></td><td class="c-name">الإجمالي</td><td class="num c-q" data-l="القطع">${Math.round(v.it.reduce((a,x)=>a+(+x[2]||0),0))}</td><td class="c-p"></td><td class="num c-d" data-l="الخصومات">${v.disc?inv3(v.disc):'—'}</td><td class="num c-t"><b>${inv3(v.tot)}</b></td><td class="c-l"><small>منها ضريبة ${inv3(v.vat||0)}</small></td></tr></tfoot></table></div>`}
+function invView(t,back){const L=document.getElementById('layer');t=S.tx[t.id]||t;const v=t.inv;if(!v)return;
+  L.innerHTML=`${sheetTop('فاتورة '+v.s)}<h2 style="margin-top:0" data-nofold>🛒 ${esc(v.s)}</h2><p class="note">${esc(fmtD(v.d||t.date))}${v.tm?' · '+esc(v.tm):''}${v.no?' · فاتورة <bdi dir="ltr">'+esc(v.no)+'</bdi>':''} · <b class="num">${money(v.tot)}</b></p>
+   ${invTableHtml(t)}<div class="actions"><button class="btn ghost block" data-invclose="1">${back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=e=>{if(e.target.closest('[data-invclose],[data-close]')){if(back)back();else{L.innerHTML='';render()}}}}
+/* نافذة الاستيراد: اختر الملف ← معاينة ← اربط بالعملية */
+let INV_CUR=null;
+function openInvImport(t,back){const L=document.getElementById('layer');INV_CUR={t:t?t.id:null,back:back||null,inv:null};invDraw()}
+function invDraw(){const L=document.getElementById('layer');const C=INV_CUR;const v=C.inv;const t=C.t?S.tx[C.t]:null;
+  const body=!v?`<p class="note">اختر فاتورة المشتريات الإلكترونية (PDF) كما وصلتك من المتجر (لولو مثلًا). تُقرأ الأصناف والأسعار والخصومات، وتُربط بعملية الشراء من رسالة البنك أو الكشف.</p>
+    <input type="file" id="invFile" accept="application/pdf,.pdf" hidden><label class="btn block" for="invFile">📄 اختر ملف الفاتورة (PDF)</label><div id="invErr"></div>`
+   :(()=>{const dup=invDupTx(v);const cs=t?[{t,sc:9}]:invCands(v);
+     return `<div class="inv-sum"><b>🛒 ${esc(v.s)}${v.no?' · <bdi dir="ltr">'+esc(v.no)+'</bdi>':''}</b><small>${esc(fmtD(v.d))}${v.tm?' '+esc(v.tm):''} · ${countWord(v.it.length,'صنف','صنفان','أصناف','صنفًا')} · الإجمالي <b class="num">${money(v.tot)}</b>${v.disc?' · خصومات '+money(v.disc):''}${v.ok?' ✓ مجموع الأصناف مطابق':' ⚠️ مجموع الأصناف '+money(r3(v.it.reduce((a,x)=>a+x[5],0)))}</small></div>
+      ${dup?`<div class="infobox"><span>هذه الفاتورة مربوطة من قبل بعملية ${esc(fmtD(dup.date))} · ${money(dup.amount)}.</span></div><button class="btn block" data-inv="open|${esc(dup.id)}">فتح العملية</button>`
+      :cs.length?`<b>اربطها بعملية الشراء:</b><div class="tc-links">${cs.slice(0,5).map((x,k)=>`<button class="tc-link" data-inv="link|${esc(x.t.id)}"><span>🛒</span><span class="tc-ln"><b>${esc(x.t.note||x.t.merchant||'عملية')}</b><small>${esc(fmtD(x.t.date))}${x.t.time?' '+esc(x.t.time):''} · ${money(x.t.amount)}${x.t.via==='sms'?' · من رسالة البنك':x.t.src?' · من الكشف':''}${x.t.inv?' · لها فاتورة':''}</small></span>${k===0&&x.sc>=5?'<em class="tc-same">الأقرب ✓</em>':''}</button>`).join('')}</div>`
+      :`<div class="infobox"><span>لم أجد عملية بنفس المبلغ ${money(v.tot)} بين ${esc(fmtD(addDays(v.d,-1)))} و${esc(fmtD(addDays(v.d,3)))}. ربما لم تصل رسالة البنك بعد، أو دفعت نقدًا.</span></div>
+        <button class="btn block" data-inv="new|">＋ سجّلها عملية شراء جديدة مع الأصناف</button>`}
+      <details class="inv-pv"><summary>معاينة الأصناف</summary>${invTableHtml({id:'_',inv:v,date:v.d})}</details>
+      <button class="linkbtn" data-inv="again|">اختيار ملف آخر</button>`})();
+  L.innerHTML=`${sheetTop('فاتورة مشتريات')}<h2 style="margin-top:0" data-nofold>🛒 فاتورة مشتريات</h2>${body}<div class="actions"><button class="btn ghost block" data-invclose="1">${C.back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=null;L.onclick=e=>{if(e.target.closest('[data-invclose],[data-close]')){const b=INV_CUR&&INV_CUR.back;INV_CUR=null;if(b)b();else{L.innerHTML='';render()}}};
+  L.onchange=async e=>{if(e.target.id!=='invFile'||!e.target.files[0])return;const f=e.target.files[0];const E=document.getElementById('invErr');E.innerHTML='<p class="note">⏳ جارٍ القراءة…</p>';
+    try{const r=await invReadPdf(await f.arrayBuffer());const v=invParse(r);if(!v){E.innerHTML='<div class="errbox">لم أتعرّف على أصناف في هذا الملف. إن كانت فاتورة مشتريات، أرسل نسخة منها لـ Claude ليضيف صيغة هذا المتجر.</div>';return}INV_CUR.inv=v;invDraw()}
+    catch(er){E.innerHTML='<div class="errbox">'+esc(er&&er.message==='lib'?'تعذّر تحميل قارئ PDF. افتح التطبيق مرة مع الإنترنت ثم أعد المحاولة.':'تعذّر فتح الملف. تأكد أنه PDF غير محمي.')+'</div>'}}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-inv]');if(!b||!b.isConnected)return;e.stopPropagation();const [a,id]=b.dataset.inv.split('|');const C=INV_CUR;
+  if(a==='again'){C.inv=null;invDraw();return}
+  if(a==='view'){const t=S.tx[id];if(!t)return;invView(t,()=>openTxCard(S.tx[id]));return}
+  if(a==='add'){const t=S.tx[id];if(!t)return;openInvImport(t,()=>openTxCard(S.tx[id]));return}
+  if(a==='open'){const t=S.tx[id];INV_CUR=null;if(t)openTxCard(t);return}
+  if(a==='del'){const t=S.tx[id];if(!t||!t.inv)return;if(!confirm('فك فاتورة المشتريات عن هذه العملية؟ العملية نفسها تبقى.'))return;const old=t.inv;const T=Object.assign({},t);delete T.inv;await putTx(T);try{memoClear()}catch(er){}try{openTxCard(S.tx[id])}catch(er){render()}
+    toast('فُكّت الفاتورة',async()=>{await putTx(Object.assign({},S.tx[id],{inv:old}));try{openTxCard(S.tx[id])}catch(er){render()}});return}
+  if(!C||!C.inv)return;
+  if(a==='link'){const t=S.tx[id];if(!t)return;if(t.inv&&t.inv.no!==C.inv.no&&!confirm('لهذه العملية فاتورة أخرى. استبدالها؟'))return;const T=await invAttach(t,C.inv);INV_CUR=null;toast('🛒 رُبطت فاتورة '+C.inv.s+' ('+countWord(C.inv.it.length,'صنف','صنفان','أصناف','صنفًا')+')');openTxCard(T);return}
+  if(a==='new'){const v=C.inv;INV_CUR=null;document.getElementById('layer').innerHTML='';openSheet(null,{type:'exp',amount:v.tot,cat:'food',date:v.d||today(),note:v.s,method:'card',time:v.tm||undefined,inv:{s:v.s,k:v.k,no:v.no,d:v.d,tm:v.tm,tot:v.tot,net:v.net,vat:v.vat,disc:v.disc,it:v.it}});return}},true);
 /* ===================== 2.131: متابعة رسائل البنك =====================
  * سجل مرتب لكل رسالة وصلت من الصندوق: ماذا حدث لها (سُجّلت، تنتظر، مكررة، ليست بنكية)، والمبلغ والمحل والرصيد بعدها.
  * وفحص ذكي: قبل ضبط الرصيد على رصيد البنك، يقارنه بما توقعه التطبيق؛ والفرق يعني غالبًا عملية لم تصل رسالتها (رسوم، تحويل، شراء بلا رسالة). */
@@ -8790,7 +8876,7 @@ function sDir(){const T=t=>()=>sGoTab(t);return [
  ['🎯 الميزانية والادخار',[['🗓️','تجهيز شهر قادم','خطه الشهر القادم استراتيجيه دراسه جدوى اولويات تجهيز ميزانيه مستقبل',()=>openFuturePlan()],['🍩','الميزانية الشهرية','ميزانيه شهريه خطتي',T('mbud')],['🎯','ميزانية تلقائية لكل بند','ميزانية بند سقف حد متوسط اقتراح وقود بقالة مطاعم',()=>openAutoBudget()],['🗓️','الميزانية الأسبوعية','ميزانيه اسبوعيه سقف',()=>openWkSet()],['💰','الادخار الذكي','ادخار ذكي اهداف',T('smartsav')],['🔒','الادخار المحمي','ادخار محمي',()=>openSvlSet()],['📆','المصاريف الموسمية','رمضان العيد مدارس موسمي',()=>openSeasonal()],['👧','حسابات الأبناء','ابناء ميرة ملهم حصالة تحدي',()=>openKids()],['👧','صفحة الابن','صفحة الطفل وضع الطفل ابن ابنة يرى رصيده هدف',()=>openKidModeSetup()],['🪙','الذهب','ذهب سعر زكاة',()=>openGold()],['✈️','وضع السفر','سفر رحلة عملة',()=>openTravel()]]],
  ['📊 التقارير والتحليل',[['📊','التقارير الشهرية والسنوية','تقرير احصائيات',T('reports')],['📅','تقويم المصروف','تقويم ايام اسابيع مقارنه توقع',()=>openSpendCal('month',curM())],['📈','التوقعات ومقارنة الأشهر','توقع مقارنه الاشهر',()=>openMonthFc()],['📬','التقارير الدورية','تقرير يومي اسبوعي شهري سنوي',()=>openPeriodRep('week')],['🗓️','مراجعة الأسبوع','مراجعه اسبوعيه',()=>openWkReview()],['📋','مراجعة الشهر','مراجعه نهايه الشهر اقفال',()=>openReview()],['🧠','عاداتي في الصرف','بلا صرف سبب الشراء انتظر',()=>openHabits('ns')],['📍','الجهات والمحلات','محلات محطه مطعم',()=>openMerch()],['🖨️','طباعة تقرير','طباعه pdf',()=>openPrintSheet()],['📧','إرسال التقارير بالإيميل','ايميل gmail',()=>openEmailRep()]]],
  ['🏦 البنك والرسائل',[['🩺','فحص صندوق رسائل البنك','فحص مشكلة الرسائل لا تخصم لا تسجل الاختصار تشخيص',()=>openBoxDiag()],['🗣️','رصيدي عبر Siri','سيري siri رصيدي اختصار shortcut صوت كم رصيدي',()=>openSiriBal()],['🧾','كشف الحساب من رسائل البنك','كشف حساب يومي شهري سنوي رسائل',()=>openBoxStmt()],['📩','سجل الرسائل المقروءة','سجل رسائل البنك مقروءه متابعه ارصده',()=>openBoxFeed()],['📮','رسائل البنك التلقائية: الإعداد والدليل','صندوق اختصار تلقائي اتمتة دليل شرح خطوات تعليمات ربط الاختصارات تسجيل رسائل البنك تلقائيا',()=>openSmsBox()],['💬','قراءة رسالة بنك (لصق)','رسالة sms لصق',()=>openImport()],['⚡','تسجيل الرسائل تلقائيًا','اتمتة اختصارات',()=>openShortcutGuide()],['🏦','استيراد كشف البنك PDF','كشف pdf excel استيراد مسقط الوطني',()=>openStmt()],['📊','تحليل كشوفات البنوك','تحليل كشف بنك',()=>openBankAnalysis()],['🧾','عمليات الكشوفات المستوردة','عمليات الكشف مستورده',()=>openStmtTx()]]],
- ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة قرض قروض متأخرات قسط بنك مسقط loan overdue',()=>openBillNotes()],['📲','ربط جهاز جديد','ربط جهاز جديد مزامنة ويندوز ايباد رمز رابط google drive درايف',()=>{if(Sync.linked())openDevLink();else{S.tab='settings';S.pt_settings='data';render()}}],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
+ ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة قرض قروض متأخرات قسط بنك مسقط loan overdue',()=>openBillNotes()],['🏷️','إدارة البنود','بنود فئات تصنيف اسم صورة أيقونة لون ترتيب دمج تكرار إخفاء ميزانية categories',()=>openCatMgr('exp')],['🛒','فواتير المشتريات','فاتورة مشتريات لولو سوبر ماركت هايبر اصناف أسعار pdf receipt invoice',()=>openInvImport(null)],['📲','ربط جهاز جديد','ربط جهاز جديد مزامنة ويندوز ايباد رمز رابط google drive درايف',()=>{if(Sync.linked())openDevLink();else{S.tab='settings';S.pt_settings='data';render()}}],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
  ['🚗 الممتلكات',[['🚗','السيارات','سياره تامين ملكيه',T('cars')],['🔧','خطة صيانة السيارات','صيانه زيت فحص',()=>openMplan({})],['🧭','المستشار المالي','مستشار نصائح',T('advisor')],['💼','مشروعي (الزمرة الملكية)','مشروع الزمرة',()=>openBiz()]]],
  ['⚙️ التطبيق والبيانات',[['📖','كتالوج التطبيق','كتالوج دليل المهام شرح مبتدئ كل المميزات ماذا استطيع',()=>openCatalog(0)],['🗂️','البنود والالتزامات والربط','بند جديد بنود خاصة فئة جديدة ارقام هاتف تحويل محفوظة التزام فاتورة ربط دفعة كهرباء مياه انترنت ايجار مدرسة',()=>openXData()],['🧱','ترتيب الرئيسية','ترتيب الرئيسية تصغير تكبير خانات اخفاء الصفحة الرئيسية',()=>openHomeLayout()],['🛡️','حماية بياناتي وسلامتها','نسخة احتياطية backup مزامنة درايف فحص سلامة تكرار حماية البيانات',()=>openDataCare()],['🔐','قفل التطبيق وبصمة الوجه','قفل رمز سري بصمة الوجه face id حماية كلمة السر',()=>openLockMgr()],['⚙️','الضبط','اعدادات مزامنه قفل',T('settings')],['🗄️','إدارة البيانات','ديون حسابات اشخاص استيراد تصدير',T('budget')],['🎨','المظهر واللون','مظهر لون ليلي تصميم',()=>openLook()],['🖼️','صورة الرئيسية','صوره خلفيه',()=>openHeroPick()],['🏷️','التصنيف السريع','تصنيف فئه',()=>openCatQuick()],['🔍','فحص التكرار الشامل','تكرار مكرر',()=>openDupAll()],['🔍','فحص تكرار الكشوفات','تكرار كشف',()=>openDupScan()],['🧹','مسح وإعادة إدخال فترة','مسح حذف',()=>openPurge()],['🆕','ما الجديد','تحديثات اصدار',()=>openChangelog()],['📖','الشروحات التعليمية','شرح تعليم جولة',()=>tourWelcome(true)]]]]}
 function leanOn(){return !S.settings||S.settings.homeLean!==false}
@@ -8907,6 +8993,8 @@ const CAT_INFO={
  'قفل التطبيق وبصمة الوجه':['يحمي التطبيق برمز سري وبصمة الوجه عند فتحه.','فعّله برمز من 4 إلى 8 أرقام، واختر متى يُقفل.'],
  'الضبط':['كل إعدادات التطبيق: المزامنة والقفل والإشعارات.','غيّر الإعداد الذي تحتاجه فقط.'],
  'فواتير الرسائل':['رسائل الكهرباء والمياه والهاتف والإنترنت، ورسائل القروض من البنك (المتأخرات والقسط والرصيد المتبقي)، تُقرأ من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات، فتعرف فورًا هل هي مطابقة أم أعلى أم أقل.','إذا اختلف المبلغ اضغط «اعتمد» ليصير مبلغ هذا الشهر، أو «اعتمد تلقائيًا دائمًا». ومن الصفحة نفسها تجرّب أي رسالة بلصقها.'],
+ 'إدارة البنود':['كل بنود المصروفات والدخل في مكان واحد: غيّر الاسم والصورة واللون والترتيب، وأخفِ ما لا تستعمله، وادمج المتكرر فتصبح أرقامك صحيحة، وشاهد تفاصيل كل بند وضع ميزانيته.','من الضبط ← البنود ← «🏷️ إدارة البنود»، أو من بطاقة أي عملية ← «⚙️ إدارة البنود».'],
+ 'فواتير المشتريات':['أرفق فاتورة السوبر ماركت الإلكترونية (PDF) مثل لولو، فتُربط بعملية الشراء من رسالة البنك، وترى كل صنف بسعره وخصمه، وهل صار أغلى أو أرخص من آخر مرة.','من بطاقة عملية الشراء: «📄 أرفق فاتورة المشتريات». أو من الدليل: «فواتير المشتريات» واختر الملف.'],
  'ربط جهاز جديد':['اربط كمبيوتر ويندوز أو آيباد بنفس بياناتك بسهولة، وشاهد كل أجهزتك: من يعمل الآن ومن توقف، مع إمكانية إيقاف جهاز مفقود.','من جهازك المربوط: الضبط ← المزامنة ← «📲 ربط جهاز جديد» ← شارك الرابط. افتحه على الجهاز الجديد، اضغط «ربط Google Drive» واختر نفس حسابك.'],
  'إقراض الناس':['المبالغ التي أقرضتها للناس: لمن، كم بقي، ومتى موعد السداد. لا تُحسب مصروفًا، لكنها تُخصم من رصيدك حتى تعود.','عند إضافة مصروف اختر «🤝 إقراض شخص» ثم الشخص والمدة. وعندما يعيد لك المبلغ اضغط «↩️ استلمت مبلغًا» أو اختره من بطاقة الإيداع.'],
  'إدارة البيانات':['الديون والحسابات والأشخاص، والاستيراد والتصدير.','اختر القسم الذي تريد تعديله.'],
@@ -9860,11 +9948,104 @@ function repExtraSheets(R,has,sub,out){
   if(has('upcoming')){const X=repUpcoming();if(X.length)out.push({name:'القادم',title:'الالتزامات القادمة (30 يومًا)',sub,head:[['الموعد','d'],['الالتزام','s',22],['الفئة','s',16],['المبلغ','n'],['الحالة','s',10]],rows:X,totals:[3]})}}
 
 /* ---------- 28ح. أسماء الفئات قابلة للتعديل ---------- */
-function applyCatNames(){const N=S.settings.catNames||{};EXP_CATS.concat(INC_CATS).forEach(c=>{if(c.n0===undefined)c.n0=c.n;c.n=(N[c.id]&&String(N[c.id]).trim())||c.n0})}
-function catNamesHtml(){return `<div class="panel stack setbox"><span class="note">غيّر اسم أي فئة كما تحب، ويظهر الاسم الجديد في كل مكان وفي التقارير. اتركه فارغًا لترجع للاسم الأصلي.</span>
-  ${EXP_CATS.concat(INC_CATS).map(c=>`<div class="rscat"><span><b style="color:${c.c}">●</b> <small class="note">${esc(c.n0||c.n)}</small></span><input class="inp" data-catn="${c.id}" value="${esc((S.settings.catNames||{})[c.id]||'')}" placeholder="${esc(c.n0||c.n)}" maxlength="30" style="max-width:170px"></div>`).join('')}</div>`}
-
-
+function applyCatNames(){const N=S.settings.catNames||{};EXP_CATS.concat(INC_CATS).forEach(c=>{if(c.n0===undefined)c.n0=c.n;c.n=(N[c.id]&&String(N[c.id]).trim())||c.n0});try{applyCatEdits()}catch(e){}}
+/* ===================== 2.152: 🏷️ إدارة البنود — مكان واحد لكل البنود =====================
+ * يجمع ما كان متفرقًا في ثلاثة أماكن، بنفس البيانات القديمة (لا ترحيل ولا فقدان):
+ *   الاسم:   S.settings.catNames[id] للبنود الأصلية · S.settings.xcats[].n للبنود الخاصة
+ *   الصورة:  S.settings.icons['cat:'+id] = {t:'svg'|'emo'|'img', v, c}  (اللون يصير لون البند في كل الرسوم)
+ *   الترتيب: S.settings.catOrder = {exp:[ids], inc:[ids]}   الإخفاء: S.settings.catHide = {id:1}
+ * applyCatEdits() يطبّقها على EXP_CATS/INC_CATS نفسها (نفس الكائنات التي تقرؤها كل الصفحات)، فالترتيب واللون والاسم واحد في كل مكان.
+ * الإخفاء يخص قوائم الاختيار فقط؛ عمليات البند المخفي تبقى محسوبة باسمها.
+ * الدمج catMerge(from,to): ينقل كل العمليات وكل الإشارات (الميزانيات، الأهداف، تعلّم المحلات، القواعد، الالتزامات، أرقام التحويل…)
+ *   ثم يحذف البند الخاص أو يخفي البند الأصلي — فلا يتكرر بندان لنفس الشيء ولا تنقسم الأرقام. مع «تراجع». */
+const CAT_FALLBACK=new Set(['other','iother']);
+function catNorm(s){return String(s||'').replace(/\s*\(.*?\)\s*/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\bال/g,'').replace(/[^؀-ۿa-z0-9]/gi,'').toLowerCase()}
+function catTypeOf(id){return INC_CATS.some(c=>c.id===id)?'inc':'exp'}
+function catList(type){return type==='inc'?INC_CATS:EXP_CATS}
+function applyCatEdits(){if(!S||!S.settings)return;const H=S.settings.catHide||{},O=S.settings.catOrder||{};
+  [['exp',EXP_CATS],['inc',INC_CATS]].forEach(([k,A])=>{A.forEach((c,i)=>{if(c.i0===undefined)c.i0=c.x?100+i:i;if(c.c0===undefined)c.c0=c.c;const o=icoOv('cat:'+c.id);c.c=(o&&o.c)||c.c0;c.hid=!CAT_FALLBACK.has(c.id)&&!!H[c.id]});
+    const ord=Array.isArray(O[k])?O[k]:[];const pos=id=>{const j=ord.indexOf(id);return j<0?1e4:j};
+    A.sort((a,b)=>(CAT_FALLBACK.has(a.id)?1:0)-(CAT_FALLBACK.has(b.id)?1:0)||pos(a.id)-pos(b.id)||a.i0-b.i0)})}
+function catPickList(type,cur){return catList(type).filter(c=>!c.hid||c.id===cur)}
+/* الأرقام لكل بند */
+function catStats(id){const m=curM();let n=0,mo=0,all=0;for(const t of list()){if(t.cat!==id)continue;n++;all+=+t.amount||0;if(mOf(t.date)===m)mo+=+t.amount||0}return {n,mo:r3(mo),all:r3(all)}}
+/* بندان متشابهان في الاسم (نفس النوع) = تكرار محتمل */
+function catDups(type){const A=catList(type).filter(c=>!c.hid);const out=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=catNorm(A[i].n),b=catNorm(A[j].n);if(!a||!b)continue;
+  if(a===b||(Math.min(a.length,b.length)>=4&&(a.includes(b)||b.includes(a))))out.push([A[i],A[j]])}return out}
+/* كل مكان يحفظ رقم البند */
+const CAT_KEYED=['budgets','catGoal','catNames'];/* خرائط مفتاحها البند */
+const CAT_VALMAP=['merchantCats','catRules','stmtLearn','merchMap'];/* خرائط قيمتها البند */
+function catRefsWalk(o,from,to,depth){if(!o||typeof o!=='object'||depth>6)return 0;let n=0;
+  if(Array.isArray(o)){o.forEach(x=>{n+=catRefsWalk(x,from,to,depth+1)});return n}
+  for(const k of Object.keys(o)){const v=o[k];if((k==='cat'||k==='category')&&v===from){o[k]=to;n++}else if(v&&typeof v==='object')n+=catRefsWalk(v,from,to,depth+1)}return n}
+async function catMerge(from,to){if(!from||!to||from===to||CAT_FALLBACK.has(from))return null;const snapS=JSON.stringify(S.settings);const T=Object.values(S.tx||{}).filter(t=>t&&t.cat===from);const snapT=T.map(t=>Object.assign({},t));
+  const St=S.settings;
+  if(St.budgets&&St.budgets[from]!=null){const B=Object.assign({},St.budgets);B[to]=r3((+B[to]||0)+(+B[from]||0));delete B[from];St.budgets=B}
+  if(St.catGoal&&St.catGoal[from]){const G=Object.assign({},St.catGoal);if(!G[to])G[to]=G[from];delete G[from];St.catGoal=G}
+  if(St.catNames&&St.catNames[from]!=null){const N=Object.assign({},St.catNames);delete N[from];St.catNames=N}
+  CAT_VALMAP.forEach(k=>{const M=St[k];if(!M||typeof M!=='object')return;let ch=0;const C=Object.assign({},M);for(const x of Object.keys(C)){if(C[x]===from){C[x]=to;ch=1}else if(C[x]&&typeof C[x]==='object'&&C[x].cat===from){C[x]=Object.assign({},C[x],{cat:to});ch=1}}if(ch)St[k]=C});
+  ['recurring','phoneMap','seasonal','xplans','payees','rescue','incomes'].forEach(k=>{if(St[k])catRefsWalk(St[k],from,to,0)});
+  if(St.rescue&&St.rescue.caps&&St.rescue.caps[from]!=null){const C=Object.assign({},St.rescue.caps);C[to]=r3((+C[to]||0)+(+C[from]||0));delete C[from];St.rescue=Object.assign({},St.rescue,{caps:C})}
+  if(Array.isArray(S.mdShowCats))S.mdShowCats=S.mdShowCats.map(x=>x===from?to:x);
+  if(St.icons&&St.icons['cat:'+from]){const I=Object.assign({},St.icons);delete I['cat:'+from];St.icons=I}
+  if(xcatGet(from)){St.xcats=xcats().filter(x=>x.id!==from)}else{St.catHide=Object.assign({},St.catHide||{},{[from]:1})}
+  if(T.length)await putTxMany(T.map(t=>Object.assign({},t,{cat:to})));xcatsSync();applyCatEdits();await putSettings();try{memoClear()}catch(e){}
+  return {n:T.length,undo:async()=>{S.settings=JSON.parse(snapS);if(snapT.length)await putTxMany(snapT);XC_SIG='';xcatsSync();applyCatEdits();await putSettings();try{memoClear()}catch(e){}}}}
+/* ---------- النافذة ---------- */
+const CM={type:'exp',merge:'',add:false,ic:'📦',back:null,det:''};
+/* تفاصيل البند للمراجعة والتخطيط: آخر 6 أشهر، المتوسط، أكثر الأماكن، والميزانية بضغطة */
+function cmDetHtml(c){const cm=curM();const inc=catTypeOf(c.id)==='inc';const M=[5,4,3,2,1,0].map(k=>{const m=shiftMonth(cm,-k);const v=r3(list().filter(t=>t.cat===c.id&&mOf(t.date)===m&&!t.own).reduce((a,t)=>a+(+t.amount||0),0));return {m,v}});
+  const mx=Math.max(0.001,...M.map(x=>x.v));const past=M.slice(0,5).filter(x=>x.v>0.0005);const avg=inc?(past.length?r3(past.reduce((a,x)=>a+x.v,0)/past.length):0):catAvg3(c.id);const now=M[5].v;
+  const P={};list().filter(t=>t.cat===c.id&&!t.own&&daysBetween(t.date,today())<=180).forEach(t=>{const k=mkey(t.merchant||t.note)||'—';const o=P[k]=P[k]||{n:t.merchant||t.note||'بدون وصف',v:0,c:0};o.v+=+t.amount||0;o.c++});
+  const top=Object.values(P).sort((a,b)=>b.v-a.v).slice(0,4);const bud=+((S.settings.budgets||{})[c.id])||0;
+  return `<div class="cm-det"><div class="cmd-bars">${M.map(x=>`<div class="cmd-bar${x.m===cm?' now':''}"><i style="height:${Math.max(3,Math.round(x.v/mx*56))}px"></i><small>${esc(monthName(x.m).split(' ')[0])}</small><b class="num">${x.v?Math.round(x.v):'—'}</b></div>`).join('')}</div>
+   <div class="cm-kp"><span>المتوسط الشهري<b class="num">${money(avg)}</b></span><span>هذا الشهر<b class="num">${money(now)}</b></span>${!inc?`<span>الميزانية<b class="num">${bud?money(bud):'—'}</b></span>`:''}</div>
+   ${!inc&&avg&&now>avg*1.15?`<small class="cm-warn">⬆︎ هذا الشهر أعلى من المعتاد بـ ${money(r3(now-avg))}</small>`:''}
+   ${top.length?`<div class="cm-top"><small>أكثر الأماكن (آخر 6 أشهر):</small>${top.map(o=>`<div><span>${esc(String(o.n).slice(0,32))}</span><small>${countWord(o.c,'مرة','مرتان','مرات','مرة')}</small><b class="num">${money(r3(o.v))}</b></div>`).join('')}</div>`:''}
+   ${!inc?`<div class="chips"><small>خطة الشهر القادم:</small>${avg?`<button class="chip pay" data-cm="bud|${esc(c.id)}|${avg}">ميزانية = المتوسط ${money(avg)}</button><button class="chip" data-cm="bud|${esc(c.id)}|${r3(avg*0.9)}">وفّر 10%: ${money(r3(avg*0.9))}</button>`:''}${bud?`<button class="chip" data-cm="bud|${esc(c.id)}|0">إلغاء الميزانية</button>`:''}</div>`:''}</div>`}
+function openCatMgr(type,back){CM.type=type||CM.type||'exp';CM.merge='';CM.add=false;CM.back=back||null;cmDraw()}
+function cmDraw(){const L=document.getElementById('layer');xcatsSync();applyCatNames();applyCatEdits();const A=catList(CM.type);const D=catDups(CM.type);
+  const row=(c,i)=>{const s=catStats(c.id);const fb=CAT_FALLBACK.has(c.id);const custom=!!c.x;const mg=CM.merge===c.id;
+    return `<div class="cm-row${c.hid?' cm-hid':''}" data-cmid="${esc(c.id)}"><button class="cm-ic" data-cm="ic|${esc(c.id)}" aria-label="تغيير الصورة">${cbadge(c.id)}</button>
+     <div class="cm-n" data-cm="det|${esc(c.id)}" role="button" tabindex="0"><b>${esc(c.n)} <span class="cm-more">${CM.det===c.id?'▴':'▾ التفاصيل'}</span></b><small>${s.n?countWord(s.n,'عملية','عمليتان','عمليات','عملية')+' · هذا الشهر '+money(s.mo):'لا عمليات'}${custom?' · بند خاص':''}${c.hid?' · مخفي من الاختيار':''}${!custom&&c.n0&&c.n!==c.n0?' · الأصل «'+esc(c.n0)+'»':''}</small></div>
+     <div class="cm-a"><button class="cm-b" data-cm="up|${esc(c.id)}" ${i===0||fb?'disabled':''} aria-label="أعلى">▲</button><button class="cm-b" data-cm="dn|${esc(c.id)}" ${fb||i>=A.length-2?'disabled':''} aria-label="أسفل">▼</button>
+      <button class="chip" data-cm="ren|${esc(c.id)}">✏️ الاسم</button>${fb?'':`<button class="chip" data-cm="hide|${esc(c.id)}">${c.hid?'👁 إظهار':'🙈 إخفاء'}</button><button class="chip" data-cm="mg|${esc(c.id)}">🔀 دمج</button>`}${custom?`<button class="chip cm-del" data-cm="del|${esc(c.id)}">🗑 حذف</button>`:''}</div>
+     ${CM.det===c.id?safe('تفاصيل البند',()=>cmDetHtml(c)):''}
+     ${mg?`<div class="cm-mg"><small>انقل ${s.n?countWord(s.n,'عملية','عمليتين','عمليات','عملية')+' و':''}كل إعدادات «${esc(c.n)}» إلى:</small><div class="chips">${A.filter(x=>x.id!==c.id&&!x.hid).map(x=>`<button class="chip" data-cm="mgto|${esc(c.id)}|${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`:''}</div>`};
+  L.innerHTML=`${sheetTop('إدارة البنود')}<h2 style="margin-top:0" data-nofold>🏷️ إدارة البنود</h2>
+   <p class="note">الاسم والصورة واللون والترتيب هنا يظهر في كل صفحات التطبيق والتقارير ويُزامَن مع أجهزتك. اضغط الصورة لتغييرها.</p>
+   <div class="seg"><button class="n" data-cm="type|exp" aria-pressed="${CM.type==='exp'}">المصروفات (${EXP_CATS.length})</button><button class="n" data-cm="type|inc" aria-pressed="${CM.type==='inc'}">الدخل (${INC_CATS.length})</button></div>
+   ${D.length?`<div class="cm-dup"><b>⚠️ بنود متشابهة قد تقسم أرقامك:</b>${D.map(([a,b])=>{const na=catStats(a.id).n,nb=catStats(b.id).n;const [f,t]=na>nb||(!a.x&&b.x)?[b,a]:[a,b];return `<div class="cm-dr"><span>«${esc(a.n)}» و«${esc(b.n)}»</span><button class="chip pay" data-cm="mgto|${esc(f.id)}|${esc(t.id)}">ادمج «${esc(f.n)}» في «${esc(t.n)}»</button></div>`}).join('')}</div>`:''}
+   <div class="cm-list">${A.map(row).join('')}</div>
+   ${CM.add?`<div class="cm-add"><input class="inp" id="cmN" maxlength="24" placeholder="اسم البند الجديد"><div class="tc-ics">${XC_ICONS.map(i=>`<button class="chip" data-cm="aic|${i}" aria-pressed="${CM.ic===i}">${i}</button>`).join('')}</div><div class="chips"><button class="chip pay" data-cm="addgo|">✓ إضافة</button><button class="chip" data-cm="addx|">إلغاء</button></div></div>`
+     :`<button class="btn block" data-cm="add|">＋ بند ${CM.type==='inc'?'دخل':'مصروف'} جديد</button>`}
+   <div class="actions"><button class="btn ghost block" data-cmclose="1">${CM.back?'رجوع':'إغلاق'}</button></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=e=>{if(e.target.closest('[data-cmclose],[data-close]')){const b=CM.back;CM.back=null;if(b)b();else{L.innerHTML='';render()}}}}
+async function cmSaveOrder(){const A=catList(CM.type);S.settings.catOrder=Object.assign({},S.settings.catOrder||{},{[CM.type]:A.map(c=>c.id)});applyCatEdits();await putSettings()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cm]');if(!b||!b.isConnected)return;e.stopPropagation();const [a,id,x]=b.dataset.cm.split('|');
+  if(a==='type'){CM.type=id;CM.merge='';CM.det='';cmDraw();return}
+  if(a==='det'){CM.det=CM.det===id?'':id;cmDraw();const r=document.querySelector('.cm-row[data-cmid="'+id+'"]');if(r)r.scrollIntoView({block:'nearest'});return}
+  if(a==='bud'){const v=+x||0;const B=Object.assign({},S.settings.budgets||{});if(v>0)B[id]=r3(v);else delete B[id];S.settings.budgets=B;await putSettings();cmDraw();toast(v>0?'✓ ميزانية «'+catOf(id).n+'» '+money(v)+' شهريًا':'أُلغيت الميزانية');return}
+  if(a==='ic'){const c=catOf(id);openIconPick('cat:'+id,c.n,cbadge(id),()=>cmDraw());return}
+  if(a==='ren'){const c=catOf(id);const n=prompt('اسم البند:',c.n);if(n==null)return;const v=n.trim().slice(0,30);
+    if(xcatGet(id)){const X=xcats().slice();const k=X.find(z=>z.id===id);k.n=v||k.n;S.settings.xcats=X;xcatsSync()}
+    else{const N=Object.assign({},S.settings.catNames||{});if(v&&v!==(c.n0||c.n))N[id]=v;else delete N[id];S.settings.catNames=N;applyCatNames()}
+    await putSettings();cmDraw();toast('✓ الاسم الجديد يظهر في كل الصفحات');return}
+  if(a==='up'||a==='dn'){const A=catList(CM.type);const i=A.findIndex(c=>c.id===id);const j=a==='up'?i-1:i+1;if(i<0||j<0||j>=A.length||CAT_FALLBACK.has(A[j].id))return;const t=A[i];A[i]=A[j];A[j]=t;await cmSaveOrder();cmDraw();return}
+  if(a==='hide'){const H=Object.assign({},S.settings.catHide||{});if(H[id])delete H[id];else H[id]=1;S.settings.catHide=H;applyCatEdits();await putSettings();cmDraw();toast(H[id]?'🙈 مخفي من قوائم الاختيار. عملياته تبقى محسوبة':'👁 ظهر في قوائم الاختيار');return}
+  if(a==='mg'){CM.merge=CM.merge===id?'':id;cmDraw();return}
+  if(a==='mgto'){const f=catOf(id),t=catOf(x);const s=catStats(id);if(!confirm('دمج «'+f.n+'» في «'+t.n+'»؟\n'+(s.n?'تنتقل '+countWord(s.n,'عملية','عمليتان','عمليات','عملية')+' ('+money(s.all)+') وميزانيتها وأهدافها.':'لا عمليات فيه.')+'\n'+(xcatGet(id)?'ثم يُحذف البند.':'ثم يُخفى البند الأصلي.')))return;
+    const R=await catMerge(id,x);if(!R)return;CM.merge='';cmDraw();toast('🔀 دُمج «'+f.n+'» في «'+t.n+'»'+(R.n?' ('+countWord(R.n,'عملية','عمليتان','عمليات','عملية')+')':''),async()=>{await R.undo();cmDraw()});return}
+  if(a==='del'){const others=catList(CM.type).filter(c=>c.id!==id&&!c.hid);const s=catStats(id);if(s.n){CM.merge=id;cmDraw();toast('اختر البند الذي تنتقل إليه عملياته');return}
+    if(!confirm('حذف البند «'+catOf(id).n+'»؟'))return;const R=await catMerge(id,CM.type==='inc'?'iother':'other');if(R){cmDraw();toast('🗑 حُذف',async()=>{await R.undo();cmDraw()})}return}
+  if(a==='add'){CM.add=true;cmDraw();const i=document.getElementById('cmN');if(i)i.focus();return}
+  if(a==='addx'){CM.add=false;cmDraw();return}
+  if(a==='aic'){CM.ic=id;const v=(document.getElementById('cmN')||{}).value;cmDraw();const i=document.getElementById('cmN');if(i&&v)i.value=v;return}
+  if(a==='addgo'){const n=((document.getElementById('cmN')||{}).value||'').trim();if(!n){toast('اكتب اسم البند');return}
+    const dup=catList(CM.type).find(c=>catNorm(c.n)===catNorm(n));if(dup){toast('يوجد بند بنفس الاسم: «'+dup.n+'»'+(dup.hid?' (مخفي، أظهرته)':''));if(dup.hid){const H=Object.assign({},S.settings.catHide||{});delete H[dup.id];S.settings.catHide=H;applyCatEdits();await putSettings()}CM.add=false;cmDraw();return}
+    await xcatAdd(n,CM.ic,CM.type);applyCatEdits();CM.add=false;cmDraw();toast('✓ أُضيف «'+n+'»');return}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmgr]');if(!b||!b.isConnected)return;e.stopPropagation();const [k,id]=String(b.dataset.cmgr).split('|');
+  const back=k==='tx'&&id&&S.tx[id]?()=>openTxCard(S.tx[id]):null;const t=k==='tx'&&id&&S.tx[id]&&S.tx[id].type==='inc'?'inc':'exp';openCatMgr(t,back)},true);
 /* ===== شريط أدعية الرزق والبركة المتحرك في الرئيسية (يُعدَّل من ⚙️ الضبط) ===== */
 const DB_SPEED={slow:['بطيء',0.42],mid:['متوسط',0.28],fast:['سريع',0.17]};
 function rzItemTxt(x){const t=String(x.q||x.t||'').replace(/\s*﴿[٠-٩0-9]+﴾\s*/g,' • ').replace(/\s*•\s*$/,'').trim();return (x.q?'﴿'+t+'﴾':'«'+t.replace(/[.،]$/,'')+'»')+(x.r?' ('+x.r+')':'')}
@@ -11108,11 +11289,11 @@ function openStmt(opt){opt=opt||{};const L=document.getElementById('layer');cons
 async function stReadFile(f){let P=null,txt='';
   if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const buf=await f.arrayBuffer();let r=null,pw='';
     for(let k=0;k<3;k++){try{r=await stReadPdf(buf.slice(0),pw);break}catch(er){if(er&&er.name==='PasswordException'){pw=prompt((k?'كلمة المرور غير صحيحة. أعد كتابتها':'الكشف محمي بكلمة مرور. اكتبها (لا تُحفظ)')+'\n'+f.name)||'';if(!pw)throw new Error('pw')}else throw er}}
-    if(!r)throw new Error('pw');txt=r.txt;P=stParsePages(r.pages);if(!P.rows.length&&r.txt.replace(/\s/g,'').length<50)throw new Error('scan')}
+    if(!r)throw new Error('pw');txt=r.txt;P=stParsePages(r.pages);if(!P.rows.length&&invLooks(r.txt))throw new Error('inv');if(!P.rows.length&&r.txt.replace(/\s/g,'').length<50)throw new Error('scan')}
   else if(/\.xlsx$/i.test(f.name)){const book=await readXlsx(await f.arrayBuffer());for(const rows of Object.values(book)){P=stFromTable(rows);if(P)break}}
   else{const t=await f.text();txt=t.slice(0,4000);P=stFromTable(stCsv(t))}
   if(!P||!P.rows.length)throw new Error('empty');return{P,txt}}
-function stErrTxt(er){const m=er&&er.message;return m==='pw'?'لم تُكتب كلمة المرور.':m==='lib'?'تعذّر تحميل قارئ PDF. افتح التطبيق مرة واحدة مع الإنترنت ليحفظه، ثم يعمل بدونه.':m==='scan'?'هذا الكشف صورة ممسوحة وليس نصًا، فلا يمكن قراءته. نزّل الكشف من تطبيق البنك مباشرة، أو بصيغة Excel.':m==='empty'?'لم أجد عمليات في هذا الملف. تأكد أنه كشف حساب يحتوي أعمدة التاريخ والمبلغ والرصيد.':'تعذّر قراءة الملف: '+esc(m||'')}
+function stErrTxt(er){const m=er&&er.message;return m==='inv'?'هذه فاتورة مشتريات وليست كشف حساب. افتحها من «فواتير المشتريات» (ابحث عنها في الدليل) أو من بطاقة عملية الشراء ← «📄 أرفق فاتورة المشتريات».':m==='pw'?'لم تُكتب كلمة المرور.':m==='lib'?'تعذّر تحميل قارئ PDF. افتح التطبيق مرة واحدة مع الإنترنت ليحفظه، ثم يعمل بدونه.':m==='scan'?'هذا الكشف صورة ممسوحة وليس نصًا، فلا يمكن قراءته. نزّل الكشف من تطبيق البنك مباشرة، أو بصيغة Excel.':m==='empty'?'لم أجد عمليات في هذا الملف. تأكد أنه كشف حساب يحتوي أعمدة التاريخ والمبلغ والرصيد.':'تعذّر قراءة الملف: '+esc(m||'')}
 function openStmtReview(P,st,fname,after){const L=document.getElementById('layer');const I=stClassify(P.rows,P.own,st.acc);if(st.range)I.forEach(x=>{if(x.date<st.range.from||x.date>st.range.to){x.on=false;x.out=true}});let flt='all';let upd=P.close!=null;let lim=60;let busy=false;
   const cats=t=>(t==='inc'?INC_CATS:EXP_CATS);
   const draw=()=>{const on=I.filter(x=>x.on);const sx=on.filter(x=>x.type==='exp').reduce((s,x)=>s+x.amount,0),si=on.filter(x=>x.type==='inc').reduce((s,x)=>s+x.amount,0);
@@ -11742,7 +11923,7 @@ function openCatQuick(o){const L=document.getElementById('layer');o=Object.assig
   const groups=()=>{const pool=list().filter(t=>!t.own&&!t.pend&&!t.sample&&(o.src==='all'||t.src==='stmt')&&!smPayOf(t.id)&&!t.rec&&t.cat!=='loan');const G={};
     pool.forEach(t=>{const k=ckey(t.note);if(!k)return;const g=G[k+'|'+t.type]=G[k+'|'+t.type]||{k,id:k+'|'+t.type,type:t.type,name:ckName(t.note),n:0,v:0,cats:{},last:''};g.n++;g.v+=+t.amount;g.cats[t.cat]=(g.cats[t.cat]||0)+1;if(t.date>g.last)g.last=t.date});
     return Object.values(G).map(g=>Object.assign(g,{cat:Object.entries(g.cats).sort((a,b)=>b[1]-a[1])[0][0],mixed:Object.keys(g.cats).length>1,un:!!(g.cats.other||g.cats.iother),rule:ckRules()[g.k]})).sort((a,b)=>b.v-a.v)};
-  const grid=g=>{const C=g.type==='inc'?INC_CATS:EXP_CATS;return `<div class="ck-grid">${C.map(c=>`<button class="ck-c${g.cat===c.id&&!g.mixed?' on':''}" data-ckset="${esc(g.id)}|${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(SHORT[c.id]||c.n)}</span></button>`).join('')}</div>
+  const grid=g=>{const C=g.type==='inc'?INC_CATS:EXP_CATS;return `<div class="ck-grid">${C.map(c=>`<button class="ck-c${g.cat===c.id&&!g.mixed?' on':''}" data-ckset="${esc(g.id)}|${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(catShort(c))}</span></button>`).join('')}</div>
      <label class="pg-keep" style="margin-top:6px"><input type="checkbox" id="ckMem"${o.mem?' checked':''}><span>تذكّر «${esc(g.name)}» لكل الكشوفات القادمة</span></label>`};
   const draw=()=>{const sh=L.querySelector('.sheet');const y=sh?sh.scrollTop:0;let body='';
     if(o.tab==='rules'){const R=Object.entries(ckRules()).sort((a,b)=>(a[1].n||a[0]).localeCompare(b[1].n||b[0]));
@@ -11752,7 +11933,7 @@ function openCatQuick(o){const L=document.getElementById('layer');o=Object.assig
       body=`${o.tab==='un'?`<p class="note" style="margin-top:0">${nu?`${countWord(nu,'عملية واحدة','عمليتان','عمليات','عملية')} بتصنيف «أخرى». اضغط على أي جهة واختر تصنيفها، فتتصنّف كل عملياتها مرة واحدة.`:'✓ كل عمليات الكشوفات مصنّفة.'}</p>`:'<p class="note" style="margin-top:0">كل الجهات مرتبة حسب المبلغ. غيّر تصنيف أي جهة فتتغير كل عملياتها ويتذكرها التطبيق.</p>'}
        <div class="seg" style="margin-bottom:8px"><button class="n" data-cksrc="stmt" aria-pressed="${o.src==='stmt'}">من الكشوفات</button><button class="n" data-cksrc="all" aria-pressed="${o.src==='all'}">كل العمليات</button></div>
        ${G.length?`<div class="ck-selrow"><button class="chip${o.selOn?' on':''}" data-cksel="1">${o.selOn?'✕ إنهاء التحديد':'☑️ تحديد متعدد'}</button>${o.selOn?`<button class="chip" data-ckselall="1">${G.slice(0,o.lim).every(g=>sel.has(g.id))?'إلغاء الكل':'تحديد الكل'}</button><b class="note">${sel.size?countWord(sel.size,'جهة محددة','جهتان محددتان','جهات محددة','جهة محددة'):'اختر الجهات'}</b>`:''}</div>`:''}
-       ${o.selOn&&sel.size?(()=>{const ty=[...new Set(G.filter(g=>sel.has(g.id)).map(g=>g.type))];const C=ty.length===1&&ty[0]==='inc'?INC_CATS:EXP_CATS;return `<div class="panel ck-bulk"><b>صنّف المحدد إلى:</b>${ty.length>1?'<small class="note">المحدد فيه إيداعات ومصروفات: يُطبَّق على المصروفات فقط.</small>':''}<div class="ck-grid">${C.map(c=>`<button class="ck-c" data-ckbulk="${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(SHORT[c.id]||c.n)}</span></button>`).join('')}</div><label class="pg-keep" style="margin-top:6px"><input type="checkbox" id="ckMem"${o.mem?' checked':''}><span>تذكّر تصنيف هذه الجهات للكشوفات القادمة</span></label></div>`})():''}
+       ${o.selOn&&sel.size?(()=>{const ty=[...new Set(G.filter(g=>sel.has(g.id)).map(g=>g.type))];const C=ty.length===1&&ty[0]==='inc'?INC_CATS:EXP_CATS;return `<div class="panel ck-bulk"><b>صنّف المحدد إلى:</b>${ty.length>1?'<small class="note">المحدد فيه إيداعات ومصروفات: يُطبَّق على المصروفات فقط.</small>':''}<div class="ck-grid">${C.map(c=>`<button class="ck-c" data-ckbulk="${c.id}"><i style="background:${c.c}1f;color:${c.c}">${catIcon(c.id)}</i><span>${esc(catShort(c))}</span></button>`).join('')}</div><label class="pg-keep" style="margin-top:6px"><input type="checkbox" id="ckMem"${o.mem?' checked':''}><span>تذكّر تصنيف هذه الجهات للكشوفات القادمة</span></label></div>`})():''}
        <div class="stack">${G.slice(0,o.lim).map(g=>o.selOn?`<div class="panel ck-g${sel.has(g.id)?' sel':''}"><button class="ck-h" data-ckpick="${esc(g.id)}" aria-pressed="${sel.has(g.id)}"><span class="cm-ck">${sel.has(g.id)?'✓':''}</span><span class="ck-tag" style="--cc:${catOf(g.cat).c}">${g.mixed?'مختلط':esc(catOf(g.cat).n)}</span><span class="ck-m"><b>${esc(g.name)}</b><small>${g.type==='inc'?'إيداع':'مصروف'} · ${countWord(g.n,'مرة','مرتان','مرات','مرة')}</small></span><b class="num ${g.type==='inc'?'amt-inc':'amt-exp'}">${money(g.v)}</b></button></div>`:`<div class="panel ck-g${o.open===g.id?' open':''}"><button class="ck-h" data-ckopen="${esc(g.id)}"><span class="ck-tag" style="--cc:${catOf(g.cat).c}">${g.mixed?'مختلط':esc(catOf(g.cat).n)}</span><span class="ck-m"><b>${esc(g.name)}</b><small>${g.type==='inc'?'إيداع':'مصروف'} · ${countWord(g.n,'مرة','مرتان','مرات','مرة')} · آخرها ${dmy(g.last)}${g.rule?' · 🧠 محفوظة':''}</small></span><b class="num ${g.type==='inc'?'amt-inc':'amt-exp'}">${money(g.v)}</b></button>${o.open===g.id?grid(g):''}</div>`).join('')||'<div class="okbox">✓ لا شيء هنا.</div>'}</div>
        ${G.length>o.lim?`<button class="btn ghost block" data-ckmore="1" style="margin-top:8px">عرض المزيد (${G.length-o.lim})</button>`:''}`}
     L.innerHTML=`${sheetTop('التصنيف السريع')}<h2 style="margin-top:0">🏷️ التصنيف السريع</h2>

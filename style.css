@@ -3234,6 +3234,36 @@ html.km-on,html.km-on body{overflow:hidden}
 .dv-a{display:grid;gap:2px;justify-items:end}.dv-off{opacity:.65}.dv-stop{color:#c0392b}
 /* 2.150: رسائل القروض */
 .ln-card{display:flex;gap:8px;align-items:center;font-size:12.5px;background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:10px;padding:6px 10px;margin:6px 0}
+/* 2.151: فواتير المشتريات */
+.inv-sum{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.inv-sum small{opacity:.8}
+.inv-tbl{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:12px}
+.inv-tbl table{width:100%;border-collapse:collapse;font-size:12.5px}.inv-tbl th,.inv-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.inv-tbl th{position:sticky;top:0;background:var(--surface);z-index:1;font-weight:600}.inv-tbl td small{display:block;opacity:.65}
+.inv-tbl tfoot td{font-weight:600;background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.inv-up{color:#c0392b}.inv-dn{color:#2e8b57}.inv-pv summary{cursor:pointer;margin:8px 0}
+@media (max-width:640px){
+ .inv-tbl{max-height:none;border:0}.inv-tbl thead{display:none}
+ .inv-tbl tr{display:grid;grid-template-columns:22px 1fr 1fr auto;grid-template-areas:"n name name t" "n q p d" "n l l l";gap:2px 8px;padding:8px 6px;border-bottom:1px solid var(--line)}
+ .inv-tbl td{border:0;padding:0}.inv-tbl .c-n{grid-area:n;opacity:.6}.inv-tbl .c-name{grid-area:name}.inv-tbl .c-t{grid-area:t;font-size:14px}
+ .inv-tbl .c-q{grid-area:q}.inv-tbl .c-p{grid-area:p}.inv-tbl .c-d{grid-area:d}.inv-tbl .c-l{grid-area:l}
+ .inv-tbl .c-q::before,.inv-tbl .c-p::before,.inv-tbl .c-d::before{content:attr(data-l) ": ";opacity:.6;font-size:11px}
+ .inv-tbl td.c-p:empty{display:none}.inv-tbl .c-l small{display:inline}.inv-tbl .c-l br{display:none}
+}
+/* 2.152: إدارة البنود */
+.cm-list{display:grid;gap:8px;margin:10px 0}
+.cm-row{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.cm-row.cm-hid{opacity:.6;border-style:dashed}
+.cm-ic{background:none;border:0;padding:0;cursor:pointer}.cm-n{cursor:pointer;display:grid}.cm-n small{opacity:.75}.cm-more{font-size:11px;font-weight:400;opacity:.6;margin-inline-start:4px}
+.cm-a{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cm-b{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}.cm-b:disabled{opacity:.3}
+.cm-del{color:#c0392b}.cm-mg,.cm-det{grid-column:1/-1;display:grid;gap:8px;background:color-mix(in srgb,var(--accent) 5%,transparent);border-radius:12px;padding:10px}
+.cm-dup{display:grid;gap:6px;border:1px solid #e0a800;background:#fff8e1;color:#5a4500;border-radius:12px;padding:10px;margin:8px 0}.cm-dr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cmd-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:100px}
+.cmd-bar{display:grid;justify-items:center;gap:2px;align-self:end}.cmd-bar i{display:block;width:70%;background:var(--accent);opacity:.45;border-radius:6px 6px 2px 2px}.cmd-bar.now i{opacity:1}.cmd-bar small{font-size:10px;opacity:.7}.cmd-bar b{font-size:11px}
+.cm-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}.cm-kp span{display:grid;font-size:11.5px;opacity:.85}.cm-kp b{font-size:14px}
+.cm-warn{color:#c0392b}.cm-top{display:grid;gap:3px}.cm-top div{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12.5px}
+.cm-add{display:grid;gap:8px;border:1px dashed var(--line);border-radius:14px;padding:10px}
+.xci-img{width:1.25em;height:1.25em;border-radius:6px;object-fit:cover;vertical-align:middle}
 /* ===================== 2.149: واجهة الكمبيوتر (ماك بوك / ويندوز) =====================
  * الهاتف لا يتغير إطلاقًا: كل القواعد هنا داخل min-width.
  * 700–1099px (آيباد/نافذة صغيرة): عمود واحد مرتب 720px في الوسط.
