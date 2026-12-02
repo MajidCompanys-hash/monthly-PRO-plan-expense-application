@@ -202,7 +202,7 @@ function itemFields(o){const r={};for(const f in o){if(ITEM_SKIP[f])continue;r[f
 const REST_SKIP={_su:1,_u:1,_sk:1,_delI:1};
 /* ===== 2.116 دمج الأقسام الجديدة عنصرًا عنصرًا عند المزامنة (الذهب، الأبناء، خطة الصيانة، فواتير المشتريات، الادخار المحمي، خطط الدفع) =====
  * كل عنصر له رقم (id): الإضافة من جهازين تُجمع، والحذف يُسجَّل (sub:المسار:الرقم) فلا يعود من جهاز آخر، والتعديل يأخذ الأحدث. */
-const SUB_ARR=['payHolds','payees','xplans','incomes','groups','wish','travels','xcats','billNotes','devices'];/* 2.124: قوائم بعناصر لها رقم */
+const SUB_ARR=['payHolds','payees','xplans','incomes','groups','wish','travels','xcats','billNotes','devices','trusts'];/* 2.124: قوائم بعناصر لها رقم */
 const SUB_MAP=['reviews','savPlanHist','pchk','merchantCats','phoneMap','billMap','stmtLearn','merchMap','catRules','estSnap','balLog','fuelPrices','wkRev'];/* سجلات بمفتاح (شهر/يوم/اسم) */
 const SUB_KEYS=['mtasks','kids','gold','grc','svl','mPlans','mbud','fplans'].concat(SUB_ARR,SUB_MAP);const SubI={};
 function subLists(st){const out=[];if(Array.isArray(st.mtasks))out.push(['mtasks',st.mtasks]);SUB_ARR.forEach(k=>{if(Array.isArray(st[k]))out.push([k,st[k]])});if(Array.isArray(st.kids)){out.push(['kids',st.kids]);st.kids.forEach(k=>{if(k&&k.id!=null){if(Array.isArray(k.tx))out.push(['kids.'+k.id+'.tx',k.tx]);if(Array.isArray(k.jars))out.push(['kids.'+k.id+'.jars',k.jars])}})}
@@ -933,7 +933,7 @@ function txTime(t){if(t.time){const m=/(\d{1,2}):(\d{2})/.exec(String(t.time));i
 function txDateLbl(d){if(!d)return '';const td=today();if(d===td)return 'اليوم';if(d===addDays(td,-1))return 'أمس';const x=new Date(d+'T12:00');return DAYS[x.getDay()]+' '+x.getDate()+' '+MONTHS[x.getMonth()]+(d.slice(0,4)!==td.slice(0,4)?' '+d.slice(0,4):'')}
 function txRowBase(t,o){const c=catOf(t.cat);const cls=t.type==='inc'?'amt-inc':'amt-exp';const tm=o&&o.time?txTime(t):'';
   return `<button class="tx" data-edit="${esc(t.id)}">${txIco(t,c)}
-  <span class="t"><b>${esc(t.note||c.n)}</b><small>${o&&o.time?`<span class="tx-tm">📅 ${esc(txDateLbl(t.date))}${tm?' · 🕒 <bdi dir="ltr">'+tm+'</bdi>':''}${t.via==='sms'?' · 📩':''}</span> · `:''}${esc(c.n)} · ${esc((METHODS.find(m=>m[0]===t.method)||['',''])[1])}${t.skind==='lend'?' · <span class="lendtag">🤝 إقراض'+(t.loan&&t.loan.due?' حتى '+esc(hmDM(t.loan.due)):'')+'</span>':t.skind==='lendback'?' · <span class="lendtag">↩️ استرداد إقراض</span>':''}${t.person?' · لـ'+esc(personName(t.person)):''}${t.sample?' · مثال':''}${t.pend?' · <span class="pendtag">⏳ بانتظار الاعتماد</span>':''}${Vault.docs.some(d=>d.tx===t.id)?' · 📎':''}${t.acc&&t.acc!=='main'&&t.acc!=='cash'?' · '+esc(accName(t.acc)):''}</small></span>
+  <span class="t"><b>${esc(t.note||c.n)}</b><small>${o&&o.time?`<span class="tx-tm">📅 ${esc(txDateLbl(t.date))}${tm?' · 🕒 <bdi dir="ltr">'+tm+'</bdi>':''}${t.via==='sms'?' · 📩':''}</span> · `:''}${esc(c.n)} · ${esc((METHODS.find(m=>m[0]===t.method)||['',''])[1])}${t.skind==='lend'?' · <span class="lendtag">🤝 إقراض'+(t.loan&&t.loan.due?' حتى '+esc(hmDM(t.loan.due)):'')+'</span>':t.skind==='lendback'?' · <span class="lendtag">↩️ استرداد إقراض</span>':t.skind==='trustsp'?' · <span class="lendtag">🔐 من أمانة</span>':t.skind==='trustin'?' · <span class="lendtag">🔐 أمانة</span>':''}${t.person?' · لـ'+esc(personName(t.person)):''}${t.sample?' · مثال':''}${t.pend?' · <span class="pendtag">⏳ بانتظار الاعتماد</span>':''}${Vault.docs.some(d=>d.tx===t.id)?' · 📎':''}${t.acc&&t.acc!=='main'&&t.acc!=='cash'?' · '+esc(accName(t.acc)):''}</small></span>
   <span class="num ${cls}">${t.type==='inc'?'+':'−'}${amtH(t.amount)}</span></button>`}
 
 /* ===================== 🎨 إعادة التصميم (2.102): الخطة المالية الذكية المتكاملة =====================
@@ -2691,6 +2691,7 @@ function openTxCard(t0,back){const L=document.getElementById('layer');const done
      return `<div class="tc-sec tc-lend"><span class="tc-q">↩️ هل هذا مبلغ أعاده لك من أقرضته؟</span><div class="tc-links">${O.map(x=>{const hint=(d.person&&d.person===x.to)||(x.name&&x.name.length>1&&nt.includes(x.name));return `<button class="tc-link" data-tclb="${esc(x.t.id)}" aria-pressed="${LB===x.t.id}"><span>🤝</span><span class="tc-ln"><b>${esc(x.name)}</b><small>باقٍ ${money(x.rem)} · ${esc(lendDueLbl(x))}</small></span>${hint?'<em class="tc-same">مقترح</em>':''}</button>`}).join('')}</div><small class="note">المبلغ المُعاد لا يُحسب دخلًا، ويُنقص ما بقي عند الشخص.</small></div>`})():''}
    ${tcPlanHtml(d)}
    ${S.tx[orig.id]&&exp?safe('فاتورة المشتريات',()=>S.tx[orig.id].inv?invSumHtml(S.tx[orig.id]):`<button class="linkbtn" data-inv="add|${esc(orig.id)}">📄 أرفق فاتورة المشتريات (PDF) لترى الأصناف</button>`):''}
+   ${S.tx[orig.id]?safe('الأمانة',()=>trustTxHtml(S.tx[orig.id])):''}
    ${S.tx[orig.id]?safe('التعاملات السابقة',()=>txSameHtml(S.tx[orig.id])):''}
    <div class="actions"><button class="btn block" id="tcSave">حفظ</button><button class="btn ghost block" data-twfull="1">✏️ تعديل كامل (المبلغ، التاريخ، الحساب، التحويل…)</button></div></div></div>`;
    const sh=L.querySelector('.sheet');if(sh)sh.classList.add('tw-sheet','tc-sheet')};
@@ -5293,11 +5294,18 @@ function printDebt(id){const d=debts().find(x=>x.id===id);if(!d)return;const now
 /* الأمانة ليست دخلًا ولا مصروفًا، فلا تدخل في التقارير ولا الخطة اليومية، لكنها تُخصم عند مقارنة رصيد البنك. */
 const TRUST_WHERE={main:'الحساب الجاري',savings:'حساب الادخار',cash:'نقدًا',other:'مكان آخر'};
 function trusts(){return S.settings.trusts||[]}
-function trustCalc(t){const ret=(t.returns||[]).reduce((s,r)=>s+(+r.amt||0),0);const amt=+t.amount||0;const rem=r3(Math.max(0,amt-ret));
-  const st=rem<=0.0005?'done':ret>0?'part':'open';const dd=t.due&&st!=='done'?daysTo(t.due):null;
-  return{amt,ret:r3(ret),rem,st,dd,last:(t.returns||[]).map(r=>r.date).sort().pop()||''}}
+/* 2.153: حساب الأمانة = الإيداع الأول (amount) + إيداعات لاحقة (adds) − ما أرجعته (returns) − ما صرفته عنه (spends).
+ * الحقول القديمة كما هي، فالإصدارات القديمة تقرأ أول مبلغ والإرجاع، والجديدة تقرأ الكل. bal قد يكون سالبًا: صرفت عنه أكثر مما عندك = له عليك. */
+const tSum=A=>(A||[]).reduce((s,r)=>s+(+r.amt||0),0);
+function trustCalc(t){const add=tSum(t.adds),ret=tSum(t.returns),sp=tSum(t.spends);const amt=r3((+t.amount||0)+add);const bal=r3(amt-ret-sp);const rem=Math.max(0,bal),owe=r3(Math.max(0,-bal));const used=ret+sp;
+  const st=Math.abs(bal)<=0.0005&&used>0?'done':bal<-0.0005?'owe':used>0?'part':'open';const dd=t.due&&rem>0.0005?daysTo(t.due):null;
+  const last=[].concat(t.adds||[],t.returns||[],t.spends||[]).map(r=>r.date).sort().pop()||'';
+  return{amt,add:r3(add),ret:r3(ret),sp:r3(sp),bal,rem:r3(rem),owe,st,dd,last}}
+function trustMoves(t){const M=[{id:'d0',k:'in',date:t.date,amt:+t.amount||0,note:t.purpose||'الإيداع الأول',first:1,tx:t.tx0||''}];
+  (t.adds||[]).forEach(r=>M.push(Object.assign({},r,{k:'in'})));(t.returns||[]).forEach(r=>M.push(Object.assign({},r,{k:'out'})));(t.spends||[]).forEach(r=>M.push(Object.assign({},r,{k:'sp'})));
+  return M.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(b.first?1:0)-(a.first?1:0))}
 function trustsHeld(where){return r3(trusts().filter(t=>!where||(t.where||'main')===where).reduce((s,t)=>s+trustCalc(t).rem,0))}
-const TRUST_ST={open:['لم تُرجع','soon'],part:['أُرجع جزء منها','soon'],done:['أُرجعت كاملة','paid']};
+const TRUST_ST={open:['لم تُرجع','soon'],part:['استُعمل جزء منها','soon'],done:['انتهت (صفر)','paid'],owe:['صرفت عنه أكثر مما عندك','late']};
 function trustAlertList(){return trusts().map(t=>({t,c:trustCalc(t)})).filter(x=>x.c.dd!==null&&x.c.dd<=7).map(x=>({ref:'trust:'+x.t.id,id:x.t.id,days:x.c.dd,level:x.c.dd<0?'late':'warn',
   title:'إرجاع أمانة '+x.t.name+' '+money(x.c.rem)+' '+CUR,when:x.c.dd<0?'موعدها كان '+fmtD(x.t.due):x.c.dd===0?'موعدها اليوم':'موعدها '+fmtD(x.t.due)+' (بعد '+countWord(x.c.dd,'يوم واحد','يومين','أيام','يومًا')+')'})).sort((a,b)=>a.days-b.days)}
 function trustAlertsHtml(){const A=trustAlertList();if(!A.length)return '';
@@ -5305,22 +5313,23 @@ function trustAlertsHtml(){const A=trustAlertList();if(!A.length)return '';
 function vTrusts(){const T=trusts();const f=S.tfilter||'open';
   const head=`<div class="backrow"><h2 style="margin:4px 0">${esc(lbl('sec.trusts'))}</h2><div style="display:flex;gap:6px"><button class="chip pay" data-tnew="1">+ أمانة</button><button class="chip" data-tab="home">الرئيسية ‹</button></div></div>`;
   if(!T.length)return head+`<div class="panel empty"><b>وثّق الأموال التي ائتمنك عليها الآخرون</b>إذا أعطاك أحد مبلغًا تحفظه له، سجّله هنا باسمه وتاريخه ومكانه. لا يُحسب دخلًا ولا مصروفًا، لكنه يُخصم عند مقارنة رصيد البنك حتى تعرف أموالك أنت. وسجّل كل إرجاع، جزئيًا أو كاملًا، واطبع كشفًا لأي أمانة.</div><button class="btn block" data-tnew="1">إضافة أمانة</button>`;
-  const all=T.map(t=>({t,c:trustCalc(t)}));const held=all.reduce((s,x)=>s+x.c.rem,0),ret=all.reduce((s,x)=>s+x.c.ret,0),tot=all.reduce((s,x)=>s+x.c.amt,0);
+  const all=T.map(t=>({t,c:trustCalc(t)}));const held=all.reduce((s,x)=>s+x.c.rem,0),ret=all.reduce((s,x)=>s+x.c.ret+x.c.sp,0),tot=all.reduce((s,x)=>s+x.c.amt,0),owe=r3(all.reduce((s,x)=>s+x.c.owe,0));
   const byW=Object.keys(TRUST_WHERE).map(k=>[k,trustsHeld(k)]).filter(([,v])=>v>0.0005);
   const people={};all.filter(x=>x.c.rem>0).forEach(x=>{people[x.t.name]=(people[x.t.name]||0)+x.c.rem});
-  const L=all.filter(x=>f==='all'||(f==='open'?x.c.st!=='done':x.c.st==='done')).sort((a,b)=>(a.c.st==='done')-(b.c.st==='done')||(a.c.dd??1e9)-(b.c.dd??1e9)||b.t.date.localeCompare(a.t.date));
-  const card=({t,c})=>{const p=c.amt?Math.min(100,c.ret/c.amt*100):0;
+  const L=all.filter(x=>f==='all'||f==='people'||(f==='open'?x.c.st!=='done':x.c.st==='done')).sort((a,b)=>(a.c.st==='done')-(b.c.st==='done')||(a.c.dd??1e9)-(b.c.dd??1e9)||b.t.date.localeCompare(a.t.date));
+  const card=({t,c})=>{
     return `<div class="goal${c.st==='done'?' done':''}" id="trust-${esc(t.id)}"><div class="ghead"><div style="display:flex;gap:10px;align-items:flex-start;min-width:0"><span class="cbadge" style="background:#6B5C3A1f;color:#6B5C3A">${svgI(TI.trust)}</span><div style="min-width:0"><b>${esc(t.name)}</b><small>${esc(t.purpose||'أمانة')} · استلمتها ${fmtD(t.date)} · ${esc(TRUST_WHERE[t.where||'main'])}</small></div></div>
-      <div class="gm"><span>${c.st==='done'?'الحالة':'المتبقي عندك'}</span><b class="num ${c.st==='done'?'amt-inc':''}">${c.st==='done'?'أُرجعت':money(c.rem)}</b></div></div>
-      <div class="gcount"><div><b class="num">${amtH(c.amt)}</b><span>المبلغ</span></div><div><b class="num amt-inc">${amtH(c.ret)}</b><span>أرجعت <span dir="ltr">${Math.round(p)}%</span></span></div><div><b class="num">${c.dd===null?'—':c.dd<0?'متأخر':c.dd}</b><span>${c.dd===null?(t.due?'':'بلا موعد'):c.dd<0?'منذ '+daysWord(-c.dd):'يوم حتى الإرجاع'}</span></div></div>
-      <div class="meter"><i style="width:${p}%;background:var(--inc)"></i></div>
+      <div class="gm"><span>${c.st==='done'?'الحالة':c.st==='owe'?'عليه لك':'المتبقي عندك'}</span><b class="num ${c.st==='done'?'amt-inc':c.st==='owe'?'amt-exp':''}">${c.st==='done'?'صفر':c.st==='owe'?money(c.owe):money(c.rem)}</b></div></div>
+      <div class="gcount"><div><b class="num">${amtH(c.amt)}</b><span>${c.add?'الإيداعات':'المبلغ'}</span></div><div><b class="num amt-inc">${amtH(c.ret)}</b><span>أرجعت</span></div>${c.sp?`<div><b class="num">${amtH(c.sp)}</b><span>صرفت عنه</span></div>`:`<div><b class="num">${c.dd===null?'—':c.dd<0?'متأخر':c.dd}</b><span>${c.dd===null?(t.due?'':'بلا موعد'):c.dd<0?'منذ '+daysWord(-c.dd):'يوم حتى الإرجاع'}</span></div>`}</div>
+      <div class="meter"><i style="width:${Math.min(100,c.amt?(c.ret+c.sp)/c.amt*100:0)}%;background:var(--inc)"></i></div>
       <div class="budgetline" style="margin:0"><span class="pill ${TRUST_ST[c.st][1]}">${TRUST_ST[c.st][0]}</span><span>${(t.returns||[]).length?'آخر إرجاع '+fmtD(c.last):t.due?'موعد الإرجاع '+fmtD(t.due):''}</span></div>
-      ${(t.returns||[]).length?`<details><summary class="note" style="cursor:pointer">سجل الإرجاع (${t.returns.length})</summary><div style="margin-top:6px">${t.returns.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>`<div class="sumrow"><span>${fmtD(r.date)}${r.note?' · '+esc(r.note):''}</span><b class="num">${amtH(r.amt)}</b></div>`).join('')}</div></details>`:''}
-      <div class="gbtns">${c.st!=='done'?`<button class="chip pay" data-tret="${esc(t.id)}">أرجعت مبلغًا</button>`:''}<button class="chip" data-tprint="${esc(t.id)}">كشف للطباعة</button><button class="chip" data-tedit="${esc(t.id)}">تعديل</button></div></div>`};
-  return head+`<div class="savcard trustcard"><div class="savhead"><span class="cbadge" style="background:#ffffff26;color:#fff">${svgI(TI.trust)}</span><div style="min-width:0"><span class="lbl">أمانات عندك الآن (ليست لك)</span><div class="big"><span class="num">${money(held)}</span> <small>${CUR}</small></div><span class="lbl">من ${countWord(all.filter(x=>x.c.rem>0).length,'أمانة واحدة','أمانتين','أمانات','أمانة')} · أرجعت حتى الآن ${money(ret)} من ${money(tot)}</span></div></div></div>
+      ${trustLedgerHtml(t)}
+      <div class="gbtns"><button class="chip" data-tmv="in|${esc(t.id)}">＋ إيداع</button><button class="chip" data-tmv="sp|${esc(t.id)}">🛒 صرفت منها</button>${c.rem>0.0005?`<button class="chip pay" data-tret="${esc(t.id)}">↩︎ أرجعت</button>`:''}<button class="chip" data-tprint="${esc(t.id)}">🖨️ كشف</button><button class="chip" data-tedit="${esc(t.id)}">تعديل</button>${trustSameName(t).length>1?`<button class="chip" data-tmerge="${esc(t.name)}">🔗 دمج أمانات ${esc(t.name)} (${trustSameName(t).length})</button>`:''}</div></div>`};
+  return head+`<div class="savcard trustcard"><div class="savhead"><span class="cbadge" style="background:#ffffff26;color:#fff">${svgI(TI.trust)}</span><div style="min-width:0"><span class="lbl">أمانات عندك الآن (ليست لك)</span><div class="big"><span class="num">${money(held)}</span> <small>${CUR}</small></div><span class="lbl">من ${countWord(all.filter(x=>x.c.rem>0).length,'أمانة واحدة','أمانتين','أمانات','أمانة')} · أرجعت أو صرفت عنهم ${money(ret)} من ${money(tot)}${owe?' · لك عليهم '+money(owe):''}</span></div></div></div>
    ${byW.length?`<div class="panel" style="margin-top:10px">${byW.map(([k,v])=>`<div class="sumrow"><span>${esc(TRUST_WHERE[k])}</span><b class="num">${amtH(v)}</b></div>`).join('')}${Object.keys(people).length>1?`<div class="note" style="margin-top:6px">${Object.entries(people).sort((a,b)=>b[1]-a[1]).map(([n,v])=>esc(n)+' '+money(v)).join(' · ')}</div>`:''}</div>`:''}
-   <div class="chips" style="margin-top:12px">${[['open','عندي الآن'],['done','أُرجعت'],['all','الكل']].map(([k,n])=>`<button class="chip" data-tfilter="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}<button class="chip" data-treport="1">تقرير الأمانات</button></div>
-   <div class="stack" style="margin-top:8px">${L.length?L.map(card).join(''):'<div class="note">لا توجد أمانات في هذا التصنيف.</div>'}</div>`}
+   <div class="chips" style="margin-top:12px">${[['open','عندي الآن'],['people','👥 حسب الشخص'],['done','انتهت'],['all','الكل']].map(([k,n])=>`<button class="chip" data-tfilter="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}<button class="chip" data-treport="1">تقرير الأمانات</button></div>
+   ${trustDupHint()}
+   <div class="stack" style="margin-top:8px">${f==='people'?trustPeopleHtml():L.length?L.map(card).join(''):'<div class="note">لا توجد أمانات في هذا التصنيف.</div>'}</div>`}
 function openTrust(id){const L=document.getElementById('layer');const A=S.settings.trusts||(S.settings.trusts=[]);const ex=id?A.find(x=>x.id===id):null;
   const t=ex?Object.assign({},ex):{id:uidGen(),name:'',phone:'',amount:'',date:today(),where:'main',purpose:'',due:'',note:'',returns:[]};let askDel=false;
   const draw=()=>{L.innerHTML=`${sheetTop('أمانة')}
@@ -5336,7 +5345,7 @@ function openTrust(id){const L=document.getElementById('layer');const A=S.settin
    <p class="note" style="margin:0">الأمانة لا تُسجَّل دخلًا ولا مصروفًا. تُخصم فقط عند مقارنة رصيد ${esc(TRUST_WHERE[t.where||'main'])} الفعلي.</p>
    <p class="note" id="tErr" hidden style="color:var(--exp);margin:0"></p>
    <button class="btn block" id="tSave">حفظ</button>
-   ${ex?(askDel?'<div class="confirm"><span>حذف هذه الأمانة وسجل إرجاعها؟</span><div class="row2"><button class="btn danger" id="tDel">نعم، احذف</button><button class="btn ghost" id="tDelNo">تراجع</button></div></div>':'<button class="btn ghost block" id="tDelAsk" style="color:var(--exp)">حذف</button>'):'<button class="btn ghost block" data-close>إلغاء</button>'}
+   ${ex?(askDel?'<div class="confirm"><span>حذف هذه الأمانة وكل حركاتها؟ العمليات البنكية المربوطة بها تبقى وتعود عمليات عادية.</span><div class="row2"><button class="btn danger" id="tDel">نعم، احذف</button><button class="btn ghost" id="tDelNo">تراجع</button></div></div>':'<button class="btn ghost block" id="tDelAsk" style="color:var(--exp)">حذف</button>'):'<button class="btn ghost block" data-close>إلغاء</button>'}
    </div></div></div>`};
   const v=k=>document.getElementById(k).value;
   const grab=()=>{t.name=v('tName');t.amount=v('tAmt');t.date=v('tDate');t.where=v('tWhere');t.due=v('tDue');t.purpose=v('tPurpose');t.phone=v('tPhone');t.note=v('tNote')};
@@ -5345,13 +5354,13 @@ function openTrust(id){const L=document.getElementById('layer');const A=S.settin
     if(x.hasAttribute('data-close')){L.innerHTML='';return}
     if(x.id==='tDelAsk'){grab();askDel=true;draw();return}
     if(x.id==='tDelNo'){grab();askDel=false;draw();return}
-    if(x.id==='tDel'){S.settings.trusts=A.filter(y=>y.id!==t.id);L.innerHTML='';await putSettings();render();toast('حُذفت الأمانة');return}
+    if(x.id==='tDel'){await trustUnlinkAllTx(t);S.settings.trusts=A.filter(y=>y.id!==t.id);L.innerHTML='';await putSettings();render();toast('حُذفت الأمانة');return}
     if(x.id==='tSave'){grab();const er=document.getElementById('tErr');const amt=parseAmt(t.amount);
       if(!t.name.trim()){er.hidden=false;er.textContent='اكتب اسم صاحب الأمانة';return}
       if(!amt){er.hidden=false;er.textContent='اكتب المبلغ';return}
       if(!t.date){er.hidden=false;er.textContent='حدّد تاريخ الاستلام';return}
-      const ret=(t.returns||[]).reduce((s,r)=>s+(+r.amt||0),0);if(amt+0.0005<ret){er.hidden=false;er.textContent='المبلغ أقل مما أرجعته ('+money(ret)+')';return}
-      const rec={id:t.id,name:t.name.trim(),phone:t.phone.trim(),amount:amt,date:t.date,where:t.where,due:t.due||'',purpose:t.purpose.trim(),note:t.note.trim(),returns:t.returns||[]};
+      const ret=tSum(t.returns);if(amt+tSum(t.adds)+0.0005<ret){er.hidden=false;er.textContent='الإيداعات أقل مما أرجعته ('+money(ret)+')';return}
+      const rec=Object.assign({},ex||{},{id:t.id,name:t.name.trim(),phone:t.phone.trim(),amount:amt,date:t.date,where:t.where,due:t.due||'',purpose:t.purpose.trim(),note:t.note.trim(),returns:t.returns||[]});
       const i=A.findIndex(y=>y.id===t.id);if(i>=0)A[i]=rec;else A.push(rec);L.innerHTML='';await putSettings();S.tab='trusts';render();
       toast(ex?'حُفظت الأمانة':'سُجّلت أمانة '+rec.name);if(!ex)setTimeout(()=>trustShare(rec,'in'),150)}};
   draw()}
@@ -5369,12 +5378,14 @@ function openTrustReturn(id){const L=document.getElementById('layer');const t=tr
     if(x.hasAttribute('data-close')){L.innerHTML='';return}
     if(x.dataset.tramt){document.getElementById('trAmt').value=amtIn(+x.dataset.tramt);return}
     if(x.id==='trSave'){const amt=parseAmt(document.getElementById('trAmt').value);const er=document.getElementById('trErr');
-      if(!amt){er.hidden=false;er.textContent='اكتب المبلغ';return}if(amt>c.rem+0.0005){er.hidden=false;er.textContent='المتبقي من الأمانة '+money(c.rem)+' فقط';return}
+      if(!amt){er.hidden=false;er.textContent='اكتب المبلغ';return}if(amt>c.rem+0.0005){er.hidden=false;er.textContent='المتبقي عندك من أمانته '+money(c.rem)+' فقط';return}
       t.returns=(t.returns||[]).concat([{id:uidGen(),date:document.getElementById('trDate').value||today(),amt,note:document.getElementById('trNote').value.trim()}]);
       L.innerHTML='';await putSettings();render();const nc=trustCalc(t);toast(nc.st==='done'?'أُرجعت أمانة '+t.name+' كاملة':'سُجّل الإرجاع، المتبقي '+rial(nc.rem));setTimeout(()=>trustShare(t,'out',amt),150)}}}
 /* إشعار لصاحب الأمانة عبر واتساب أو أي تطبيق، بعد موافقتك */
 function trustShare(t,kind,amt){const c=trustCalc(t);const L=document.getElementById('layer');
-  const msg=kind==='in'?`السلام عليكم ${t.name}،\nأؤكد استلامي منك أمانة بمبلغ ${money(t.amount)} ر.ع. بتاريخ ${fmtD(t.date)}${t.purpose?' ('+t.purpose+')':''}.\nوهي محفوظة عندي حتى تطلبها${t.due?'، وموعد إرجاعها '+fmtD(t.due):''}.`
+  const msg=kind==='add'?`السلام عليكم ${t.name}،\nأؤكد استلامي منك ${money(amt)} ر.ع. إضافة إلى أمانتك.\nالمحفوظ عندي الآن ${money(c.rem)} ر.ع.`
+    :kind==='sp'?`السلام عليكم ${t.name}،\nصرفت ${money(amt)} ر.ع. من أمانتك${arguments[3]?' على: '+arguments[3]:''}.\n${c.st==='owe'?'وبذلك صرفت عنك أكثر مما عندي بـ '+money(c.owe)+' ر.ع.':'المتبقي عندي '+money(c.rem)+' ر.ع.'}`
+    :kind==='in'?`السلام عليكم ${t.name}،\nأؤكد استلامي منك أمانة بمبلغ ${money(t.amount)} ر.ع. بتاريخ ${fmtD(t.date)}${t.purpose?' ('+t.purpose+')':''}.\nوهي محفوظة عندي حتى تطلبها${t.due?'، وموعد إرجاعها '+fmtD(t.due):''}.`
     :`السلام عليكم ${t.name}،\nأرجعت لك اليوم ${money(amt)} ر.ع. من أمانتك.\n${c.st==='done'?'وبذلك أُرجعت الأمانة كاملة ('+money(c.amt)+' ر.ع.). جزاك الله خيرًا على الثقة.':'المتبقي عندي '+money(c.rem)+' ر.ع. من أصل '+money(c.amt)+' ر.ع.'}`;
   L.innerHTML=`${sheetTop('إشعار صاحب الأمانة')}<h2 style="margin-top:0">إرسال إشعار لـ${esc(t.name)}؟</h2>
    <div class="panel" style="white-space:pre-line;line-height:1.8">${esc(msg)}</div>
@@ -5386,10 +5397,10 @@ function trustShare(t,kind,amt){const c=trustCalc(t);const L=document.getElement
 /* كشف أمانة واحدة للطباعة أو الحفظ PDF */
 function printTrust(id){const t=trusts().find(x=>x.id===id);if(!t)return;const c=trustCalc(t);const now=new Date();
   const N=v=>`<span class="n">${money(v)}</span>`;
-  const rows=[['صاحب الأمانة',esc(t.name)+(t.phone?' · <span class="n">'+esc(t.phone)+'</span>':'')],['الغرض',esc(t.purpose||'—')],['تاريخ الاستلام',fmtD(t.date)],['مكان حفظها',esc(TRUST_WHERE[t.where||'main'])],['موعد الإرجاع',t.due?fmtD(t.due):'عند الطلب'],['المبلغ',N(c.amt)],['المُرجع',N(c.ret)],['المتبقي',N(c.rem)],['الحالة',TRUST_ST[c.st][0]]];
+  const rows=[['صاحب الأمانة',esc(t.name)+(t.phone?' · <span class="n">'+esc(t.phone)+'</span>':'')],['الغرض',esc(t.purpose||'—')],['تاريخ الاستلام',fmtD(t.date)],['مكان حفظها',esc(TRUST_WHERE[t.where||'main'])],['موعد الإرجاع',t.due?fmtD(t.due):'عند الطلب'],['مجموع الإيداعات',N(c.amt)],['أُرجع له',N(c.ret)],['صُرف عنه',N(c.sp)],[c.st==='owe'?'عليه لك':'المتبقي عندك',N(c.st==='owe'?c.owe:c.rem)],['الحالة',TRUST_ST[c.st][0]]];
   let body=`<header class="rh"><div><div class="rapp">${REP_LOGO}إدارة شؤوني</div><h1>كشف أمانة: ${esc(t.name)}</h1><div class="rper">${esc(t.purpose||'')}</div></div><div class="rmeta">${repOwner()}أُعدّ في ${fmtD(today())} الساعة ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}<br>العملة: الريال العُماني (ر.ع.)</div></header>
    <section><h2>بيانات الأمانة</h2><table><tbody>${rows.map(([k,v])=>`<tr><th style="width:32%">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></section>
-   <section><h2>سجل الإرجاع</h2>${(t.returns||[]).length?`<table><thead><tr><th>#</th><th>التاريخ</th><th>المبلغ</th><th>الرصيد بعده</th><th>ملاحظة</th></tr></thead><tbody>${(()=>{let b=c.amt;return t.returns.slice().sort((a,b2)=>a.date.localeCompare(b2.date)).map((r,i)=>{b-=+r.amt;return `<tr><td class="idx">${i+1}</td><td class="nw">${fmtD(r.date)}</td><td>${N(r.amt)}</td><td>${N(Math.max(0,b))}</td><td>${esc(r.note||'')}</td></tr>`}).join('')})()}</tbody><tfoot><tr><td></td><td>المجموع</td><td>${N(c.ret)}</td><td>${N(c.rem)}</td><td></td></tr></tfoot></table>`:'<p>لم يُرجع شيء بعد.</p>'}</section>
+   <section><h2>كشف الحركات</h2>${trustLedgerTable(trustMoves(t))}</section>
    ${t.note?`<p class="hint">ملاحظة: ${esc(t.note)}</p>`:''}
    <section class="sign"><div><span>توقيع المؤتمَن</span><i></i></div><div><span>توقيع صاحب الأمانة</span><i></i></div></section>
    <footer class="rf">كشف من تطبيق «إدارة شؤوني»${S.settings.printDev===false?'':`<br>تصميم وتطوير: ${DEV.name}، ${DEV.title} · ${DEV.country}`}</footer>`;
@@ -5397,6 +5408,95 @@ function printTrust(id){const t=trusts().find(x=>x.id===id);if(!t)return;const c
   el.className='rep';el.innerHTML=body;const old=document.title;document.title='كشف أمانة '+t.name;window.addEventListener('afterprint',()=>{document.title=old},{once:true});
   try{window.print()}catch(e){toast('تعذّرت الطباعة هنا')}setTimeout(()=>{document.title=old},3000)}
 
+/* ===================== 2.153: الأمانات حساب كامل لكل شخص =====================
+ * الحركات: إيداع أول (t.amount) + إيداعات (t.adds) + إرجاع (t.returns) + صرف عنه (t.spends)، كلٌّ {id,date,amt,note,tx?}.
+ * ربط عملية بنكية: مصروف ← صرف من الأمانة، إيداع ← إيداع في الأمانة أو أمانة جديدة (t.tx0).
+ *   العملية تصير own:1 و skind:'trustsp'|'trustin' و trust:<id>، فلا تُحسب مصروفًا ولا دخلًا لك، لكنها تبقى في رصيد الحساب.
+ *   والمحفوظ للآخرين (trustsHeld) ينقص أو يزيد بنفس المبلغ، فـ«مالك أنت» صحيح.
+ * الدمج: كل أمانات الشخص الواحد في حساب واحد (الأقدم)، وأمانة الآخر تصير إيداعًا بتاريخها، وتنتقل العمليات المربوطة. مع «تراجع». */
+const TRUST_MV={in:['إيداع','＋'],out:['إرجاع له','↩︎'],sp:['صرف عنه','🛒']};
+function trustNameKey(n){return String(n||'').trim().replace(/\s+/g,' ').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
+function trustSameName(t){const k=trustNameKey(t.name);return trusts().filter(x=>trustNameKey(x.name)===k)}
+function trustLedgerRows(M){let b=0;return M.map(m=>{b=r3(b+(m.k==='in'?+m.amt:-(+m.amt)));return Object.assign({},m,{bal:b})})}
+function trustLedgerHtml(t){const R=trustLedgerRows(trustMoves(t));if(R.length<2)return '';
+  return `<details class="tl-box"><summary class="note">📜 كشف الحركات (${R.length})</summary><div class="tl-list">${R.map(m=>`<div class="tl-r tl-${m.k}"><span class="tl-ic">${TRUST_MV[m.k][1]}</span><div class="tl-n"><b>${TRUST_MV[m.k][0]}${m.note?' · '+esc(m.note):''}</b><small>${esc(fmtD(m.date))}${m.tx?' · 🔗 من حسابك':''}</small></div>
+    <b class="num ${m.k==='in'?'amt-inc':''}">${m.k==='in'?'+':'−'}${money(m.amt)}</b><small class="num tl-bal">${m.bal<0?'عليه '+money(-m.bal):money(m.bal)}</small>${m.first?'':`<button class="cm-b" data-tmdel="${esc(t.id)}|${m.k}|${esc(m.id)}" aria-label="حذف الحركة">✕</button>`}</div>`).join('')}</div></details>`}
+function trustLedgerTable(M){const R=trustLedgerRows(M);const N=v=>`<span class="n">${money(v)}</span>`;const tin=R.filter(m=>m.k==='in').reduce((s,m)=>s+(+m.amt),0),tout=R.filter(m=>m.k!=='in').reduce((s,m)=>s+(+m.amt),0);const end=R.length?R[R.length-1].bal:0;
+  return `<table><thead><tr><th>#</th><th>التاريخ</th><th>الحركة</th><th>البيان</th><th>إيداع</th><th>إرجاع / صرف</th><th>الرصيد</th></tr></thead><tbody>${R.map((m,i)=>`<tr><td class="idx">${i+1}</td><td class="nw">${fmtD(m.date)}</td><td>${TRUST_MV[m.k][0]}</td><td>${esc(m.note||'')}${m.who?' ('+esc(m.who)+')':''}</td><td>${m.k==='in'?N(m.amt):''}</td><td>${m.k!=='in'?N(m.amt):''}</td><td>${m.bal<0?'عليه '+N(-m.bal):N(m.bal)}</td></tr>`).join('')}</tbody>
+   <tfoot><tr><td></td><td colspan="3">المجموع</td><td>${N(r3(tin))}</td><td>${N(r3(tout))}</td><td>${end<0?'عليه '+N(-end):N(end)}</td></tr></tfoot></table>`}
+/* ---------- إيداع / صرف ---------- */
+function openTrustMove(id,kind,pre){const L=document.getElementById('layer');const t=trusts().find(x=>x.id===id);if(!t)return;const c=trustCalc(t);const sp=kind==='sp';
+  L.innerHTML=`${sheetTop(sp?'صرف من أمانة':'إيداع في أمانة')}<h2 style="margin-top:0">${sp?'🛒 صرفت من أمانة':'＋ إيداع جديد في أمانة'} ${esc(t.name)}</h2>
+   <p class="note">${sp?'مثل: اشتريت له غرضًا، دفعت عنه فاتورة. يُخصم من المحفوظ عنده، ولا يُحسب مصروفًا لك.':'مبلغ جديد أعطاك إياه يُضاف لنفس الأمانة. لا يُحسب دخلًا لك.'} المحفوظ له الآن: <b class="num">${c.st==='owe'?'عليه '+money(c.owe):money(c.rem)}</b></p>
+   <div class="amtbox"><input id="tmAmt" inputmode="decimal" value="${pre&&pre.amt?amtIn(pre.amt):''}" placeholder="0.000" aria-label="المبلغ"><span>${CUR}</span></div>
+   ${sp&&c.rem>0.0005?`<div class="chips" style="justify-content:center"><button class="chip" data-tmq="${c.rem}">كل المتبقي ${money(c.rem)}</button></div>`:''}
+   <div class="stack"><div class="row2"><div class="field"><label for="tmDate">التاريخ</label><input class="inp" type="date" id="tmDate" value="${esc(pre&&pre.date||today())}"></div>
+   <div class="field"><label for="tmNote">${sp?'على ماذا؟':'ملاحظة'}</label><input class="inp" id="tmNote" maxlength="60" value="${esc(pre&&pre.note||'')}" placeholder="${sp?'مثال: هاتف له، رسوم مدرسة':'مثال: دفعة ثانية'}"></div></div>
+   <p class="note" id="tmErr" hidden style="color:var(--exp);margin:0"></p>
+   <div class="actions"><button class="btn block" id="tmSave">حفظ</button><button class="btn ghost block" data-close>إلغاء</button></div></div></div></div>`;
+  L.oninput=L.onchange=null;L.onclick=async e=>{const x=e.target.closest('button,[data-close]');if(!x)return;if(x.hasAttribute('data-close')){L.innerHTML='';return}
+    if(x.dataset.tmq){document.getElementById('tmAmt').value=amtIn(+x.dataset.tmq);return}
+    if(x.id==='tmSave'){const amt=parseAmt(document.getElementById('tmAmt').value);const er=document.getElementById('tmErr');if(!amt){er.hidden=false;er.textContent='اكتب المبلغ';return}
+      if(sp&&amt>c.rem+0.0005&&!confirm('المبلغ أكبر من المحفوظ له ('+money(c.rem)+'). الفرق '+money(r3(amt-c.rem))+' يصير عليه لك. متابعة؟'))return;
+      const note=document.getElementById('tmNote').value.trim();const r={id:uidGen(),date:document.getElementById('tmDate').value||today(),amt,note};
+      if(sp)t.spends=(t.spends||[]).concat([r]);else t.adds=(t.adds||[]).concat([r]);S.settings.trusts=trusts().slice();L.innerHTML='';await putSettings();render();
+      const nc=trustCalc(t);toast(sp?'🛒 سُجّل الصرف، '+(nc.st==='owe'?'عليه لك '+money(nc.owe):'المتبقي '+money(nc.rem)):'＋ أُضيف الإيداع، المحفوظ '+money(nc.rem));setTimeout(()=>trustShare(t,sp?'sp':'add',amt,note),150)}}}
+async function trustMoveDel(id,k,mid){const t=trusts().find(x=>x.id===id);if(!t)return;const key=k==='in'?'adds':k==='out'?'returns':'spends';const r=(t[key]||[]).find(x=>x.id===mid);if(!r)return;
+  if(!confirm('حذف '+TRUST_MV[k][0]+' '+money(r.amt)+' بتاريخ '+fmtD(r.date)+'؟'))return;const old=JSON.stringify(S.settings.trusts);t[key]=t[key].filter(x=>x.id!==mid);
+  if(r.tx&&S.tx[r.tx])await trustTxPlain(S.tx[r.tx]);S.settings.trusts=trusts().slice();await putSettings();render();toast('حُذفت الحركة',async()=>{S.settings.trusts=JSON.parse(old);if(r.tx&&S.tx[r.tx])await putTx(Object.assign({},S.tx[r.tx],{own:1,skind:k==='sp'?'trustsp':'trustin',trust:id}));await putSettings();render()})}
+/* ---------- الدمج حسب الشخص ---------- */
+function trustDupHint(){const G={};trusts().forEach(t=>{const k=trustNameKey(t.name);(G[k]=G[k]||[]).push(t)});const D=Object.values(G).filter(a=>a.length>1);if(!D.length)return '';
+  return `<div class="cm-dup" style="margin-top:10px"><b>👥 لشخص واحد أكثر من أمانة:</b>${D.map(a=>`<div class="cm-dr"><span>${esc(a[0].name)}: ${countWord(a.length,'أمانة','أمانتان','أمانات','أمانة')} · المحفوظ ${money(r3(a.reduce((s,t)=>s+trustCalc(t).bal,0)))}</span><button class="chip pay" data-tmerge="${esc(a[0].name)}">🔗 ادمجها في حساب واحد</button></div>`).join('')}</div>`}
+async function trustMerge(name){const k=trustNameKey(name);const G=trusts().filter(t=>trustNameKey(t.name)===k).sort((a,b)=>(a.date||'').localeCompare(b.date||''));if(G.length<2)return null;
+  const snap=JSON.stringify(S.settings.trusts);const T=JSON.parse(JSON.stringify(G[0]));T.adds=T.adds||[];T.returns=T.returns||[];T.spends=T.spends||[];const notes=[T.note].filter(Boolean);
+  for(const o of G.slice(1)){T.adds.push({id:'mg'+o.id,date:o.date,amt:+o.amount||0,note:'أمانة مدموجة'+(o.purpose?': '+o.purpose:''),tx:o.tx0||''});T.adds.push(...(o.adds||[]));T.returns.push(...(o.returns||[]));T.spends.push(...(o.spends||[]));
+    if(!T.phone&&o.phone)T.phone=o.phone;if(o.due&&trustCalc(o).rem>0.0005&&(!T.due||o.due<T.due))T.due=o.due;if(o.note)notes.push(o.note)}
+  T.note=[...new Set(notes)].join(' · ').slice(0,80);T.merged=(T.merged||[]).concat(G.slice(1).map(o=>o.id));if(!T.purpose)T.purpose='حساب أمانات';
+  const gone=new Set(G.slice(1).map(o=>o.id));S.settings.trusts=trusts().filter(t=>!gone.has(t.id)).map(t=>t.id===T.id?T:t);
+  const TX=Object.values(S.tx||{}).filter(x=>x&&x.trust&&gone.has(x.trust));const txOld=TX.map(x=>Object.assign({},x));if(TX.length)await putTxMany(TX.map(x=>Object.assign({},x,{trust:T.id})));
+  await putSettings();return {n:G.length,t:T,undo:async()=>{S.settings.trusts=JSON.parse(snap);if(txOld.length)await putTxMany(txOld);await putSettings();render()}}}
+/* ---------- حسب الشخص ---------- */
+function trustPeople(){const P={};trusts().forEach(t=>{const k=trustNameKey(t.name);const c=trustCalc(t);const o=P[k]=P[k]||{name:t.name,k,T:[],bal:0,amt:0,out:0,last:''};o.T.push(t);o.bal=r3(o.bal+c.bal);o.amt=r3(o.amt+c.amt);o.out=r3(o.out+c.ret+c.sp);const l=[c.last,t.date].sort().pop();if(l>o.last)o.last=l});
+  return Object.values(P).sort((a,b)=>Math.abs(b.bal)-Math.abs(a.bal)||b.last.localeCompare(a.last))}
+function trustPeopleHtml(){const P=trustPeople();if(!P.length)return '<div class="note">لا توجد أمانات.</div>';
+  return P.map(o=>`<div class="goal"><div class="ghead"><div style="display:flex;gap:10px;align-items:flex-start;min-width:0"><span class="cbadge" style="background:#6B5C3A1f;color:#6B5C3A">${svgI(TI.trust)}</span><div style="min-width:0"><b>${esc(o.name)}</b><small>${countWord(o.T.length,'أمانة','أمانتان','أمانات','أمانة')} · آخر حركة ${esc(fmtD(o.last))}</small></div></div>
+    <div class="gm"><span>${o.bal<-0.0005?'عليه لك':'المحفوظ له'}</span><b class="num ${o.bal<-0.0005?'amt-exp':''}">${money(Math.abs(o.bal))}</b></div></div>
+    <div class="gcount"><div><b class="num">${amtH(o.amt)}</b><span>أودع عندك</span></div><div><b class="num amt-inc">${amtH(o.out)}</b><span>أرجعت وصرفت عنه</span></div><div><b class="num">${amtH(Math.max(0,o.bal))}</b><span>عندك الآن</span></div></div>
+    <div class="gbtns"><button class="chip" data-tpprint="${esc(o.name)}">🖨️ كشف شامل</button>${o.T.length>1?`<button class="chip pay" data-tmerge="${esc(o.name)}">🔗 دمج في حساب واحد</button>`:`<button class="chip" data-tmv="in|${esc(o.T[0].id)}">＋ إيداع</button><button class="chip" data-tmv="sp|${esc(o.T[0].id)}">🛒 صرفت منها</button>`}<button class="chip" data-tnewfor="${esc(o.name)}">＋ أمانة جديدة له</button></div></div>`).join('')}
+function printTrustPerson(name){const k=trustNameKey(name);const G=trusts().filter(t=>trustNameKey(t.name)===k);if(!G.length)return;if(G.length===1){printTrust(G[0].id);return}
+  const M=[].concat(...G.map(t=>trustMoves(t).map(m=>Object.assign({},m,{who:t.purpose||''})))).sort((a,b)=>(a.date||'').localeCompare(b.date||''));const now=new Date();
+  const body=`<header class="rh"><div><div class="rapp">${REP_LOGO}إدارة شؤوني</div><h1>كشف أمانات: ${esc(G[0].name)}</h1><div class="rper">${countWord(G.length,'أمانة','أمانتان','أمانات','أمانة')}</div></div><div class="rmeta">${repOwner()}أُعدّ في ${fmtD(today())} الساعة ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}<br>العملة: الريال العُماني (ر.ع.)</div></header>
+   <section><h2>كل الحركات</h2>${trustLedgerTable(M)}</section><section class="sign"><div><span>توقيع المؤتمَن</span><i></i></div><div><span>توقيع صاحب الأمانة</span><i></i></div></section>
+   <footer class="rf">كشف من تطبيق «إدارة شؤوني»${S.settings.printDev===false?'':`<br>تصميم وتطوير: ${DEV.name}، ${DEV.title} · ${DEV.country}`}</footer>`;
+  prStyle('portrait');let el=document.getElementById('printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}el.className='rep';el.innerHTML=body;
+  const old=document.title;document.title='كشف أمانات '+G[0].name;window.addEventListener('afterprint',()=>{document.title=old},{once:true});try{window.print()}catch(e){toast('تعذّرت الطباعة هنا')}setTimeout(()=>{document.title=old},3000)}
+/* ---------- ربط عملية بنكية بأمانة ---------- */
+async function trustTxPlain(tx){if(!tx||!/^trust/.test(tx.skind||''))return;const T=Object.assign({},tx);delete T.own;delete T.skind;delete T.trust;await putTx(T);try{memoClear()}catch(e){}}
+async function trustLinkTx(tx,id){const t=trusts().find(x=>x.id===id);if(!t||!tx)return;const exp=tx.type==='exp';const r={id:'tx'+tx.id,date:tx.date,amt:+tx.amount,note:String(tx.note||tx.merchant||'').slice(0,60),tx:tx.id};
+  if(exp)t.spends=(t.spends||[]).filter(x=>x.tx!==tx.id).concat([r]);else t.adds=(t.adds||[]).filter(x=>x.tx!==tx.id).concat([r]);
+  S.settings.trusts=trusts().slice();await putTx(Object.assign({},tx,{own:1,skind:exp?'trustsp':'trustin',trust:id}));await putSettings();try{memoClear()}catch(e){}}
+async function trustUnlinkTx(tx){const t=trusts().find(x=>x.id===tx.trust);if(t){t.adds=(t.adds||[]).filter(x=>x.tx!==tx.id);t.spends=(t.spends||[]).filter(x=>x.tx!==tx.id);if(t.tx0===tx.id)delete t.tx0;S.settings.trusts=trusts().slice();await putSettings()}await trustTxPlain(tx)}
+async function trustUnlinkAllTx(t){for(const x of Object.values(S.tx||{}))if(x&&x.trust===t.id)await trustTxPlain(x)}
+function trustTxHtml(tx){if(!tx||tx.kid)return '';const exp=tx.type==='exp';
+  if(tx.trust){const t=trusts().find(x=>x.id===tx.trust);return `<div class="tc-sec tc-trust"><span class="tc-q">🔐 ${exp?'صُرفت من أمانة':'إيداع في أمانة'} «${esc(t?t.name:'محذوفة')}»</span><small class="note">لا تُحسب ${exp?'مصروفًا':'دخلًا'} لك، وتبقى في رصيد حسابك.</small><div class="chips"><button class="chip" data-ttx="un|${esc(tx.id)}">فك الربط</button>${t?`<button class="chip" data-ttx="go|${esc(t.id)}">فتح الأمانة</button>`:''}</div></div>`}
+  if(tx.own||tx.rec||tx.debt||tx.loan||tx.inv)return '';const T=trusts().filter(t=>exp?trustCalc(t).st!=='done'||trustCalc(t).rem>0:true);if(!T.length&&exp)return '';
+  return `<details class="tc-sec tc-trust"><summary class="tc-q">🔐 ${exp?'هل صرفتها من أمانة شخص؟':'هل هذا مال أمانة لشخص؟'}</summary><div class="chips">${trustPeople().filter(o=>T.some(t=>trustNameKey(t.name)===o.k)).map(o=>{const t=o.T.slice().sort((a,b)=>trustCalc(b).rem-trustCalc(a).rem)[0];return `<button class="chip" data-ttx="ln|${esc(tx.id)}|${esc(t.id)}">${esc(o.name)} <small class="num">${money(Math.max(0,o.bal))}</small></button>`}).join('')}${exp?'':`<button class="chip pay" data-ttx="new|${esc(tx.id)}">＋ أمانة جديدة بهذا المبلغ</button>`}</div></details>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tmv],[data-tmdel],[data-tmerge],[data-tpprint],[data-tnewfor],[data-ttx]');if(!b||!b.isConnected)return;e.stopPropagation();const D=b.dataset;
+  if(D.tmv){const [k,id]=D.tmv.split('|');openTrustMove(id,k);return}
+  if(D.tmdel){const [id,k,mid]=D.tmdel.split('|');await trustMoveDel(id,k,mid);return}
+  if(D.tpprint){printTrustPerson(D.tpprint);return}
+  if(D.tnewfor){openTrust();setTimeout(()=>{const i=document.getElementById('tName');if(i){i.value=D.tnewfor;const a=document.getElementById('tAmt');if(a)a.focus()}},60);return}
+  if(D.tmerge){const n=trustSameName({name:D.tmerge}).length;if(!confirm('دمج '+countWord(n,'أمانة','أمانتين','أمانات','أمانة')+' لـ«'+D.tmerge+'» في حساب أمانة واحد؟\nكل الإيداعات والإرجاع والصرف تبقى بتواريخها، والمجموع لا يتغيّر.'))return;
+    const R=await trustMerge(D.tmerge);if(!R)return;render();toast('🔗 صارت أمانات '+D.tmerge+' حسابًا واحدًا',async()=>{await R.undo()});return}
+  if(D.ttx){const [a,id,x]=D.ttx.split('|');
+    if(a==='go'){document.getElementById('layer').innerHTML='';S.tab='trusts';S.tfilter='all';render();setTimeout(()=>{const el=document.getElementById('trust-'+id);if(el)el.scrollIntoView({block:'center'})},80);return}
+    const tx=S.tx[id];if(!tx)return;
+    if(a==='ln'){await trustLinkTx(tx,x);const t=trusts().find(z=>z.id===x);toast('🔐 رُبطت بأمانة '+(t?t.name:''));openTxCard(S.tx[id]);return}
+    if(a==='un'){if(!confirm('فك ربط هذه العملية من الأمانة؟ تعود '+(tx.type==='exp'?'مصروفًا':'دخلًا')+' عاديًا لك، وتُحذف حركتها من كشف الأمانة.'))return;await trustUnlinkTx(tx);toast('فُكّ الربط');openTxCard(S.tx[id]);return}
+    if(a==='new'){const n=(prompt('اسم صاحب الأمانة:')||'').trim();if(!n)return;const ex=trustPeople().find(o=>o.k===trustNameKey(n));
+      if(ex&&confirm('لـ«'+ex.name+'» أمانة من قبل. أضيف المبلغ إليها بدل أمانة جديدة؟')){await trustLinkTx(tx,ex.T[0].id);toast('🔐 أُضيف إلى أمانة '+ex.name);openTxCard(S.tx[id]);return}
+      const t={id:uidGen(),name:n,phone:'',amount:+tx.amount,date:tx.date,where:'main',due:'',purpose:'إيداع بنكي',note:String(tx.note||'').slice(0,60),returns:[],tx0:tx.id};
+      S.settings.trusts=trusts().concat([t]);await putTx(Object.assign({},tx,{own:1,skind:'trustin',trust:t.id}));await putSettings();try{memoClear()}catch(er){}toast('🔐 سُجّلت أمانة '+n+' '+money(t.amount));openTxCard(S.tx[id]);return}}},true);
 /* ---------- 19. مستنداتي: الخزنة المشفّرة ---------- */
 const DOC_T={id:['البطاقة الشخصية','idcard','#24508C',60],passport:['جواز السفر','passport','#2E8B72',180],license:['رخصة القيادة','car','#3E7CB1',60],cv:['السيرة الذاتية (CV)','doc','#6B5CA5',0],
  cert:['شهادة','edu','#3B8F5A',0],mulk:['ملكية مركبة','car','#5B6F8A',30],carins:['تأمين مركبة','shield','#3E7CB1',30],carother:['مستند سيارة','car','#7A6CC0',0],debtdoc:['عقد أو مستند دين','loan','#8A4F7D',0],receipt:['إيصال شراء','doc','#3B8F5A',0],warranty:['ضمان جهاز','shield','#7A6CC0',30],debtrcpt:['إيصال سداد','doc','#B0662F',0],health:['بطاقة صحية','health','#C0445A',30],other:['مستند آخر','iother','#7A8494',30]};
@@ -6374,8 +6474,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.152.0';
+const APP_VERSION='2.153.0';
 const CHANGELOG=[
+ {v:'2.153.0',date:'2026-12-02',items:['🔐 الأمانات صارت حسابًا كاملًا لكل شخص: ＋ إيداع جديد، 🛒 صرفت منها عنه، ↩︎ إرجاع، وكشف حركات برصيد جارٍ لكل أمانة؛ وإن صرفت عنه أكثر مما عندك تظهر «عليه لك»','🔗 دمج أمانات الشخص الواحد في حساب واحد (بتواريخها، والمجموع لا يتغيّر) مع «تراجع»، وعرض «👥 حسب الشخص» مع كشف شامل للطباعة','🏦 ربط عمليات البنك بالأمانة من بطاقة العملية: مصروف صرفته من أمانة شخص، أو إيداع هو أمانة (جديدة أو مضافة)، فلا يُحسب مصروفًا أو دخلًا لك ويبقى رصيد حسابك صحيحًا']},
  {v:'2.152.0',date:'2026-12-02',items:['🏷️ «إدارة البنود»: مكان واحد لكل بنود المصروفات والدخل — الاسم والصورة (أيقونة أو رمز أو صورة من جهازك) واللون والترتيب والإخفاء، ويظهر التغيير في كل الصفحات والتقارير ويُزامَن','🔀 دمج البنود المكررة: يكتشف البنود المتشابهة وينقل العمليات والميزانيات والأهداف وتعلّم المحلات والالتزامات إلى بند واحد، فتصبح الأرقام صحيحة، مع «تراجع»','📊 تفاصيل كل بند: آخر 6 أشهر، المتوسط، أكثر الأماكن، وميزانية الشهر القادم بضغطة (المتوسط أو وفّر 10%)','🧹 حُذفت الشاشات المكررة (أسماء الفئات، بنودك الخاصة) وصارت زرًا واحدًا لنفس المكان']},
  {v:'2.151.0',date:'2026-12-02',items:['🛒 فواتير المشتريات (PDF): أرفق فاتورة لولو الإلكترونية فتُقرأ كل الأصناف (الباركود، السعر، الخصم، الكمية، الضريبة) وتُربط بعملية الشراء من رسالة البنك تلقائيًا، أو تُسجَّل عملية جديدة','📋 جدول الأصناف لكل فاتورة، ومقارنة سعر كل صنف بآخر مرة اشتريته: ⬆︎ أغلى أو ⬇︎ أرخص أو نفس السعر','📄 إن اخترت الفاتورة في «استيراد كشف» بالخطأ، يدلّك التطبيق على مكانها الصحيح']},
  {v:'2.150.0',date:'2026-12-02',items:['🏦 رسائل القروض من البنك: رسالة «متأخرات» من بنك مسقط تُقرأ وتُربط بالدين برقم القرض، فيتحدّث المطلوب هذا الشهر في الخطة والدفع والتنبيهات تلقائيًا، مع «تراجع»','🏦 نفس النظام لرسائل القسط المستحق والرصيد المتبقي وتأكيد السداد، لأي بنك؛ وقرض برقم جديد يسألك مرة واحدة عن دينه ثم يتذكّره','📩 «فواتير وقروض الرسائل»: الفواتير والقروض في مكان واحد، وخانة التجربة باللصق تقرأ الاثنين']},
@@ -8980,7 +9081,7 @@ const CAT_INFO={
  'عمليات الكشوفات المستوردة':['العمليات التي جاءت من الكشوفات: عرض وتعديل وحذف.','صنّف أي عملية بضغطة.'],
  'البيت':['مصاريف البيت والإيجار والخدمات في مكان واحد.','أضف بند البيت ومبلغه.'],
  'السوبر ماركت':['قائمة مشترياتك الشهرية وما صرفته عليها.','أضف الأصناف، وعلّم ما اشتريته.'],
- 'الأمانات':['أموال الآخرين التي عندك، حتى لا تُخلط بمالك.','سجّل صاحب الأمانة ومبلغها.'],
+ 'الأمانات':['أموال الآخرين التي عندك، حتى لا تُخلط بمالك: سجّل الإيداعات والإرجاع وما صرفته عنهم، وادمج أمانات الشخص الواحد في حساب واحد بكشف كامل، واربط عمليات البنك بالأمانة فلا تُحسب مصروفًا أو دخلًا لك.','سجّل صاحب الأمانة ومبلغها.'],
  'مستنداتي':['خزنة مشفرة لصور مستنداتك المهمة.','أضف صورة المستند وتاريخ انتهائه.'],
  'التلاوات القرآنية':['قراءة واستماع: الملك والواقعة ويس.','اختر السورة واضغط ▶︎ للاستماع.'],
  'السيارات':['التأمين والملكية والوقود والتنبيهات لكل سيارة.','أضف سيارتك وتواريخ التأمين والملكية.'],
