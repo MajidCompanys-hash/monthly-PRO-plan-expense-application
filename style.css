@@ -3232,6 +3232,8 @@ html.km-on,html.km-on body{overflow:hidden}
 .dv-r{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#eee)}.dv-r:last-of-type{border-bottom:0}
 .dv-ic{font-size:22px;width:30px;text-align:center}.dv-n{flex:1;min-width:0;display:grid}.dv-n small{opacity:.75}
 .dv-a{display:grid;gap:2px;justify-items:end}.dv-off{opacity:.65}.dv-stop{color:#c0392b}
+/* 2.150: رسائل القروض */
+.ln-card{display:flex;gap:8px;align-items:center;font-size:12.5px;background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:10px;padding:6px 10px;margin:6px 0}
 /* ===================== 2.149: واجهة الكمبيوتر (ماك بوك / ويندوز) =====================
  * الهاتف لا يتغير إطلاقًا: كل القواعد هنا داخل min-width.
  * 700–1099px (آيباد/نافذة صغيرة): عمود واحد مرتب 720px في الوسط.

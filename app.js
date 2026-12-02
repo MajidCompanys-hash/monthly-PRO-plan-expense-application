@@ -1589,7 +1589,7 @@ function hv2Attn(){const td=today();const out=[];
   /* 2.139: هل يكفي رصيدك؟ (dueCover في alerts/due-ahead.js) */
   try{dueCover().filter(x=>x.n<=7).forEach(x=>{const i=x.i,o=x.n;out.push({id:i.id,ic:i.kind==='debt'?'bank':'bolt',t:i.kind==='debt'?i.ref.name:i.name,s:money(x.need)+' · '+(o<0?'متأخر':o===0?'اليوم':'بعد '+countWord(o,'يوم','يومين','أيام','يومًا'))+(x.ok===null?'':x.ok?' · ✓ رصيدك يكفي':' · ⚠️ ينقصك '+money(x.short)),late:o<=0||x.ok===false,o,at:'data-tab="monthly"'})})}catch(e){}
   /* 2.144: رسائل الفواتير التي تختلف عن المخطط أو تنتظر اختيار البند */
-  try{billAttn().slice(0,4).forEach(n=>{const r=billRec(n);const pl=billPlanned(n);out.push({id:'bn_'+n.id,ic:'doc',t:(n.paid?'دفعة ':'')+(r?r.name:'فاتورة '+n.provN)+': '+money(n.amt),s:n.paid?'لم أجدها في التطبيق · سجّلها':r?(n.kind==='out'?'المتبقي في التطبيق ':'المخطط ')+money(pl)+' · راجعها':'لأي بند؟ اضغط للاختيار',late:false,o:1,at:'data-bills="1"'})})}catch(e){}
+  try{billAttn().slice(0,4).forEach(n=>{if(n.prov==='loan'){const d=loanDebtOf(n);out.push({id:'bn_'+n.id,ic:'bank',t:'🏦 '+(d?d.name:'قرض '+(n.acct||''))+': '+({over:'متأخرات ',due:'قسط ',bal:'الرصيد ',paid:'سداد '}[n.kind]||'')+money(n.amt),s:d?(n.hint==='paid'?'دفعت قبل أيام · راجعها':'راجعها وحدّث الدين'):'لأي دين؟ اضغط للاختيار',late:false,o:1,at:'data-bills="1"'});return}const r=billRec(n);const pl=billPlanned(n);out.push({id:'bn_'+n.id,ic:'doc',t:(n.paid?'دفعة ':'')+(r?r.name:'فاتورة '+n.provN)+': '+money(n.amt),s:n.paid?'لم أجدها في التطبيق · سجّلها':r?(n.kind==='out'?'المتبقي في التطبيق ':'المخطط ')+money(pl)+' · راجعها':'لأي بند؟ اضغط للاختيار',late:false,o:1,at:'data-bills="1"'})})}catch(e){}
   /* 2.142: قروضك للناس المتأخرة أو القريبة */
   try{lendOpen().filter(x=>x.due&&x.days<=3).forEach(x=>out.push({id:'ln_'+x.t.id,ic:'lend',t:'إقراض '+x.name,s:money(x.rem)+' · '+lendDueLbl(x),late:x.days<0,o:x.days,at:'data-loans="1"'}))}catch(e){}
   try{carAlertList().forEach(x=>out.push({ic:'car',t:plain(x.title),s:plain(x.when),late:x.level==='late',o:x.days,at:'data-tab="cars"'}))}catch(e){}
@@ -2836,7 +2836,7 @@ function dmy(iso){if(!iso)return '—';const [y,m,d]=iso.split('-');return (+d)+
 /* تاريخ استحقاق البند في الشهر m */
 /* 2.147: إن وصلت رسالة فاتورة فيها تاريخ استحقاق لهذا البند وهذا الشهر (مثل أوريدو «on 10/12/26») فهو الموعد الحقيقي:
  * يُستعمل في التذكير قبل الموعد، والتأخر، والترتيب — بدل يوم الدفع الثابت. */
-function dueOf(i,m){if(i&&i.kind==='rec'){try{const d=billDueFor(i.id,m);if(d)return d}catch(e){}}return dayIn(m,i.day)}
+function dueOf(i,m){if(i&&i.kind==='rec'){try{const d=billDueFor(i.id,m);if(d)return d}catch(e){}}if(i&&i.kind==='debt'&&i.ref&&i.ref.bankDue&&i.ref.bankDue.m===m&&i.ref.bankDue.due)return i.ref.bankDue.due;return dayIn(m,i.day)}
 /* الدفع يُفتح من تاريخ الاستحقاق؛ قبله يحتاج وضع المدير */
 /* إعداد قفل الدفع (من ⚙️ الضبط): مفعّل؟ على أي أشهر؟ ويُفتح قبل الموعد بكم يوم؟ */
 function payLockCfg(){const c=Object.assign({on:true,scope:'all',before:'cycle'},S.settings.payLock||{});if(!S.settings.payLockMig&&c.before===0){c.before='cycle'}return c}
@@ -4765,7 +4765,7 @@ function debtCard(d,pl){const t=DEBT_T[d.type]||DEBT_T.other;const o=Math.max(+d
     <div class="budgetline" style="margin:0"><span>سدّدت ${Math.round(p)}% من <b class="num">${amtH(o)}</b></span>${pill}</div>
     <div class="dinfo"><div><span>بدأ</span><b>${fmtD(start)}</b></div><div><span>ينتهي المقرر</span><b>${end?fmtD(end):'—'}</b></div><div><span>المدة</span><b>${end?spanWord(start,end):'—'}</b></div></div>
     <div class="budgetline" style="margin:0"><span>${once?'يُسدَّد <b>دفعة واحدة</b> بالمبلغ الإجمالي':'القسط <b class="num">'+amtH(d.payment)+'</b>'}${+d.rate?' · فائدة '+(+d.rate)+'%':' · بدون فائدة'}</span></div>
-    ${(()=>{const I=debtInstInfo(d),tf=debtTrackFrom(d);return `<div class="dinfo dtrack"><div><span>المتابعة من</span><b>${dmy(tf)}</b></div>${!once&&(I.tot||I.paid)?`<div><span>الأقساط</span><b>${I.tot?I.paid+' من '+I.tot:I.paid+' مدفوعة'}</b></div>${I.tot?`<div><span>باقٍ حسب العقد</span><b>${countWord(I.left,'قسط واحد','قسطان','أقساط','قسطًا')}</b></div>`:''}`:''}${d.ref?`<div><span>رقم العقد</span><b dir="ltr">${esc(d.ref)}</b></div>`:''}</div>${d.note?`<div class="note" style="margin:0">📝 ${esc(d.note)}</div>`:''}${!once&&I.tot&&n&&Math.abs(n-I.left)>1?`<div class="warnbox" style="margin:0;font-size:13px">⚠️ المتبقي (${money(d.balance)}) يكفي لـ${countWord(n,'قسط واحد','قسطين','أقساط','قسطًا')}، والعقد يقول باقٍ ${countWord(I.left,'قسط واحد','قسطان','أقساط','قسطًا')}. راجع «المتبقي الآن» أو القسط أو عدد الأقساط من إدارة البيانات.</div>`:''}`})()}
+    ${safe('رسالة البنك',()=>loanCardLine(d))}${(()=>{const I=debtInstInfo(d),tf=debtTrackFrom(d);return `<div class="dinfo dtrack"><div><span>المتابعة من</span><b>${dmy(tf)}</b></div>${!once&&(I.tot||I.paid)?`<div><span>الأقساط</span><b>${I.tot?I.paid+' من '+I.tot:I.paid+' مدفوعة'}</b></div>${I.tot?`<div><span>باقٍ حسب العقد</span><b>${countWord(I.left,'قسط واحد','قسطان','أقساط','قسطًا')}</b></div>`:''}`:''}${d.ref?`<div><span>رقم العقد</span><b dir="ltr">${esc(d.ref)}</b></div>`:''}</div>${d.note?`<div class="note" style="margin:0">📝 ${esc(d.note)}</div>`:''}${!once&&I.tot&&n&&Math.abs(n-I.left)>1?`<div class="warnbox" style="margin:0;font-size:13px">⚠️ المتبقي (${money(d.balance)}) يكفي لـ${countWord(n,'قسط واحد','قسطين','أقساط','قسطًا')}، والعقد يقول باقٍ ${countWord(I.left,'قسط واحد','قسطان','أقساط','قسطًا')}. راجع «المتبقي الآن» أو القسط أو عدد الأقساط من إدارة البيانات.</div>`:''}`})()}
     ${(()=>{const pa=ppAmt(d);if(!pa||Math.abs(pa-(+d.payment||0))<0.0005)return '';const A=ppAmort(d.balance,d.rate,pa);return `<div class="dleft pplan">📊 خطتك: <b class="num">${money(pa)}</b> شهريًا · ينتهي ${esc(ppEndLbl(d,A.n))}</div>`})()}
     ${n||dl!==null?`<div class="dleft">⏳ ${once?'':n?'حسب المتبقي: باقٍ '+countWord(n,'قسط واحد','قسطان','أقساط','قسطًا')+' · ':''}${dl===null?'':dl<0?'تأخر '+daysWord(-dl):dl===0?'موعده اليوم':'بعد '+daysWord(dl)}</div>`:''}
     <div class="gbtns">${DMODE==='manage'?`<button class="chip pay" data-dedit="${esc(d.id)}"><span class="lk">🔒 </span>تعديل</button><button class="chip" data-dprint="${esc(d.id)}">كشف للطباعة</button>`:`<button class="chip pay" data-dgopay="${esc(d.id)}">💳 الدفع من ${esc(lbl('sec.monthly'))}</button><button class="chip" data-dprint="${esc(d.id)}">كشف</button>`}</div>
@@ -6373,8 +6373,9 @@ function openLook(){const L=document.getElementById('layer');
 
 /* ---------- 24. الإصدار وما الجديد ---------- */
 const DEV={name:'ماجد الرميمي',title:'مهندس ومطور تقنية معلومات',country:'سلطنة عُمان',phone:'95134234',intl:'96895134234'};
-const APP_VERSION='2.149.0';
+const APP_VERSION='2.150.0';
 const CHANGELOG=[
+ {v:'2.150.0',date:'2026-12-02',items:['🏦 رسائل القروض من البنك: رسالة «متأخرات» من بنك مسقط تُقرأ وتُربط بالدين برقم القرض، فيتحدّث المطلوب هذا الشهر في الخطة والدفع والتنبيهات تلقائيًا، مع «تراجع»','🏦 نفس النظام لرسائل القسط المستحق والرصيد المتبقي وتأكيد السداد، لأي بنك؛ وقرض برقم جديد يسألك مرة واحدة عن دينه ثم يتذكّره','📩 «فواتير وقروض الرسائل»: الفواتير والقروض في مكان واحد، وخانة التجربة باللصق تقرأ الاثنين']},
  {v:'2.149.0',date:'2026-11-30',items:['📲 «ربط جهاز جديد»: من جهازك المربوط أرسل رابطًا أو رمزًا لجهاز ويندوز أو آيباد، فتُعبّأ المزامنة وحدها وتختار حسابك فقط — بلا كلمة سر داخل الرابط','🔗 الأجهزة المرتبطة: عددها، ومن يعمل الآن 🟢 ومن متوقف ⚪ منذ متى، وإصدار كل جهاز، مع تسمية الجهاز و«⛔ إيقاف» جهاز مفقود عن بُعد','🖥️ واجهة الكمبيوتر (ماك بوك وويندوز): شريط أقسام جانبي، لوحة رئيسية بعمودين، المعاملات بشكل جدول، النوافذ في وسط الشاشة، الحقول بشكل نموذج منسق، والأزرار بحجم معقول بدل ملء الشاشة. الهاتف كما هو','⌨️ اختصارات على الكمبيوتر: N عملية جديدة، / البحث، Esc إغلاق، 1-4 الأقسام','🔗 بطاقة العملية: «🔎 كل البنود والفواتير السابقة» لربط رسالة أو عملية كشف بأي بند (حتى المدفوع أو غير النشط) أو بقسط دين، وتظهر أيضًا في شاشة «بند جديد»، و«تغيير البند أو فك الربط» للعملية المربوطة']},
  {v:'2.148.0',date:'2026-11-29',items:['🔁 تعاملاتك السابقة: عند فتح أي رسالة في سجل الرسائل (حتى المعلّقة قبل تسجيلها) أو بطاقة أي عملية، تظهر أسفلها خانة «اشتريت من / حوّلت إلى / دفعت … قبل هذه N مرات»: آخر مرة ومنذ كم يوم وبكم، مجموع آخر 12 شهرًا، المبلغ المعتاد وكل كم يوم تقريبًا، وآخر 5 تعاملات بمصدرها، و«عرض الكل» مجمّعة بالشهر','المطابقة بالأدق: نفس رقم الهاتف للتحويلات، ثم نفس الشخص، ثم نفس بند الالتزام للفواتير، ثم نفس المحل (بنفس دمج «أماكن الصرف»). التحويل بلا اسم أو السحب النقدي لا يُعرض حتى لا تختلط جهات مختلفة؛ وأول تعامل يظهر «🆕 أول مرة»','عند فتح عملية قديمة: يعدّ ما قبلها فقط، ويذكر ما بعدها في سطر. وإشعار الفاتورة المربوط ببند يعرض «دفعتها N مرات · آخرها … بمبلغ …» مع رابط السجل']},
  {v:'2.147.0',date:'2026-11-29',items:['📊 رسم سنوي لكل بند في «كل دفعات البند»: عمود لكل شهر من آخر 12 شهرًا، أشهر الصيف (مايو–سبتمبر) بلون مختلف، خط المتوسط، أعلى شهر بقيمته، ومقارنة «الصيف أعلى بـ…%» لتخطيط ميزانية الصيف','🖨️ كشف دفعات لكل بند: طباعة أو PDF أو حفظ كملف بنفس تصميم تقارير التطبيق — التاريخ، عن أي شهر، المصدر (رسالة/كشف/يدوي)، البيان، المبلغ، المجموع، أعلى شهر، ورقم حسابك لدى الجهة','⏰ موعد الدفع من رسالة الفاتورة نفسها (مثل أوريدو «on 10/12/26»): يصير هو موعد البند في ذلك الشهر للتذكير قبل الموعد والتأخر والترتيب، بدل اليوم الثابت؛ وبعد «تجاهل» الرسالة يرجع اليوم المعتاد','📎 إيصال لكل دفعة من سجل البند أو تفاصيل الرسالة: «أرفق» يحفظه مشفّرًا في خزنة المستندات مربوطًا بالدفعة، و«الإيصال» يعرضه']},
@@ -7498,7 +7499,7 @@ async function boxPull1(manual){if(!boxOn()||BOX_BUSY)return null;if(navigator.o
       const untrusted=/^\+?[\d\s()\-]{6,}$/.test(String(m.from||'').trim());
       /* 2.144: رسالة فاتورة (كهرباء، مياه، هاتف…) تُقرأ وتُقارن بالالتزامات، ولا تصير عملية */
       /* لا تُعامَل كفاتورة إلا إذا لم تكن عملية بنكية (أو صنّفها التطبيق تذكيرًا/مطالبة) */
-      try{const B=(!looksBank(t)||smsNonTx(t))?await billSmsTry(t,m.at,untrusted?'phone':'box'):null;if(B){skip++;if(!B.dup)BN.push(B);boxLogAdd([{k:m.id+'_0',mid:m.id,at:m.at||new Date().toISOString(),st:'skip',amt:B.n.amt,note:'🧾 '+B.msg,bank:bk,text:t.slice(0,600)}]);continue}}catch(e){}
+      try{const B=(!looksBank(t)||smsNonTx(t)||loanSmsParse(t,m.from))?await billSmsTry(t,m.at,untrusted?'phone':'box',m.from):null;if(B){skip++;if(!B.dup)BN.push(B);boxLogAdd([{k:m.id+'_0',mid:m.id,at:m.at||new Date().toISOString(),st:'skip',amt:B.n.amt,note:(B.n.prov==='loan'?'':'🧾 ')+B.msg,bank:bk,text:t.slice(0,600)}]);continue}}catch(e){}
       if(!looksBank(t)){skip++;boxLogAdd([{k:m.id+'_0',mid:m.id,at:m.at||new Date().toISOString(),st:'skip',amt:0,note:smsNonTx(t)||'ليست رسالة عملية بنكية',bank:bk,text:t.slice(0,600)}]);continue}
       const its=splitMsgs(t).map(parseSms);its.forEach((it,i)=>{it.fid='bx'+m.id+'_'+i;if(it.card4&&!c4Map(it.card4)&&!String(it.card4).includes('*')){const ba=bankAcc(bk);if(ba)it.acc=ba}if(it.card4&&!c4Map(it.card4))it.on=it.on;it.at=m.at});
       if(!its.length||its.every(it=>!it.ok||it.dup)){skip++;let bu=0;try{if(!untrusted&&its.some(it=>it.nonTx))bu=boxBalOnly(m,t,bk)}catch(e){}if(bu)balUp++;const why=(its.find(it=>it.reason)||{}).reason||'';boxLogAdd(boxLogEntries(m,its,its.some(it=>it.dup)?'dup':'skip').map(e=>Object.assign(e,{bank:bk,note:e.note||why+(bu?' · حُدّث الرصيد منها':'')})));continue}
@@ -7662,7 +7663,7 @@ function billCands(prov,brand){const P=BILL_PROV.find(p=>p.k===prov);const B=bra
   const weak=brand===BILL_NAMA;return weak?(byK.length?byK:byB):(byB.length?byB:byK)}
 const BILL_NAMA=4;
 function billMonthOf(n){return n.pdate?mOf(n.pdate):n.due?mOf(n.due):mOf(String(n.at||today()).slice(0,10))}
-function billRec(n){return n.rec?recs().find(r=>r.id===n.rec)||null:null}
+function billRec(n){return n.rec&&n.prov!=='loan'?recs().find(r=>r.id===n.rec)||null:null}
 function billItem(n){const r=billRec(n);return r?monthItems(n.m).find(i=>i.kind==='rec'&&i.id===r.id)||null:null}
 /* ما يقابل مبلغ الرسالة في التطبيق: فاتورة الشهر (bill)، أو المتبقي عليك = المستحق − المدفوع (out) */
 function billPlanned(n){const r=billRec(n);if(!r)return null;if(n.kind==='out'){const it=billItem(n);return it?r3(Math.max(0,it.amount-(it.paidAmt||0))):billAmt(r,n.m)}return billAmt(r,n.m)}
@@ -7680,7 +7681,7 @@ function billApplyTo(r,n){const B=r.bills||{};n.wasBill=B[n.m]!==undefined&&B[n.
   if(n.kind==='out'){const it=billItem(n);v=r3(n.amt-((it&&it.prev)||0)+((it&&it.paidAmt)||0));if(v<0)return false}
   r.bills=Object.assign({},B);r.bills[n.m]=v;recLog(r,(n.kind==='out'?'مطابقة المتبقي مع رسالة ':'فاتورة '+monthName(n.m)+' من رسالة ')+n.provN+': '+rial(n.amt));n.st='set';return true}
 /* يرجع null إن لم تكن رسالة فاتورة؛ وإلا {n,dup,msg} */
-async function billSmsTry(text,at,src){const P=billSmsParse(text);if(!P)return null;
+async function billSmsTry(text,at,src,from){{const LP=loanSmsParse(text,from);if(LP)return loanSmsTry(LP,text,at,src)}const P=billSmsParse(text);if(!P)return null;
   const n=Object.assign({at:at||new Date().toISOString(),src:src||'box',txt:String(text).slice(0,600)},P);n.m=billMonthOf(n);
   /* نفس النص في نفس الشهر = نفس الرسالة. التذكير المتكرر بنفس النص في شهر آخر يُقرأ من جديد */
   const id=n.id='bn'+hashStr(normDigits(String(text))+'|'+n.m);const L=billNotes();const old=L.find(x=>x.id===id);
@@ -7695,7 +7696,7 @@ async function billSmsTry(text,at,src){const P=billSmsParse(text);if(!P)return n
 function billPayTx(n){const d=n.pdate||String(n.at||'').slice(0,10);const B=n.brand>=0?BILL_BRANDS[n.brand]:null;const r=billRec(n);
   return list().find(t=>t.type==='exp'&&Math.abs((+t.amount||0)-n.amt)<0.0005&&t.date&&Math.abs(daysBetween(t.date,d))<=3&&((r&&t.rec===r.id)||(!t.rec&&((B&&B.test(t.note||''))||t.cat==='bills'))))||null}
 function billPaidOf(n){const r=billRec(n);if(!r)return null;const it=monthItems(n.m).find(i=>i.kind==='rec'&&i.id===r.id);return it?{paid:it.paidAmt||0,isPaid:!!it.isPaid}:null}
-function billRowHtml(n){const r=billRec(n),pl=n.was!=null?n.was:billPlanned(n),df=pl!=null?r3(n.amt-pl):0;const pd=billPaidOf(n);const cands=r?[]:billCands(n.prov,n.brand).filter(x=>recActive(x,n.m));const pool=cands.length?cands:recs().filter(x=>recActive(x,n.m));
+function billRowHtml(n){if(n&&n.prov==='loan')return loanRowHtml(n);const r=billRec(n),pl=n.was!=null?n.was:billPlanned(n),df=pl!=null?r3(n.amt-pl):0;const pd=billPaidOf(n);const cands=r?[]:billCands(n.prov,n.brand).filter(x=>recActive(x,n.m));const pool=cands.length?cands:recs().filter(x=>recActive(x,n.m));
   const ptx=n.paid?billPayTx(n):null;const stH=n.paid?(ptx?`<span class="bn-st ok">✓ دفعة ${esc(txDateLbl(ptx.date))} مسجّلة في التطبيق</span>`:'<span class="bn-st warn">⚠️ لم أجد هذه الدفعة في التطبيق</span>'):!r&&n.st!=='no'?'<span class="bn-st warn">لأي بند؟</span>':n.st==='ok'?'<span class="bn-st ok">✓ مطابقة</span>':n.st==='set'?`<span class="bn-st ok">✓ حُدّث${n.was!=null?' من '+money(n.was):''}</span>`:n.st==='no'?'<span class="bn-st">تجاهلتها</span>':r?`<span class="bn-st warn">${df>0?'أعلى':'أقل'} ${n.kind==='out'?'مما في التطبيق':'من المخطط'} بـ <b class="num">${money(Math.abs(df))}</b></span>`:'<span class="bn-st warn">لأي بند؟</span>';
   return `<div class="bn-row${n.st==='new'?' bn-new':''}" data-bnid="${esc(n.id)}"><div class="bn-h"><span class="bn-ic">${n.ic||'🧾'}</span><span class="bn-n"><b>${esc(r?r.name:'فاتورة '+n.provN)}</b><small>${esc(monthName(n.m))}${n.per&&n.per!==n.m?' · عن '+esc(monthName(n.per).split(' ')[0]):''}${n.paid&&n.pdate?' · دُفعت '+esc(txDateLbl(n.pdate)):''}${n.due?' · تُدفع قبل '+esc(txDateLbl(n.due)):''}${n.acct?' · <bdi dir="ltr">'+esc(n.acct)+'</bdi>':''}</small></span><span class="bn-v"><b class="num">${money(n.amt)}</b><small>${n.paid?'دفعة استلمتها الجهة':n.kind==='out'?'المستحق في الرسالة':n.tot?'الإجمالي '+money(n.tot):'الفاتورة في الرسالة'}</small></span></div>
    ${n.hint==='sender'&&n.st==='new'?'<div class="bn-hint">⚠️ وصلت من رقم هاتف وليس من اسم الجهة، وقد تكون مزيّفة. لم يتغيّر شيء. اعتمدها فقط إن كنت متأكدًا.</div>':''}
@@ -7711,20 +7712,20 @@ function billRowHtml(n){const r=billRec(n),pl=n.was!=null?n.was:billPlanned(n),d
 function billStripHtml(m){const nx=m===curM()?shiftMonth(m,1):'';const N=billNotes().filter(n=>(n.m===m||(nx&&n.m===nx))&&n.st!=='no');if(!N.length)return '';const A=new Set(billAttn().map(n=>n.id));const pend=N.filter(n=>A.has(n.id)).length;
   return `<details class="panel bn-strip" ${pend?'open':''}><summary><b>📩 فواتير وصلت برسائل</b> <small class="note">${countWord(N.length,'فاتورة','فاتورتان','فواتير','فاتورة')}${pend?' · <span class="amt-exp">'+pend+' تنتظر مراجعتك</span>':' · ✓ كلها مُراجعة'}</small></summary>${N.map(billRowHtml).join('')}<button class="linkbtn" data-bills="1">كل الفواتير وتجربة رسالة ‹</button></details>`}
 function openBillNotes(){const L=document.getElementById('layer');try{BL.back=()=>openBillNotes()}catch(e){}const N=billNotes();const by={};N.forEach(n=>{(by[n.m]=by[n.m]||[]).push(n)});const ms=Object.keys(by).sort().reverse();
-  L.innerHTML=`${sheetTop('فواتير الرسائل')}<h2 style="margin-top:0" data-nofold id="bnSheet" data-blback="1">📩 فواتير الرسائل</h2>
+  L.innerHTML=`${sheetTop('فواتير وقروض الرسائل')}<h2 style="margin-top:0" data-nofold id="bnSheet" data-blback="1">📩 فواتير وقروض الرسائل</h2>
    <p class="note">رسائل الكهرباء والمياه والهاتف والإنترنت تُقرأ تلقائيًا من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات. يتحدّث المبلغ تلقائيًا ومعه «تراجع»، أو بموافقتك إن فعّلت المراجعة في الأسفل.</p>
    ${ms.length?ms.map(m=>`<h3 class="bn-mh">${esc(monthName(m))}</h3>${by[m].map(billRowHtml).join('')}`).join(''):'<div class="panel empty"><b>لم تصل رسائل فواتير بعد</b>عندما تصلك رسالة فاتورة تظهر هنا. ويمكنك تجربة رسالة الآن بلصقها في الأسفل.</div>'}
    <div class="panel"><label class="toggle"><input type="checkbox" data-bnask="1" ${S.settings.billAsk===true?'checked':''}><span>راجع الفواتير قبل تحديث المبالغ</span></label><small class="note">مطفأ (الافتراضي): يتحدّث المبلغ في التطبيق تلقائيًا عند وصول الرسالة، مثل رسائل الخصم، ومعه زر «تراجع». مفعّل: ينتظر موافقتك.</small></div>
    <div class="panel bn-try"><b>📋 لصق رسالة فاتورة</b><small class="note">الصق نص رسالة الكهرباء أو المياه أو الهاتف كما وصلتك، فتُقرأ وتُطبَّق كأنها وصلت من الصندوق.</small><textarea class="inp" id="bnTxt" rows="4" dir="auto" placeholder="مثال: Dear Customer, your electricity bill for Nov 2026 is OMR 23.450, due by 15/12/2026"></textarea><button class="btn block" data-bn="try|">اقرأ الرسالة</button><div id="bnRes"></div></div>
    <div class="actions"><button class="btn ghost block" data-close>إغلاق</button></div></div></div>`}
-function billAttn(){return billNotes().filter(n=>(n.st==='new'&&!n.paid&&!n.undone)||(n.paid&&n.st!=='no'&&!billPayTx(n)&&daysBetween(n.pdate||String(n.at).slice(0,10),today())>=1))}
+function billAttn(){return billNotes().filter(n=>(n.st==='new'&&!n.paid&&!n.undone)||(n.prov!=='loan'&&n.paid&&n.st!=='no'&&!billPayTx(n)&&daysBetween(n.pdate||String(n.at).slice(0,10),today())>=1))}
 function billRefresh(){const L=document.getElementById('layer');if(L&&L.querySelector('[data-blback]')&&BL.back){BL.back();return}if(document.getElementById('bnSheet'))openBillNotes();else render()}
 document.addEventListener('change',async e=>{const c=e.target.closest('[data-bnask]');if(!c)return;S.settings.billAsk=!!c.checked;await putSettings();toast(c.checked?'ستنتظر رسائل الفواتير موافقتك':'تُحدَّث الفواتير تلقائيًا من رسائلها')});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-bills],[data-bn]');if(!b||!b.isConnected)return;
   if(b.dataset.bills!==undefined){openBillNotes();return}
   const [a,id,x]=b.dataset.bn.split('|');
   if(a==='try'){const t=(document.getElementById('bnTxt')||{}).value||'';const R=document.getElementById('bnRes');if(!t.trim()){toast('الصق نص الرسالة');return}
-    const P=billSmsParse(t);if(!P){R.innerHTML='<div class="errbox">لم أتعرّف عليها كرسالة فاتورة. أرسل لي نصها لأضيف صيغتها.</div>';return}
+    const P=loanSmsParse(t)||billSmsParse(t);if(!P){R.innerHTML='<div class="errbox">لم أتعرّف عليها كرسالة فاتورة أو قرض. أرسل نصها لـ Claude ليضيف صيغتها.</div>';return}
     const res=await billSmsTry(t,new Date().toISOString(),'paste');openBillNotes();toast(res.dup?'هذه الرسالة موجودة من قبل':'✓ قُرئت: '+res.msg);return}
   const L=billNotes();const n=L.find(z=>z.id===id);if(!n)return;
   if(a==='pick'){const r=recs().find(z=>z.id===x);if(!r)return;n.rec=r.id;delete n.undone;billMapGet()[n.prov+':'+(n.acct||'')]=r.id;n.was=billPlanned(n);billSettle(n);await putSettings();billRefresh();toast('رُبطت بـ «'+r.name+'»، وستُربط رسائلها القادمة تلقائيًا');return}
@@ -7733,6 +7734,105 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bill
   if(a==='undo'){const r=billRec(n);if(!r)return;r.bills=Object.assign({},r.bills||{});if(n.wasBill!=null)r.bills[n.m]=n.wasBill;else delete r.bills[n.m];recLog(r,'تراجع عن فاتورة '+monthName(n.m)+' من الرسالة');n.st='new';n.undone=1;await putSettings();billRefresh();toast('رجع المبلغ السابق');return}
   if(a==='paytx'){const r=billRec(n);const k=r&&REC_KINDS[r.kind];const pre={type:'exp',amount:n.amt,cat:(k&&k.cat)||'bills',date:n.pdate||today(),method:'cash',note:(r?r.name:'فاتورة '+n.provN)+' (من رسالة الجهة)'};if(r){pre.rec=r.id;pre.forM=n.m}document.getElementById('layer').innerHTML='';openSheet(null,pre);return}
   if(a==='no'){n.st='no';await putSettings();billRefresh();toast('تجاهلتها');return}});
+/* ===================== 2.150: 🏦 رسائل القروض من البنك =====================
+ * نفس نظام رسائل الفواتير (bill-notices.js): تُقرأ من الصندوق أو اللصق، تُحفظ في S.settings.billNotes بـ prov:'loan'،
+ * وتُربط بالدين برقم القرض (d.ref «رقم العقد / القرض»)، وتُحدّثه تلقائيًا مع «تراجع».
+ * الصيغ المجرّبة بنصوص حقيقية:
+ *   بنك مسقط: «Dear Customer, Your Loan Ac no MG2223600039 has an overdue amount of OMR 329.986 excluding current month interest…»
+ * الأنواع: over = متأخرات حسب البنك · due = قسط مستحق قريبًا · bal = الرصيد المتبقي من القرض · paid = تأكيد استلام السداد.
+ * خصم القسط من الحساب (debited / تم خصم) عملية بنكية عادية: تُسجَّل وتُربط بالدين بمحرك الربط المعتاد (smsLinkPays).
+ * التحديث:
+ *   over → متأخرات الدين (d.arrears + d.arrSince) فيظهر المطلوب في الخطة والدفع والتنبيهات تلقائيًا:
+ *          المتبقي هذا الشهر = متأخرات البنك + قسط هذا الشهر إن لم يحل موعده بعد (إن حلّ فهو داخل المتأخرات).
+ *   bal  → رصيد الدين = رقم البنك (يُسجَّل في سجل الدين).  due → تاريخ الاستحقاق والمبلغ لهذا الشهر (d.bankDue).
+ *   لا يُنقص أي ادخار، ولا تُنشأ عمليات. كل تحديث له «تراجع». */
+const LOAN_RE=/\bloans?\b|\bfinanc(?:e|ing)\b|\bEMI\b|\binstal?l?ments?\b|قرض|القرض|قرضك|تمويل|التمويل|تمويلك|قسط|القسط|أقساط/i;
+const LOAN_BANKS=[['bankmuscat',/bank\s*muscat|بنك\s*مسقط/i,'بنك مسقط'],['nbo',/\bNBO\b|national\s*bank\s*of\s*oman|البنك\s*الوطني\s*العماني/i,'البنك الوطني العماني'],['sohar',/sohar\s*international|صحار/i,'صحار الدولي'],['dhofar',/bank\s*dhofar|ظفار/i,'بنك ظفار'],['nizwa',/bank\s*nizwa|نزوى/i,'بنك نزوى'],['ahli',/ahli\s*bank|الأهلي|الاهلي/i,'البنك الأهلي'],['hsbc',/\bHSBC\b/i,'HSBC'],['izz',/alizz|العز/i,'العز الإسلامي'],['oab',/oman\s*arab\s*bank|\bOAB\b|العربي/i,'بنك عمان العربي']];
+function loanBankOf(s){const b=LOAN_BANKS.find(x=>x[1].test(s||''));return b?{k:b[0],n:b[2]}:null}
+function loanAcctNorm(a){return String(a||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function loanSmsParse(text,from){const s=normDigits(String(text||'')).replace(/‏|‎/g,'');if(s.length>1500||!LOAN_RE.test(s))return null;
+  if(/\bOTP\b|one\s*time\s*password|verification\s*code|رمز\s*(?:التحقق|التأكيد)|كلمة\s*المرور\s*لمرة/i.test(s))return null;
+  /* خصم/إيداع فعلي = عملية بنكية عادية */
+  if(/\b(?:debited|credited|deducted|withdrawn|purchase|transferred)\b|تم\s*(?:خصم|سحب|الخصم|إيداع|ايداع|تحويل)|عملية\s*شراء/i.test(s))return null;
+  /* عروض القروض والتسويق ليست عن قرضك */
+  if(/\b(?:apply|eligible|pre-?approved|offer|avail|get\s*up\s*to|special\s*rate|limited\s*time)\b|تقدم\s*(?:الآن|بطلب)|احصل\s*على|عرض|مؤهل/i.test(s)&&!/overdue|متأخر/i.test(s))return null;
+  const A=billAmts(s);if(!A.length)return null;
+  let acct='';{const m=s.match(/(?:loan|finance|financing|EMI)\s*(?:a\/?c(?:count)?|acc(?:ount|t)?|contract|ref(?:erence)?)?\.?\s*(?:no\.?|number|#)?\s*[:.\-]?\s*([A-Z]{0,4}\d[A-Z0-9\-]{3,})/i)||s.match(/(?:رقم\s*)?(?:حساب\s*|عقد\s*)?(?:القرض|التمويل|قرضك|تمويلك)\s*(?:رقم)?\s*[:.\-]?\s*([A-Z]{0,4}\d[A-Z0-9\-]{3,})/i);if(m)acct=loanAcctNorm(m[1])}
+  const over=/over\s*-?\s*dues?\b|overdue|arrears?|past\s*due|unpaid\s*instal|متأخر|متأخرات|المتأخرة|غير\s*المسدد/i.test(s);
+  const paid=/(?:payment|instal?l?ment|amount)[^.]{0,40}(?:has\s*been\s*)?(?:received|recovered|collected|paid)|thank\s*you\s*for\s*(?:your\s*)?payment|تم\s*(?:استلام|سداد|تحصيل)|شكرا\s*(?:لك\s*)?(?:على|ل)\s*(?:الدفع|السداد)/i.test(s)&&!over;
+  const balRe=/(?:outstanding|remaining|principal\s*outstanding|total\s*outstanding|loan\s*balance|balance\s*(?:outstanding|due)?|الرصيد\s*(?:المتبقي|القائم|المستحق)?|المبلغ\s*المتبقي|المتبقي)/i;
+  const balA=A.find(a=>balRe.test(a.pre)&&!/overdue|متأخر|instal|قسط/i.test(a.pre.slice(-30)));
+  const dueW=/(?:instal?l?ment|EMI|قسط|القسط)[^.]{0,60}(?:due|will\s*be|scheduled|يستحق|مستحق|سيتم|موعد)|(?:due\s*(?:on|date)|will\s*be\s*(?:debited|due|collected)|upcoming|reminder|يستحق|موعد\s*(?:استحقاق|سداد))/i.test(s);
+  const kind=over?'over':paid?'paid':dueW?'due':balA?'bal':null;if(!kind)return null;
+  const main=kind==='bal'?balA:(A.find(a=>(kind==='over'?/overdue|arrear|متأخر/i:/instal|EMI|قسط|amount|مبلغ|payment|سداد/i).test(a.pre))||A.find(a=>a!==balA)||A[0]);
+  const D=billDates(s);const dueRe=/(?:due|before|by|on|scheduled|قبل|بتاريخ|استحقاق|موعد|في|حتى)\s*(?:on)?\s*[:\-]?\s*$/i;const dd=kind==='due'?(D.find(d=>dueRe.test(s.slice(Math.max(0,d.i-24),d.i)))||D[0]||null):null;
+  const B=loanBankOf(s+' '+(from||''));
+  return {prov:'loan',provN:'قرض',ic:'🏦',kind,brand:-1,amt:main.v,bal:balA&&balA!==main?balA.v:(kind==='bal'?main.v:0),due:dd?dd.d:'',per:'',acct,bank:B?B.k:'',bankN:B?B.n:'',
+    xint:/excluding[^.]{0,40}interest|without[^.]{0,20}interest|بدون\s*(?:ال)?(?:فائدة|فوائد|ربح)|لا\s*يشمل|غير\s*شامل/i.test(s),pdate:'',paid:kind==='paid'}}
+function loanDebts(){return debts().filter(d=>d&&+d.balance>0.0005)}
+function loanBankDebts(){return loanDebts().filter(d=>['loan','car','house','card'].includes(d.type))}
+function loanDebtOf(n){return n&&n.debt?debts().find(d=>d.id===n.debt)||null:null}
+/* الدين المطابق: رقم القرض في «رقم العقد / القرض» ← أو الدين البنكي الوحيد */
+function loanFind(n){if(n.acct){const d=debts().find(x=>x.ref&&loanAcctNorm(x.ref)===n.acct);if(d)return d;
+    const tail=debts().filter(x=>x.ref&&loanAcctNorm(x.ref).length>=4&&n.acct.endsWith(loanAcctNorm(x.ref)));if(tail.length===1)return tail[0];
+    if(debts().some(x=>x.ref&&loanAcctNorm(x.ref)))return null/* لك قروض بأرقام وهذا رقم جديد: اسأل */}
+  const B=loanBankDebts();if(B.length===1)return B[0];return null}
+/* المتبقي حاليًا في التطبيق لهذا الدين هذا الشهر */
+function loanAppLeft(d,m){try{const i=monthItems(m).find(x=>x.kind==='debt'&&x.id===d.id);return i?r3(Math.max(0,i.amount-(i.paidAmt||0))):0}catch(e){return 0}}
+function loanDayPassed(d,at){const day=+String(at||today()).slice(8,10)||+today().slice(8,10);return day>=(+d.day||1)}
+/* ماذا تعني المتأخرات للخطة: المتبقي المطلوب هذا الشهر */
+function loanOverNeed(d,n){const inst=+d.payment||0;return r3(n.amt+(loanDayPassed(d,n.at)?0:inst))}
+function loanRecentPay(d,at){const t0=String(at||today()).slice(0,10);return (d.pays||[]).some(p=>p.date&&daysBetween(p.date,t0)>=0&&daysBetween(p.date,t0)<=10)}
+function loanApply(d,n){const m=n.m;n.debt=d.id;if(n.kind==='paid'){n.st='paid';return}
+  if(n.acct&&!d.ref)d.ref=n.acct;
+  if(n.kind==='over'){const need=loanOverNeed(d,n);n.was=loanAppLeft(d,m);n.need=need;
+    if(Math.abs(need-n.was)<0.0015){n.st='ok';d.bankOver={amt:n.amt,at:n.at,nid:n.id};return}
+    if(loanRecentPay(d,n.at)&&need>n.was){n.st='new';n.hint='paid';return}/* دفعت قبل أيام: ربما أُرسلت الرسالة قبل وصول دفعتك */
+    if(!loanAuto(d)){n.st='new';return}
+    n.wasArr={a:d.arrears===undefined?null:d.arrears,s:d.arrSince===undefined?null:d.arrSince,o:d.bankOver||null};
+    const inst=+d.payment||0,pa=debtPaidIn(d,m);/* المتبقي = قسط + متأخرات − المدفوع ⇒ متأخرات = المطلوب − القسط + المدفوع */
+    d.arrears=r3(Math.max(0,need-inst+pa));d.arrSince=m;d.bankOver={amt:n.amt,at:n.at,nid:n.id};n.st='set';
+    try{debtLog(d,'متأخرات حسب رسالة البنك: '+money(n.amt)+(n.xint?' (بدون فائدة الشهر)':''))}catch(e){}return}
+  if(n.kind==='bal'){const v=n.bal||n.amt;n.was=+d.balance;if(Math.abs(v-n.was)<0.0015){n.st='ok';return}if(!loanAuto(d)){n.st='new';return}
+    n.wasBal=+d.balance;d.balance=r3(v);try{debtSync(d)}catch(e){}try{debtLog(d,'الرصيد حسب رسالة البنك: '+money(v)+' (كان '+money(n.wasBal)+')')}catch(e){}n.st='set';return}
+  if(n.kind==='due'){n.was=+d.payment||0;n.wasDue=d.bankDue||null;d.bankDue={m:n.due?mOf(n.due):m,amt:n.amt,due:n.due||'',at:n.at,nid:n.id};n.st=Math.abs(n.amt-(+d.payment||0))<0.0015?'ok':'set';return}}
+function loanAuto(d){return d.loanAuto===1||(d.loanAuto!==0&&S.settings.billAsk!==true)}
+function loanUndo(n){const d=loanDebtOf(n);if(!d)return;if(n.kind==='over'&&n.wasArr){const W=n.wasArr;if(W.a==null)delete d.arrears;else d.arrears=W.a;if(W.s==null)delete d.arrSince;else d.arrSince=W.s;if(W.o)d.bankOver=W.o;else delete d.bankOver}
+  if(n.kind==='bal'&&n.wasBal!=null){d.balance=n.wasBal;try{debtSync(d)}catch(e){}}
+  if(n.kind==='due'){if(n.wasDue)d.bankDue=n.wasDue;else delete d.bankDue}
+  try{debtLog(d,'تراجع عن تحديث رسالة البنك')}catch(e){}n.undone=1;n.st='no'}
+async function loanSmsTry(P,text,at,src){const n=Object.assign({at:at||new Date().toISOString(),src:src||'box',txt:String(text).slice(0,600)},P);n.m=n.due?mOf(n.due):mOf(String(n.at).slice(0,10));
+  const id=n.id='bn'+hashStr(normDigits(String(text))+'|'+String(n.at).slice(0,10));const L=billNotes();const old=L.find(x=>x.id===id);
+  if(old)return {n:old,dup:true,msg:'رسالة القرض '+(old.acct||'')+' (وصلت من قبل)'};
+  const d=src==='phone'?null:loanFind(n);if(d)loanApply(d,n);else n.st='new';if(src==='phone')n.hint='sender';
+  S.settings.billNotes=[n].concat(L).slice(0,200);await putSettings();try{render()}catch(e){}
+  return {n,dup:false,msg:loanMsg(n)}}
+function loanMsg(n){const d=loanDebtOf(n);const nm=d?d.name:'قرض '+(n.acct||'');const K={over:'متأخرات',due:'قسط مستحق',bal:'الرصيد المتبقي',paid:'تأكيد سداد'}[n.kind]||'';
+  return '🏦 '+nm+': '+K+' '+money(n.kind==='bal'?(n.bal||n.amt):n.amt)+(n.st==='ok'?' ✓ مطابقة':n.st==='set'?' ✓ حُدّث':n.st==='paid'?'':d?' · تنتظر مراجعتك':' · اختر الدين')}
+/* صف الرسالة في «رسائل الفواتير والقروض» وفي صفحة الدفع */
+function loanRowHtml(n){const d=loanDebtOf(n);const K={over:'⚠️ متأخرات',due:'📅 قسط مستحق',bal:'📉 الرصيد المتبقي',paid:'✓ تأكيد سداد'}[n.kind]||'رسالة قرض';
+  const v=n.kind==='bal'?(n.bal||n.amt):n.amt;const pool=loanDebts();
+  const st=n.undone?'<em class="bn-st no">تراجعت عنه</em>':n.st==='ok'?'<em class="bn-st ok">✓ مطابق للتطبيق</em>':n.st==='set'?'<em class="bn-st set">✓ حُدّث الدين</em>':n.st==='paid'?'<em class="bn-st ok">✓ سداد</em>':n.st==='no'?'<em class="bn-st no">متجاهلة</em>':'<em class="bn-st new">تحتاج قرارك</em>';
+  const why=n.kind==='over'&&d?(()=>{const inst=+d.payment||0;const inc=loanDayPassed(d,n.at);return `<small class="note">المطلوب هذا الشهر: <b class="num">${money(n.need!=null?n.need:loanOverNeed(d,n))}</b> = متأخرات البنك ${money(n.amt)}${inc?' (قسط هذا الشهر حلّ موعده فهو ضمنها)':' + قسط هذا الشهر '+money(inst)+' (يستحق يوم '+(+d.day||1)+')'}${n.xint?' · البنك لم يُدخل فائدة الشهر الحالي':''}${n.was!=null&&n.st!=='ok'?' · كان في التطبيق '+money(n.was):''}</small>`})():'';
+  const hint=n.hint==='paid'?'<small class="note">⏳ دفعت لهذا القرض خلال آخر 10 أيام، فربما أُرسلت الرسالة قبل وصول دفعتك. لم يُحدَّث شيء.</small>':n.hint==='sender'?'<small class="note">⚠️ المرسل رقم هاتف لا اسم البنك، فلم يُطبَّق شيء تلقائيًا.</small>':'';
+  const acts=n.undone||n.st==='no'?'':!d?`<div class="chips">${pool.map(x=>`<button class="chip" data-ln="pick|${esc(n.id)}|${esc(x.id)}">🏦 ${esc(x.name)}</button>`).join('')||'<small class="note">لا ديون مسجّلة. أضف القرض من «الدفع ← الديون» واكتب رقمه في «رقم العقد / القرض».</small>'}<button class="chip" data-ln="no|${esc(n.id)}">تجاهل</button></div>`
+    :n.st==='new'?`<div class="chips"><button class="chip pay" data-ln="apply|${esc(n.id)}">✓ حدّث الدين</button><button class="chip" data-ln="no|${esc(n.id)}">تجاهل</button><button class="chip" data-ln="re|${esc(n.id)}">دين آخر؟</button></div>`
+    :n.st==='set'?`<div class="chips"><button class="chip" data-ln="undo|${esc(n.id)}">↩︎ تراجع</button><button class="chip" data-ln="open|${esc(n.id)}">فتح الدين</button><button class="chip" data-ln="re|${esc(n.id)}">دين آخر؟</button></div>`
+    :`<div class="chips"><button class="chip" data-ln="open|${esc(n.id)}">فتح الدين</button><button class="chip" data-ln="re|${esc(n.id)}">دين آخر؟</button></div>`;
+  return `<div class="bn-row ln-row" data-lnid="${esc(n.id)}"><div class="bn-h"><span class="bn-ic">🏦</span><div><b>${esc(d?d.name:'قرض لم يُعرف بعد')}</b><small>${K} · ${n.acct?'رقم القرض <bdi dir="ltr">'+esc(n.acct)+'</bdi> · ':''}${esc(n.bankN||'')}${n.bankN?' · ':''}${esc(fmtD(String(n.at).slice(0,10)))}${n.due?' · الاستحقاق '+esc(fmtD(n.due)):''}</small></div><b class="num">${money(v)}</b></div>${st}${why}${hint}${acts}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ln]');if(!b||!b.isConnected)return;e.stopPropagation();const [a,id,x]=b.dataset.ln.split('|');
+  const L=billNotes();const n=L.find(z=>z.id===id);if(!n)return;const snap=JSON.stringify(S.settings.debts||[]);
+  if(a==='open'){const d=loanDebtOf(n);if(d){try{openDebt(d.id)}catch(er){S.tab='monthly';render()}}return}
+  if(a==='pick'||a==='apply'||a==='re'){if(a==='re'){if(n.st==='set')loanUndo(n);delete n.debt;n.undone=0;n.st='new';S.settings.billNotes=L.slice();await putSettings();billRefresh();return}
+    const d=a==='pick'?debts().find(z=>z.id===x):loanDebtOf(n);if(!d)return;if(n.acct&&a==='pick'){const other=debts().find(z=>z!==d&&z.ref&&loanAcctNorm(z.ref)===n.acct);if(other)other.ref=''}
+    if(n.acct)d.ref=n.acct;const keep=d.loanAuto;if(a==='apply')d.loanAuto=1;n.undone=0;delete n.hint;loanApply(d,n);if(a==='apply')d.loanAuto=keep;
+    S.settings.billNotes=L.slice();await putSettings();billRefresh();toast(loanMsg(n),async()=>{S.settings.debts=JSON.parse(snap);n.st='new';await putSettings();billRefresh()});return}
+  if(a==='undo'){loanUndo(n);S.settings.billNotes=L.slice();await putSettings();billRefresh();toast('↩︎ رجع الدين كما كان');return}
+  if(a==='no'){n.st='no';S.settings.billNotes=L.slice();await putSettings();billRefresh();return}},true);
+/* سطر في بطاقة الدين: آخر ما قاله البنك */
+function loanCardLine(d){const N=billNotes().filter(n=>n.prov==='loan'&&n.debt===d.id&&!n.undone&&n.st!=='no');if(!N.length)return '';const n=N[0];
+  const K={over:'متأخرات حسب البنك',due:'قسط مستحق',bal:'الرصيد حسب البنك',paid:'سداد مؤكَّد'}[n.kind];
+  return `<div class="ln-card"><span>🏦</span><span>${K} <b class="num">${money(n.kind==='bal'?(n.bal||n.amt):n.amt)}</b> · رسالة ${esc(fmtD(String(n.at).slice(0,10)))}${d.ref?' · <bdi dir="ltr">'+esc(d.ref)+'</bdi>':''}</span></div>`}
 /* ===================== 2.146: 🔗 ربط دفع الفواتير ببنودها، وإنشاء بند من الرسالة =====================
  * مصدر واحد لكل شيء، فلا سجل جديد يختلف عن غيره:
  *   - دفعة مربوطة = العملية نفسها t.rec (+t.forM) — كما يربطها smsLinkPays وبطاقة العملية.
@@ -8690,7 +8790,7 @@ function sDir(){const T=t=>()=>sGoTab(t);return [
  ['🎯 الميزانية والادخار',[['🗓️','تجهيز شهر قادم','خطه الشهر القادم استراتيجيه دراسه جدوى اولويات تجهيز ميزانيه مستقبل',()=>openFuturePlan()],['🍩','الميزانية الشهرية','ميزانيه شهريه خطتي',T('mbud')],['🎯','ميزانية تلقائية لكل بند','ميزانية بند سقف حد متوسط اقتراح وقود بقالة مطاعم',()=>openAutoBudget()],['🗓️','الميزانية الأسبوعية','ميزانيه اسبوعيه سقف',()=>openWkSet()],['💰','الادخار الذكي','ادخار ذكي اهداف',T('smartsav')],['🔒','الادخار المحمي','ادخار محمي',()=>openSvlSet()],['📆','المصاريف الموسمية','رمضان العيد مدارس موسمي',()=>openSeasonal()],['👧','حسابات الأبناء','ابناء ميرة ملهم حصالة تحدي',()=>openKids()],['👧','صفحة الابن','صفحة الطفل وضع الطفل ابن ابنة يرى رصيده هدف',()=>openKidModeSetup()],['🪙','الذهب','ذهب سعر زكاة',()=>openGold()],['✈️','وضع السفر','سفر رحلة عملة',()=>openTravel()]]],
  ['📊 التقارير والتحليل',[['📊','التقارير الشهرية والسنوية','تقرير احصائيات',T('reports')],['📅','تقويم المصروف','تقويم ايام اسابيع مقارنه توقع',()=>openSpendCal('month',curM())],['📈','التوقعات ومقارنة الأشهر','توقع مقارنه الاشهر',()=>openMonthFc()],['📬','التقارير الدورية','تقرير يومي اسبوعي شهري سنوي',()=>openPeriodRep('week')],['🗓️','مراجعة الأسبوع','مراجعه اسبوعيه',()=>openWkReview()],['📋','مراجعة الشهر','مراجعه نهايه الشهر اقفال',()=>openReview()],['🧠','عاداتي في الصرف','بلا صرف سبب الشراء انتظر',()=>openHabits('ns')],['📍','الجهات والمحلات','محلات محطه مطعم',()=>openMerch()],['🖨️','طباعة تقرير','طباعه pdf',()=>openPrintSheet()],['📧','إرسال التقارير بالإيميل','ايميل gmail',()=>openEmailRep()]]],
  ['🏦 البنك والرسائل',[['🩺','فحص صندوق رسائل البنك','فحص مشكلة الرسائل لا تخصم لا تسجل الاختصار تشخيص',()=>openBoxDiag()],['🗣️','رصيدي عبر Siri','سيري siri رصيدي اختصار shortcut صوت كم رصيدي',()=>openSiriBal()],['🧾','كشف الحساب من رسائل البنك','كشف حساب يومي شهري سنوي رسائل',()=>openBoxStmt()],['📩','سجل الرسائل المقروءة','سجل رسائل البنك مقروءه متابعه ارصده',()=>openBoxFeed()],['📮','رسائل البنك التلقائية: الإعداد والدليل','صندوق اختصار تلقائي اتمتة دليل شرح خطوات تعليمات ربط الاختصارات تسجيل رسائل البنك تلقائيا',()=>openSmsBox()],['💬','قراءة رسالة بنك (لصق)','رسالة sms لصق',()=>openImport()],['⚡','تسجيل الرسائل تلقائيًا','اتمتة اختصارات',()=>openShortcutGuide()],['🏦','استيراد كشف البنك PDF','كشف pdf excel استيراد مسقط الوطني',()=>openStmt()],['📊','تحليل كشوفات البنوك','تحليل كشف بنك',()=>openBankAnalysis()],['🧾','عمليات الكشوفات المستوردة','عمليات الكشف مستورده',()=>openStmtTx()]]],
- ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة',()=>openBillNotes()],['📲','ربط جهاز جديد','ربط جهاز جديد مزامنة ويندوز ايباد رمز رابط google drive درايف',()=>{if(Sync.linked())openDevLink();else{S.tab='settings';S.pt_settings='data';render()}}],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
+ ['🏡 البيت والعائلة',[['🏡','البيت','البيت المنزل',T('house')],['🛒','السوبر ماركت','بقاله مشتريات قائمه',()=>openGrc(S.month)],['🤝','الأمانات','امانات',T('trusts')],['🧾','فواتير الرسائل','فاتورة فواتير كهرباء مياه هاتف عمانتل نماء مستحقات رسالة قرض قروض متأخرات قسط بنك مسقط loan overdue',()=>openBillNotes()],['📲','ربط جهاز جديد','ربط جهاز جديد مزامنة ويندوز ايباد رمز رابط google drive درايف',()=>{if(Sync.linked())openDevLink();else{S.tab='settings';S.pt_settings='data';render()}}],['🤝','إقراض الناس','إقراض قرض اقراض قروضي سلف سلفه دين لي عند الناس سداد',()=>openLoans()],['📁','مستنداتي','مستندات خزنه ضمان',T('docs')],['📖','التلاوات القرآنية','قران الملك الواقعه يس',()=>openQuranHub()]]],
  ['🚗 الممتلكات',[['🚗','السيارات','سياره تامين ملكيه',T('cars')],['🔧','خطة صيانة السيارات','صيانه زيت فحص',()=>openMplan({})],['🧭','المستشار المالي','مستشار نصائح',T('advisor')],['💼','مشروعي (الزمرة الملكية)','مشروع الزمرة',()=>openBiz()]]],
  ['⚙️ التطبيق والبيانات',[['📖','كتالوج التطبيق','كتالوج دليل المهام شرح مبتدئ كل المميزات ماذا استطيع',()=>openCatalog(0)],['🗂️','البنود والالتزامات والربط','بند جديد بنود خاصة فئة جديدة ارقام هاتف تحويل محفوظة التزام فاتورة ربط دفعة كهرباء مياه انترنت ايجار مدرسة',()=>openXData()],['🧱','ترتيب الرئيسية','ترتيب الرئيسية تصغير تكبير خانات اخفاء الصفحة الرئيسية',()=>openHomeLayout()],['🛡️','حماية بياناتي وسلامتها','نسخة احتياطية backup مزامنة درايف فحص سلامة تكرار حماية البيانات',()=>openDataCare()],['🔐','قفل التطبيق وبصمة الوجه','قفل رمز سري بصمة الوجه face id حماية كلمة السر',()=>openLockMgr()],['⚙️','الضبط','اعدادات مزامنه قفل',T('settings')],['🗄️','إدارة البيانات','ديون حسابات اشخاص استيراد تصدير',T('budget')],['🎨','المظهر واللون','مظهر لون ليلي تصميم',()=>openLook()],['🖼️','صورة الرئيسية','صوره خلفيه',()=>openHeroPick()],['🏷️','التصنيف السريع','تصنيف فئه',()=>openCatQuick()],['🔍','فحص التكرار الشامل','تكرار مكرر',()=>openDupAll()],['🔍','فحص تكرار الكشوفات','تكرار كشف',()=>openDupScan()],['🧹','مسح وإعادة إدخال فترة','مسح حذف',()=>openPurge()],['🆕','ما الجديد','تحديثات اصدار',()=>openChangelog()],['📖','الشروحات التعليمية','شرح تعليم جولة',()=>tourWelcome(true)]]]]}
 function leanOn(){return !S.settings||S.settings.homeLean!==false}
@@ -8806,7 +8906,7 @@ const CAT_INFO={
  'حماية بياناتي وسلامتها':['حالة النسخة الاحتياطية، والتحقق منها، وفحص بياناتك من التكرار والأخطاء.','افتحها مرة في الشهر، واضغط زر كل ملاحظة لإصلاحها.'],
  'قفل التطبيق وبصمة الوجه':['يحمي التطبيق برمز سري وبصمة الوجه عند فتحه.','فعّله برمز من 4 إلى 8 أرقام، واختر متى يُقفل.'],
  'الضبط':['كل إعدادات التطبيق: المزامنة والقفل والإشعارات.','غيّر الإعداد الذي تحتاجه فقط.'],
- 'فواتير الرسائل':['رسائل الكهرباء والمياه والهاتف والإنترنت تُقرأ من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات، فتعرف فورًا هل هي مطابقة أم أعلى أم أقل.','إذا اختلف المبلغ اضغط «اعتمد» ليصير مبلغ هذا الشهر، أو «اعتمد تلقائيًا دائمًا». ومن الصفحة نفسها تجرّب أي رسالة بلصقها.'],
+ 'فواتير الرسائل':['رسائل الكهرباء والمياه والهاتف والإنترنت، ورسائل القروض من البنك (المتأخرات والقسط والرصيد المتبقي)، تُقرأ من صندوق رسائلك، ويُقارن مبلغها بمبلغ البند في الالتزامات، فتعرف فورًا هل هي مطابقة أم أعلى أم أقل.','إذا اختلف المبلغ اضغط «اعتمد» ليصير مبلغ هذا الشهر، أو «اعتمد تلقائيًا دائمًا». ومن الصفحة نفسها تجرّب أي رسالة بلصقها.'],
  'ربط جهاز جديد':['اربط كمبيوتر ويندوز أو آيباد بنفس بياناتك بسهولة، وشاهد كل أجهزتك: من يعمل الآن ومن توقف، مع إمكانية إيقاف جهاز مفقود.','من جهازك المربوط: الضبط ← المزامنة ← «📲 ربط جهاز جديد» ← شارك الرابط. افتحه على الجهاز الجديد، اضغط «ربط Google Drive» واختر نفس حسابك.'],
  'إقراض الناس':['المبالغ التي أقرضتها للناس: لمن، كم بقي، ومتى موعد السداد. لا تُحسب مصروفًا، لكنها تُخصم من رصيدك حتى تعود.','عند إضافة مصروف اختر «🤝 إقراض شخص» ثم الشخص والمدة. وعندما يعيد لك المبلغ اضغط «↩️ استلمت مبلغًا» أو اختره من بطاقة الإيداع.'],
  'إدارة البيانات':['الديون والحسابات والأشخاص، والاستيراد والتصدير.','اختر القسم الذي تريد تعديله.'],
